@@ -29,6 +29,7 @@ function dia(d){
 const anl=q=>q.an?`<div class="anl"><h4>Think of it like this</h4>${mdb(q.an)}</div>`:'';
 
 // ---- owner vs shared copy: Ali's copies show his RemNote links; anyone else gets copy-able flashcards ----
+(function(){if(document.querySelector('.wm'))return;const w=document.createElement('a');w.className='wm';w.href='https://www.instagram.com/alihby_786/';w.target='_blank';w.rel='noopener';w.textContent='Ali · @alihby_786';document.body.appendChild(w)})();
 const OWNER=!window.QB_SHARED;   // shareable builds (tools/make_share.py) set QB_SHARED: no RemNote links, copy-able cards instead
 const cardTxt=c=>({f:(c[2]||c[1]||'').replace(/^Image card: /,''),b:c[3]||'',img:/^Image card/.test(c[1]||'')});
 // open the card's PAGE (document) and let the Mac app scroll to + highlight the card (#qbfind=front)
