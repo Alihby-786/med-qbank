@@ -208,8 +208,8 @@ let lastIdx=null;
 const VC={id:null,el:null,v:null,z:0,free:false,playing:false};
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const vdOf=q=>q.vd||(QB.av||{})[q.id];
-// shared copies stream the same videos from the GitHub release (too big to bundle)
-const VBASE=OWNER?'':'https://github.com/Alihby-786/med-qbank/releases/download/videos/';
+// shared copies stream the same 720p videos from 4 GitHub Pages sites (served as real video, so Safari/iPad play them)
+const vsrc=f=>{if(OWNER)return f;const n=f.split('/').pop();let h=0;for(const c of n)h+=c.charCodeAt(0);return`https://alihby-786.github.io/med-qbank-vid${h%4+1}/${n}`};
 function vidSlot(q){return vdOf(q)?`<div id="vclip" data-q="${q.id}"></div>`:''}
 function mountVid(){
   const slot=document.getElementById('vclip');
@@ -221,11 +221,11 @@ function mountVid(){
     const w=document.createElement('div');w.className='vclip';
     w.innerHTML=`<div class="vh">▶ <b>Lecture video</b> ${esc(ch)}<span>${mmss(a)}–${mmss(z)}</span></div><video controls playsinline preload="auto"></video><div class="vb"><button data-v="replay">↺ Replay clip</button><button data-v="free">Keep watching from here</button></div>`;
     const v=w.querySelector('video');
-    v.src=(VBASE?VBASE+f.split('/').pop():f)+'#t='+a;
+    v.src=vsrc(f)+'#t='+a;
     v.addEventListener('loadedmetadata',()=>{if(Math.abs(v.currentTime-a)>1)v.currentTime=a});
     v.addEventListener('timeupdate',()=>{if(!VC.free&&v.currentTime>=VC.z)v.pause()});
     v.addEventListener('play',()=>VC.playing=true);v.addEventListener('pause',()=>VC.playing=false);
-    v.addEventListener('error',()=>{w.remove();VC.id=null});
+    v.addEventListener('error',()=>{if(OWNER){w.remove();VC.id=null;return}v.replaceWith(Object.assign(document.createElement('div'),{className:'verr',textContent:'This clip needs an internet connection. It will play next time you are online.'}))});
     w.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;
       if(b.dataset.v==='replay'){VC.free=false;v.currentTime=a;v.play().catch(()=>{})}
       else{VC.free=true;v.play().catch(()=>{});b.remove()}});
