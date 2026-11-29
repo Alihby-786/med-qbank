@@ -82,6 +82,13 @@ button{font:inherit;color:inherit}
 .tabs{border-bottom:1px solid var(--line);margin-bottom:18px}
 .tab{display:inline-block;border:1px solid var(--line);border-bottom-color:var(--page);background:var(--page);margin-bottom:-1px;padding:8px 16px;font-size:15px;color:#2e3442}
 .xinner{max-width:720px;line-height:1.7}
+.vclip{margin:0 0 16px;border:1px solid var(--line,#cfd8e3);border-radius:12px;overflow:hidden;background:#0d1117}
+.vclip .vh{display:flex;align-items:center;gap:8px;padding:7px 12px;font-size:13px;color:#e8eef6;background:#1b2533}
+.vclip .vh b{font-weight:600}.vclip .vh span{opacity:.7;margin-left:auto;font-variant-numeric:tabular-nums}
+.vclip video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.vclip .vb{display:flex;gap:8px;padding:7px 10px;background:#1b2533}
+.vclip .vb button{font:inherit;font-size:12.5px;border:0;border-radius:7px;padding:5px 10px;background:#2d3b50;color:#e8eef6;cursor:pointer}
+.vclip .vb button:hover{background:#3b4d68}
 .xinner figure{margin:0 0 18px;background:#fff;border:1px solid #e6e9f0;padding:12px}
 .xinner figure img{display:block;margin:0 auto;max-height:420px;width:auto;max-width:100%}
 .xinner figcaption{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}

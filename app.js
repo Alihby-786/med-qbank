@@ -1,7 +1,7 @@
 
 (async function(){
 document.getElementById('app').innerHTML='<div class="bar top"><div class="brand">Med QBank<small>Loading questions…</small></div></div>';
-await Promise.all(QB.lects.map(L=>[L.file,L.v]).concat([['data/AKT.js',QB.aktV||4]]).concat(location.protocol==='file:'&&!window.QB_SHARED?[['progress_import.js',Date.now()]]:[]).map(([f,v])=>new Promise(r=>{const s=document.createElement('script');s.src=(window.QB_BASE||'')+f+'?v='+v;s.charset='utf-8';s.onload=s.onerror=r;document.head.appendChild(s)})));
+await Promise.all(QB.lects.map(L=>[L.file,L.v]).concat([['data/AKT.js',QB.aktV||4]]).concat([['data/AKTV.js',QB.aktV||Date.now()]]).concat(location.protocol==='file:'&&!window.QB_SHARED?[['progress_import.js',Date.now()]]:[]).map(([f,v])=>new Promise(r=>{const s=document.createElement('script');s.src=(window.QB_BASE||'')+f+'?v='+v;s.charset='utf-8';s.onload=s.onerror=r;document.head.appendChild(s)})));
 QB.lects.forEach(L=>{if(L.pics){const s=document.createElement('script');s.src=(window.QB_BASE||'')+L.pics+'?v='+L.v;document.head.appendChild(s)}});   // question images load in the background
 const LECT={}, ORDER=QB.lects.map(L=>L.k); QB.lects.forEach(L=>LECT[L.k]=L);
 const ALL=QB.list.filter(q=>LECT[q.l]), BY={}; ALL.forEach(q=>BY[q.id]=q);
@@ -203,10 +203,43 @@ const openL=new Set();
 app.addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details.lrow');if(!d)return;const l=+d.dataset.l;d.open?openL.add(l):openL.delete(l)},true);
 function revealed(x){return B.done||(B.mode==='tutor'&&x.sub)}
 let lastIdx=null;
+/* lecture-video clip in the explanation pane (q.vd = [file, start, end, chapter], tools/vidlinks.py).
+   The <video> element is kept across re-renders so the clip doesn't restart. */
+const VC={id:null,el:null,v:null,z:0,free:false,playing:false};
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const vdOf=q=>q.vd||(QB.av||{})[q.id];
+// shared copies stream the same videos from the GitHub release (too big to bundle)
+const VBASE=OWNER?'':'https://github.com/Alihby-786/med-qbank/releases/download/videos/';
+function vidSlot(q){return vdOf(q)?`<div id="vclip" data-q="${q.id}"></div>`:''}
+function mountVid(){
+  const slot=document.getElementById('vclip');
+  if(!slot){if(VC.v)VC.v.pause();return}
+  const q=BY[+slot.dataset.q];
+  if(VC.id!==q.id){
+    if(VC.v)VC.v.pause();
+    const [f,a,z,ch]=vdOf(q);
+    const w=document.createElement('div');w.className='vclip';
+    w.innerHTML=`<div class="vh">▶ <b>Lecture video</b> ${esc(ch)}<span>${mmss(a)}–${mmss(z)}</span></div><video controls playsinline preload="auto"></video><div class="vb"><button data-v="replay">↺ Replay clip</button><button data-v="free">Keep watching from here</button></div>`;
+    const v=w.querySelector('video');
+    v.src=(VBASE?VBASE+f.split('/').pop():f)+'#t='+a;
+    v.addEventListener('loadedmetadata',()=>{if(Math.abs(v.currentTime-a)>1)v.currentTime=a});
+    v.addEventListener('timeupdate',()=>{if(!VC.free&&v.currentTime>=VC.z)v.pause()});
+    v.addEventListener('play',()=>VC.playing=true);v.addEventListener('pause',()=>VC.playing=false);
+    v.addEventListener('error',()=>{w.remove();VC.id=null});
+    w.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;
+      if(b.dataset.v==='replay'){VC.free=false;v.currentTime=a;v.play().catch(()=>{})}
+      else{VC.free=true;v.play().catch(()=>{});b.remove()}});
+    Object.assign(VC,{id:q.id,el:w,v,z,free:false,playing:true});
+  }
+  const wasPlaying=VC.playing;
+  slot.appendChild(VC.el);
+  if(wasPlaying&&VC.v.paused&&(VC.free||VC.v.currentTime<VC.z))VC.v.play().catch(()=>{VC.v.muted=true;VC.v.play().catch(()=>{})});
+}
+
 function render(){
-  if(view!=='test')return;
+  if(view!=='test'){if(VC.v)VC.v.pause();return}
   const keep={},same=lastIdx===B.idx;['.navcol','.qpane','.xpane .xinner','.xpane'].forEach(k=>{const el=document.querySelector(k);if(el&&(k==='.navcol'||same))keep[k]=el.scrollTop});
-  _render();lastIdx=B.idx;
+  _render();lastIdx=B.idx;mountVid();
   for(const k in keep){const el=document.querySelector(k);if(el)el.scrollTop=keep[k]}
   if(!('.navcol' in keep)){const c=document.querySelector('.navcol .cur');if(c)c.scrollIntoView({block:'nearest'})}
 }
@@ -229,6 +262,7 @@ function _render(){
      <div class="stat">${I.cal}<div>${LECT[q.l].code}<small>${esc(q.t)}</small></div></div></div>`;
   }
   const expl=rev?`<div class="xpane"><div class="tabs"><span class="tab">Explanation</span></div><div class="xinner">
+     ${vidSlot(q)}
      ${q.f?`<figure><img src="${(window.QB_BASE||'')+LECT[q.l].fig}/${q.f}.jpg" loading="lazy" alt="Slide figure from ${LECT[q.l].code}"><figcaption>Slide figure · ${LECT[q.l].code}, ${LECT[q.l].title}</figcaption></figure>`:''}
      ${q.ft?`<div class="tf"><p><b>Correct answer: ${vsa?q.a[0]:LET[corrPos]+'. '+q.o[0]}</b></p>${ebul(q)}${anl(q)}${dia(q.d)}
      ${vsa?'':`<h4 style="margin:14px 0 4px">Why not the others?</h4><ul class="chs">${x.order.map((oi,pos)=>oi===0?'':`<li><div class="ch"><span class="lt">${LET[pos]} ✗</span><b>${q.o[oi]}</b></div><div class="rs">${q.w[oi-1]}</div></li>`).join('')}</ul>`}</div>`:`<p><b>Correct answer: ${vsa?q.a[0]:LET[corrPos]+'.'}</b> ${q.e}</p>
