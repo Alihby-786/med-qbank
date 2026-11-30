@@ -30,11 +30,17 @@ const anl=q=>q.an?`<div class="anl"><h4>Think of it like this</h4>${mdb(q.an)}</
 
 // ---- owner vs shared copy: Ali's copies show his RemNote links; anyone else gets copy-able flashcards ----
 (function(){if(document.querySelector('.wm'))return;const w=document.createElement('a');w.className='wm';w.href='https://www.instagram.com/alihby_786/';w.target='_blank';w.rel='noopener';w.textContent='Ali · @alihby_786';document.body.appendChild(w)})();
-(function(){let h=null;const near=e=>innerHeight-e.clientY<70||(e.target.closest&&e.target.closest('.bar.bottom'));
-  document.addEventListener('mousemove',e=>{if(!document.querySelector('.bar.bottom'))return;
-    if(near(e)){clearTimeout(h);h=null;document.body.classList.add('bshow')}
-    else if(document.body.classList.contains('bshow')&&!h)h=setTimeout(()=>{document.body.classList.remove('bshow');h=null},450)});
-  document.addEventListener('mouseleave',()=>{clearTimeout(h);h=setTimeout(()=>{document.body.classList.remove('bshow');h=null},450)});})();
+(function(){   // bottom bar: show only when the mouse rests at the bottom edge (not when passing through), hide gently
+  let showT=null,hideT=null;const B=document.body,on=()=>B.classList.contains('bshow');
+  const show=()=>{clearTimeout(hideT);hideT=null;if(on()||showT)return;showT=setTimeout(()=>{showT=null;B.classList.add('bshow')},160)};
+  const hide=d=>{clearTimeout(showT);showT=null;if(!on()||hideT)return;hideT=setTimeout(()=>{hideT=null;B.classList.remove('bshow')},d)};
+  document.addEventListener('mousemove',e=>{const bar=document.querySelector('.bar.bottom');if(!bar)return;
+    const gap=innerHeight-e.clientY,top=bar.getBoundingClientRect().top;
+    if(on()){if(e.clientY>=innerHeight-bar.offsetHeight-24){clearTimeout(hideT);hideT=null}else hide(650)}
+    else if(gap<=4){clearTimeout(showT);showT=null;B.classList.add('bshow')}      // pushed right to the edge: show now
+    else if(gap<=28)show();                                                         // resting near the edge: show after a moment
+    else{clearTimeout(showT);showT=null}});
+  document.addEventListener('mouseleave',()=>hide(650));})();
 const AR=new Set([7027,16049,34067,40039,41052,47011]);
 const OWNER=!window.QB_SHARED;   // shareable builds (tools/make_share.py) set QB_SHARED: no RemNote links, copy-able cards instead
 const cardTxt=c=>({f:(c[2]||c[1]||'').replace(/^Image card: /,''),b:c[3]||'',img:/^Image card/.test(c[1]||'')});
