@@ -66,6 +66,12 @@ function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}c
   for(const l in stale){const m=LECT[l].mig||{};topicsOf(+l).forEach(t=>{const o=m[t]||{};let off=0,n=0;for(const x in o){n+=o[x];if(stale[l].has(x)||(x!==t&&P.topicOff[l+'|'+x]))off+=o[x]}if(n&&off*2>=n)P.topicOff[l+'|'+t]=true})}
   s.blocks=s.blocks.filter(b=>b.qs.every(x=>BY[x.id]));return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* several windows at once (Mac app: File > New Window, or browser tabs): when another window saves, take its
+   progress so this window never writes an old copy back over it; the test open HERE stays as this window has it */
+window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;
+  const n=load();if(B&&B.no!=null){const i=n.blocks.findIndex(x=>x.no===B.no);if(i>-1)n.blocks[i]=B;else n.blocks.push(B)}
+  S=n;const a=document.activeElement;
+  if(view==='home'&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!document.querySelector('.modal')){const h=document.querySelector('.home'),y=h?h.scrollTop:0;renderHome();const h2=document.querySelector('.home');if(h2)h2.scrollTop=y}});
 const $=s=>document.querySelector(s);
 const app=$('#app');
 let view='home', B=null, tick=null, qStart=Date.now();
