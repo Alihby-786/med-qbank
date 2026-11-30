@@ -1,11 +1,11 @@
 
 (async function(){
 document.getElementById('app').innerHTML='<div class="bar top"><div class="brand">Med QBank<small>Loading questions…</small></div></div>';
-await Promise.all(QB.lects.map(L=>[L.file,L.v]).concat([['data/AKT.js',QB.aktV||4]]).concat([['data/AKTV.js',QB.aktV||Date.now()]]).concat(location.protocol==='file:'&&!window.QB_SHARED?[['progress_import.js',Date.now()]]:[]).map(([f,v])=>new Promise(r=>{const s=document.createElement('script');s.src=(window.QB_BASE||'')+f+'?v='+v;s.charset='utf-8';s.onload=s.onerror=r;document.head.appendChild(s)})));
+await Promise.all(QB.lects.map(L=>[L.file,L.v]).concat([['data/AKT.js',QB.aktV||4]]).concat([['data/AKTV.js',QB.aktV||Date.now()]]).concat([['data/AKTS.js',QB.aktV||Date.now()]]).concat(location.protocol==='file:'&&!window.QB_SHARED?[['progress_import.js',Date.now()]]:[]).map(([f,v])=>new Promise(r=>{const s=document.createElement('script');s.src=(window.QB_BASE||'')+f+'?v='+v;s.charset='utf-8';s.onload=s.onerror=r;document.head.appendChild(s)})));
 QB.lects.forEach(L=>{if(L.pics){const s=document.createElement('script');s.src=(window.QB_BASE||'')+L.pics+'?v='+L.v;document.head.appendChild(s)}});   // question images load in the background
 const LECT={}, ORDER=QB.lects.map(L=>L.k); QB.lects.forEach(L=>LECT[L.k]=L);
 const ALL=QB.list.filter(q=>LECT[q.l]), BY={}; ALL.forEach(q=>BY[q.id]=q);
-const AKT=QB.akt; AKT.qs.forEach(q=>BY[q.id]=q);   // mock AKT items: kept out of ALL so they stay unseen in normal tests
+const AKT=QB.akt; AKT.qs.forEach(q=>{BY[q.id]=q;q.sec=(QB.as||{})[q.id]});   // mock AKT items: kept out of ALL so they stay unseen in normal tests
 
 // ---- AKT teaching feedback helpers ----
 const mdb=t=>String(t||'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
@@ -510,7 +510,7 @@ function renderAKT(b,auto){
 
 /* what to revise: worst lectures first, with their weak RemNote sections (topics) inside */
 function reviseHTML(b){
-  const L={};b.qs.forEach(x=>{const q=BY[x.id];const o=L[q.l]=L[q.l]||{n:0,ok:0,T:{}};o.n++;const t=o.T[q.t]=o.T[q.t]||{n:0,ok:0};t.n++;if(isOk(x)){o.ok++;t.ok++}});
+  const L={};b.qs.forEach(x=>{const q=BY[x.id];const o=L[q.l]=L[q.l]||{n:0,ok:0,T:{}};o.n++;const sk=q.sec||q.t,t=o.T[sk]=o.T[sk]||{n:0,ok:0};t.n++;if(isOk(x)){o.ok++;t.ok++}});
   const pcol=p=>p>=70?'#30d158':p>=50?'#ff9f0a':'#ff453a';
   const ls=Object.entries(L).map(([l,v])=>({l:+l,...v,p:v.ok/v.n*100})).filter(o=>o.ok<o.n).sort((a,b)=>a.p-b.p||(b.n-b.ok)-(a.n-a.ok));
   if(!ls.length)return `<h2 class="revh">What to revise</h2><div class="grp revise"><p class="okline">Nothing to revise: every question correct.</p></div>`;
