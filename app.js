@@ -30,6 +30,7 @@ const anl=q=>q.an?`<div class="anl"><h4>Think of it like this</h4>${mdb(q.an)}</
 
 // ---- owner vs shared copy: Ali's copies show his RemNote links; anyone else gets copy-able flashcards ----
 (function(){if(document.querySelector('.wm'))return;const w=document.createElement('a');w.className='wm';w.href='https://www.instagram.com/alihby_786/';w.target='_blank';w.rel='noopener';w.textContent='Ali · @alihby_786';document.body.appendChild(w)})();
+const AR=new Set([7027,16049,34067,40039,41052,47011]);
 const OWNER=!window.QB_SHARED;   // shareable builds (tools/make_share.py) set QB_SHARED: no RemNote links, copy-able cards instead
 const cardTxt=c=>({f:(c[2]||c[1]||'').replace(/^Image card: /,''),b:c[3]||'',img:/^Image card/.test(c[1]||'')});
 // open the card's PAGE (document) and let the Mac app scroll to + highlight the card (#qbfind=front)
@@ -296,7 +297,7 @@ function _render(){
    <button class="ibtn" data-act="theme" aria-label="Dark mode" title="Dark mode">${I.theme()}<small class="hide-sm">Theme</small></button>
   </div>
   <div class="body ${rev?'split':''}">${nav}
-   <div class="qpane"><div class="qinner">
+   <div class="qpane"><div class="qinner">${AR.has(q.id)?'<div class="ar">FUCK ARUSH</div>':''}
      <div class="stem" id="stem">${x.hl||q.s}</div>
      ${q.img?`<figure class="qimg"><img data-pic="${q.img.src}" src="${QB.pics[q.img.src]||''}" alt="Question image"><figcaption>${q.img.cap||''}</figcaption></figure>`:''}
      ${vsa?`<div class="vsabox"><label for="vsa">Very short answer: type a word or short phrase</label>

@@ -758,6 +758,7 @@ table.tests td.num{font-variant-numeric:tabular-nums}
 .revcard .subt{color:var(--ap-mut);margin:-4px 0 6px}
 .revcard .revh{margin-top:0}
 .linkb.rm{color:#ff453a!important;opacity:.75}.linkb.rm:hover{opacity:1}
+.ar{position:fixed;left:12px;bottom:68px;z-index:40;font-size:9.5px;letter-spacing:.04em;color:var(--muted);opacity:.55;pointer-events:none}
 /* watermark */
 .wm{position:fixed;right:10px;bottom:6px;z-index:40;font:500 10.5px/1 var(--font);letter-spacing:.02em;color:var(--muted);opacity:.4;text-decoration:none;white-space:nowrap}
 .wm:hover{opacity:.85}
