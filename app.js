@@ -535,8 +535,8 @@ function renderResults(b,auto){
      <div class="kpis" style="flex:1;min-width:260px"><div class="kpi"><b style="color:var(--ok)">${c}</b><span>Correct</span></div><div class="kpi"><b style="color:var(--bad)">${n-c-om}</b><span>Incorrect</span></div><div class="kpi"><b>${om}</b><span>Omitted</span></div><div class="kpi"><b>${fmtMS(b.elapsed/n).replace(' mins,','m').replace(' secs','s')}</b><span>Average time per question</span></div></div>
    </div>
    <div class="gen" style="margin-top:14px"><button class="btn pri" data-review="${b.no}">Review all questions</button>${n-c?`<button class="btn" data-reviewbad="${b.no}">Review incorrect and omitted</button>`:''}</div></div>
-   <div class="card"><h2>Question breakdown</h2><div class="tblwrap"><table class="tests reslist"><thead><tr><th>#</th><th>Question Id</th><th>Lecture</th><th>Topic</th><th>Result</th><th>Time</th><th></th></tr></thead><tbody>
-   ${b.qs.map((x,i)=>{const q=BY[x.id];const res=x.sel==null?'om':isOk(x)?'ok':'bad';return `<tr><td class="num">${i+1}</td><td class="num">${q.id}</td><td>${LECT[q.l].short}</td><td>${esc(q.t)}</td><td class="r-${res}">${{ok:'Correct',bad:'Incorrect',om:'Omitted'}[res]}</td><td class="num">${fmt(x.t).slice(3)}</td><td><button class="linkb" data-open="${i}">Open</button></td></tr>`}).join('')}
+   <div class="card"><h2>Question breakdown</h2><div class="tblwrap"><table class="tests reslist"><thead><tr><th>#</th><th>Question Id</th><th>Lecture</th><th>Flashcard section</th><th>Result</th><th>Time</th><th></th></tr></thead><tbody>
+   ${b.qs.map((x,i)=>{const q=BY[x.id];const res=x.sel==null?'om':isOk(x)?'ok':'bad';return `<tr><td class="num">${i+1}</td><td class="num">${q.id}</td><td>${LECT[q.l].short}</td><td>${esc(q.sec||q.t)}</td><td class="r-${res}">${{ok:'Correct',bad:'Incorrect',om:'Omitted'}[res]}</td><td class="num">${fmt(x.t).slice(3)}</td><td><button class="linkb" data-open="${i}">Open</button></td></tr>`}).join('')}
    </tbody></table></div></div>
    <div class="card revcard">${reviseHTML(b)}</div>
   </div></div>`;
