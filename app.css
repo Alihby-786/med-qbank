@@ -785,4 +785,12 @@ table.tests td.num{font-variant-numeric:tabular-nums}
 .wm{position:fixed;right:10px;bottom:6px;z-index:40;font:500 10.5px/1 var(--font);letter-spacing:.02em;color:var(--muted);opacity:.4;text-decoration:none;white-space:nowrap}
 .wm:hover{opacity:.85}
 body:has(.bar.bottom) .wm{bottom:68px}
+/* test screen: bottom bar slides away (more room to read/scroll) and comes back when the mouse nears the bottom edge */
+@media (hover:hover) and (pointer:fine){
+  .bar.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;transform:translateY(calc(100% + 2px));transition:transform .22s ease;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+  body.bshow .bar.bottom{transform:none}
+  body:has(.bar.bottom) .wm,body:has(.bar.bottom) .ar{bottom:6px;transition:bottom .22s ease}
+  body.bshow:has(.bar.bottom) .wm,body.bshow:has(.bar.bottom) .ar{bottom:68px}
+  .bar.bottom::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+}
 @media print{.wm{display:none}}

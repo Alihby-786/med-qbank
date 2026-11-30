@@ -30,6 +30,11 @@ const anl=q=>q.an?`<div class="anl"><h4>Think of it like this</h4>${mdb(q.an)}</
 
 // ---- owner vs shared copy: Ali's copies show his RemNote links; anyone else gets copy-able flashcards ----
 (function(){if(document.querySelector('.wm'))return;const w=document.createElement('a');w.className='wm';w.href='https://www.instagram.com/alihby_786/';w.target='_blank';w.rel='noopener';w.textContent='Ali · @alihby_786';document.body.appendChild(w)})();
+(function(){let h=null;const near=e=>innerHeight-e.clientY<70||(e.target.closest&&e.target.closest('.bar.bottom'));
+  document.addEventListener('mousemove',e=>{if(!document.querySelector('.bar.bottom'))return;
+    if(near(e)){clearTimeout(h);h=null;document.body.classList.add('bshow')}
+    else if(document.body.classList.contains('bshow')&&!h)h=setTimeout(()=>{document.body.classList.remove('bshow');h=null},450)});
+  document.addEventListener('mouseleave',()=>{clearTimeout(h);h=setTimeout(()=>{document.body.classList.remove('bshow');h=null},450)});})();
 const AR=new Set([7027,16049,34067,40039,41052,47011]);
 const OWNER=!window.QB_SHARED;   // shareable builds (tools/make_share.py) set QB_SHARED: no RemNote links, copy-able cards instead
 const cardTxt=c=>({f:(c[2]||c[1]||'').replace(/^Image card: /,''),b:c[3]||'',img:/^Image card/.test(c[1]||'')});
