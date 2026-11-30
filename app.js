@@ -96,6 +96,91 @@ function topicsOf(l){const t=(LECT[l].topics||[]).slice();ALL.forEach(q=>{if(q.l
 function overall(){let used=0,cor=0,att=0,ok=0;ALL.forEach(q=>{const h=S.hist[q.id];if(h&&h.length){used++;const a=h[h.length-1];if(a.c)cor++;h.forEach(x=>{att++;if(x.c)ok++})}});return{used,cor,att,ok}}
 
 /* ================= HOME ================= */
+/* ================= SEARCH (lecture, fundamental track, question id, topic, words) ================= */
+const FTL={};   // each lecture's fundamental track(s), taken from how its AKT items are tagged
+(()=>{const C={},N={};AKT.qs.forEach(q=>{N[q.l]=(N[q.l]||0)+1;(q.ft||[]).forEach(t=>{(C[q.l]=C[q.l]||{})[t]=(C[q.l][t]||0)+1})});
+  Object.keys(C).forEach(l=>FTL[l]=Object.keys(C[l]).filter(t=>C[l][t]>=N[l]*.3).sort((a,b)=>C[l][b]-C[l][a]));
+  const same={28:27};Object.keys(same).forEach(l=>{if(!FTL[l]&&FTL[same[l]])FTL[l]=FTL[same[l]]});
+  ORDER.forEach(l=>{if(!FTL[l]&&/cancer|neoplas/i.test(LECT[l].title))FTL[l]=['Pathology']});})();
+const ftOf=q=>q.ft||FTL[q.l]||[];
+const SQ={q:'',l:'',ft:'',t:'',akt:false};
+const plain=h=>String(h||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&');
+function searchHits(){
+  const txt=SQ.q.trim().toLowerCase(),idq=/^#?\d+$/.test(txt)?txt.replace('#',''):'';
+  const words=idq?[]:txt.split(/\s+/).filter(Boolean);
+  const pool=SQ.akt||idq?ALL.concat(AKT.qs):ALL;
+  return pool.filter(q=>{
+    if(SQ.l&&q.l!=SQ.l)return false;
+    if(SQ.ft&&!ftOf(q).includes(SQ.ft))return false;
+    if(SQ.t&&q.t!==SQ.t)return false;
+    if(idq)return String(q.id).startsWith(idq);
+    if(!words.length)return SQ.l||SQ.ft||SQ.t;
+    const hay=(q.id+' '+q.t+' '+(LECT[q.l]?LECT[q.l].title+' '+LECT[q.l].short:'')+' '+ftOf(q).join(' ')+' '+plain(q.s)+' '+(q.o||[]).join(' ')+' '+plain(q.e)).toLowerCase();
+    return words.every(w=>hay.includes(w));
+  }).map(q=>{let sc=0;if(words.length){const ph=words.join(' '),t=(q.t||'').toLowerCase(),st=plain(q.s).toLowerCase();
+      if(t.includes(ph))sc+=8;if(st.includes(ph))sc+=5;if((q.o||[]).join(' ').toLowerCase().includes(ph))sc+=2;if(plain(q.e).toLowerCase().includes(ph))sc+=1;
+      sc+=words.filter(w=>st.includes(w)||t.includes(w)).length/words.length}
+    return [q,sc]}).sort((a,b)=>idq?(String(a[0].id)===idq?-1:String(b[0].id)===idq?1:a[0].id-b[0].id):b[1]-a[1]).map(x=>x[0]);
+}
+const hiW=(t,ws)=>ws.length?esc(t).replace(new RegExp('('+ws.map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'),'<mark>$1</mark>'):esc(t);
+function searchResults(){
+  const any=SQ.q.trim()||SQ.l||SQ.ft||SQ.t;
+  if(!any)return `<p class="hint" style="margin:12px 0 0">Type a question ID (e.g. 16049), a topic or any words from the question, and/or pick a lecture, fundamental track or topic.</p>`;
+  const hits=searchHits(),ws=/^#?\d+$/.test(SQ.q.trim())?[]:SQ.q.trim().split(/\s+/).filter(Boolean),show=hits.slice(0,100);
+  const nTest=hits.filter(q=>!q.ft).length;
+  return `<div class="sinfo"><b>${hits.length.toLocaleString()} question${hits.length===1?'':'s'}</b>${hits.length>100?'<span class="hint">showing the first 100</span>':''}<div class="spacer" style="flex:1"></div>
+    ${nTest?`<button class="btn pri" data-stest="1">Make a tutor test from these${nTest>40?' (first 40)':''}</button>`:''}</div>
+   <ul class="sres">${show.map(q=>{const L=LECT[q.l],st=plain(q.s);
+    return `<li><div class="sm"><b>ID ${q.id}</b>· ${esc(L?L.short:'')} · ${esc(q.t||'')}${q.ft?' · <b>AKT</b>':''} ${ftOf(q).map(t=>`<span class="ftchip" style="--c:${FTC[t]||'#888'}">${t}</span>`).join('')}${S.hist&&S.hist[q.id]?' · <span>answered</span>':''}</div>
+     <div class="st">${hiW(st.length>220?st.slice(0,220)+'…':st,ws)}</div>
+     <div class="sb"><button class="btn" data-sview="${q.id}">View</button>${q.ft?'':`<button class="btn" data-spract="${q.id}">Practise</button>`}</div></li>`}).join('')}</ul>`;
+}
+function searchCard(){
+  const tps=SQ.l?(LECT[SQ.l].topics||[]):[...new Set(ALL.filter(q=>!SQ.ft||ftOf(q).includes(SQ.ft)).map(q=>q.t))].sort();
+  return `<div class="card srch"><h2>Find a question</h2><p class="sub">Search by question ID, topic or words, and filter by lecture, fundamental track or topic.</p>
+   <div class="srow"><input id="sq" type="search" placeholder="Question ID, topic or words…" value="${esc(SQ.q)}" autocomplete="off" aria-label="Search questions"></div>
+   <div class="srow">
+    <select id="sl" aria-label="Lecture"><option value="">All lectures</option>${ORDER.map(l=>`<option value="${l}" ${SQ.l==l?'selected':''}>${esc(LECT[l].code+' · '+LECT[l].short)}</option>`).join('')}</select>
+    <select id="sft" aria-label="Fundamental track"><option value="">All fundamental tracks</option>${FTR.map(([t])=>`<option ${SQ.ft===t?'selected':''}>${t}</option>`).join('')}</select>
+    <select id="st" aria-label="Topic"><option value="">All topics</option>${tps.map(t=>`<option ${SQ.t===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+   </div>
+   <div class="srow"><label class="ck"><input type="checkbox" id="sakt" ${SQ.akt?'checked':''}> Include AKT mock questions</label>${SQ.q||SQ.l||SQ.ft||SQ.t?'<button class="btn" data-sclear="1" style="margin-left:auto">Clear</button>':''}</div>
+   <div id="sres">${searchResults()}</div></div>`;
+}
+function redrawSearch(full){const c=document.querySelector('.card.srch');if(!c)return;
+  if(full){const pos=document.getElementById('sq')===document.activeElement;c.outerHTML=searchCard();if(pos){const i=document.getElementById('sq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+  else document.getElementById('sres').innerHTML=searchResults()}
+document.addEventListener('input',e=>{if(e.target.id==='sq'){SQ.q=e.target.value;redrawSearch(false)}});
+document.addEventListener('change',e=>{const id=e.target.id;
+  if(id==='sl'){SQ.l=e.target.value;if(SQ.t&&SQ.l&&!(LECT[SQ.l].topics||[]).includes(SQ.t))SQ.t='';redrawSearch(true)}
+  else if(id==='sft'){SQ.ft=e.target.value;redrawSearch(true)}
+  else if(id==='st'){SQ.t=e.target.value;redrawSearch(true)}
+  else if(id==='sakt'){SQ.akt=e.target.checked;redrawSearch(true)}});
+function practise(ids){
+  S.seq=(S.seq||0)+1;
+  const b={no:S.seq,created:Date.now(),mode:'tutor',limit:null,elapsed:0,idx:0,done:false,
+     qs:ids.map(id=>({id,order:shuffle([0,1,2,3,4]),sel:null,sub:false,t:0,strike:[],hl:null}))};
+  S.blocks.push(b);save();openTest(b);
+}
+function viewQ(q){
+  const L=LECT[q.l],vsa=!q.o||q.o.length<2,ord=vsa?[]:shuffle(q.o.map((_,i)=>i));
+  const img=q.img&&QB.pics&&QB.pics[q.img.src]?`<figure class="qimg"><img src="${QB.pics[q.img.src]}" alt="Question image" style="max-width:100%"><figcaption>${q.img.cap||''}</figcaption></figure>`:'';
+  modal(`Question ${q.id}`,`<div class="qview"><p class="hint" style="margin:0 0 8px">${esc(L?L.title:'')} · ${esc(q.t||'')} ${ftOf(q).map(t=>`<span class="ftchip" style="--c:${FTC[t]||'#888'}">${t}</span>`).join('')}</p>
+    <div class="qs">${q.s}</div>${img}
+    ${vsa?'':`<ol type="A">${ord.map(i=>`<li>${q.o[i]}</li>`).join('')}</ol>`}
+    <details><summary>Show answer and explanation</summary>
+     <p><span class="ok">Correct: ${vsa?esc((q.a||[''])[0]):LET[ord.indexOf(0)]+'. '+q.o[0]}</span></p><p>${q.e||''}</p>
+     ${!vsa&&q.w?`<ul>${q.o.slice(1).map((o,i)=>`<li><b>${o}</b>: ${q.w[i]||''}</li>`).join('')}</ul>`:''}
+     ${q.k?`<p><b>Educational objective:</b> ${q.k}</p>`:''}</details></div>`,
+   q.ft?[{label:'Close',cls:'pri'}]:[{label:'Close'},{label:'Practise it',cls:'pri',fn:()=>practise([q.id])}]);
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sview],[data-spract],[data-stest],[data-sclear]');if(!t)return;
+  e.preventDefault();e.stopPropagation();const d=t.dataset;
+  if(d.sview)return viewQ(BY[d.sview]);
+  if(d.spract)return practise([+d.spract]);
+  if(d.stest)return practise(searchHits().filter(q=>!q.ft).slice(0,40).map(q=>q.id));
+  if(d.sclear){SQ.q='';SQ.l='';SQ.ft='';SQ.t='';redrawSearch(true)}},true);
+
 function renderHome(){
   const keep=view==='home'?(document.querySelector('.home')||{}).scrollTop||0:0;   // re-rendering must not jump back to the top
   clearInterval(tick);view='home';B=null;
@@ -119,6 +204,7 @@ function renderHome(){
     <div class="kpi"><b>${ALL.length-o.used}</b><span>Unused questions left</span></div>
     <div class="kpi"><b>${Object.values(S.flags).filter(Boolean).length}</b><span>Marked for review</span></div>
    </div>
+   ${searchCard()}
    ${aktCard()}
    ${susp.length?`<div class="card"><h2>Suspended test</h2><p class="sub">Pick up where you left off.</p>${testsTable(susp)}</div>`:''}
    <div class="card">

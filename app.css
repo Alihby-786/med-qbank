@@ -759,6 +759,28 @@ table.tests td.num{font-variant-numeric:tabular-nums}
 .revcard .revh{margin-top:0}
 .linkb.rm{color:#ff453a!important;opacity:.75}.linkb.rm:hover{opacity:1}
 .ar{position:fixed;left:12px;bottom:68px;z-index:40;font-size:9.5px;letter-spacing:.04em;color:var(--muted);opacity:.55;pointer-events:none}
+.srch .srow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.srch :is(input,select){padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;color:inherit;background:transparent;min-width:0}
+.srch #sq{flex:1 1 260px}.srch select{flex:1 1 170px;max-width:100%}
+.srch option{color:#111;background:#fff}
+.home.lg .srch :is(input,select){background:rgba(0,0,0,.25)!important;box-shadow:var(--nm-in)!important;border-color:transparent}
+.srch :is(input,select):focus{outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.35)!important}
+.srch .sinfo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.sres{list-style:none;margin:0;padding:0;max-height:460px;overflow:auto}
+.sres li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 4px;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.sres .sm{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sres .sm b{font-variant-numeric:tabular-nums;color:inherit}
+.sres .st{font-size:14px;line-height:1.4;grid-column:1}
+.sres .sb{grid-row:1/3;grid-column:2;display:flex;gap:6px;align-items:center}
+.sres .btn{padding:6px 12px;font-size:13px}
+@media (max-width:560px){.sres li{grid-template-columns:1fr}.sres .sb{grid-row:auto;grid-column:1}}
+.sres mark{background:rgba(255,214,10,.45);color:inherit;border-radius:2px}
+.qview .qs{font-size:15px;line-height:1.5;margin:0 0 10px}
+.qview ol{margin:0 0 10px;padding-left:22px}.qview ol li{margin:4px 0}
+.qview details{margin-top:6px}.qview summary{cursor:pointer;font-weight:600}
+.qview .ok{color:var(--ok,#30d158);font-weight:600}
+.modal:has(.qview){max-width:min(760px,94vw);width:760px}
+.modal .mb:has(.qview){max-height:70vh;overflow:auto}
 /* watermark */
 .wm{position:fixed;right:10px;bottom:6px;z-index:40;font:500 10.5px/1 var(--font);letter-spacing:.02em;color:var(--muted);opacity:.4;text-decoration:none;white-space:nowrap}
 .wm:hover{opacity:.85}
