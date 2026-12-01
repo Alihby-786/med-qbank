@@ -53,6 +53,10 @@ Works on Apple-silicon Macs with macOS 11 or newer, and Intel Macs with macOS 13
 
 ---
 
+## Signing in
+
+The first time you open Med QBank (with internet) it asks you to **Sign up** with a username and password. Use **Sign in** with the same username on any other device. You stay signed in afterwards, and signing in never changes or deletes your progress. Forgot your password? Message Ali on Instagram @alihby_786.
+
 ## Moving your progress
 Your answers are saved **in that browser on that device**. To move them:
 1. On the old device, click **Backup**, then **Copy**. Send the copied text to yourself (email, notes, message).

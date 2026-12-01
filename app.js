@@ -42,6 +42,57 @@ const anl=q=>q.an?`<div class="anl"><h4>Think of it like this</h4>${mdb(q.an)}</
     else{clearTimeout(showT);showT=null}});
   document.addEventListener('mouseleave',()=>hide(650));})();
 const AR=new Set([7027,16049,34067,40039,41052,47011]);
+/* ---- sign-in (shared copies only): a username + password per person, kept by Google Firebase.
+   PROGRESS IS NEVER TOUCHED: answers stay in this device's storage (neuro-qbank-v1); signing in only adds a
+   separate 'qb-auth' marker, so everything carries on exactly where it was. Passwords go straight to Google
+   (nobody, Ali included, can see them). Behind the scenes a username is turned into a private login name
+   (<username>@users.medqbank.app, never shown, never emailed). users/<uid> in Firestore keeps the username and
+   sign-up / last sign-in time so Ali's "Users" button can list who has signed up. ---- */
+const FB={key:'AIzaSyA8QCm36lz6hM-T_uT8yYA835MhuNF06eM',project:'med-qbank'};   // web key: public by design
+const FBON=true;
+const fbApi=(m,b)=>fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${m}?key=${FB.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const fbLogin=u=>u.toLowerCase().replace(/\s+/g,'.')+'@users.medqbank.app';
+function fbSave(tok,uid,fields){   // write ONLY these fields of users/<uid> (so "signed up" is never overwritten)
+  const v=x=>x instanceof Date?{timestampValue:x.toISOString()}:{stringValue:String(x)};
+  const f={},q=Object.keys(fields).map(k=>{f[k]=v(fields[k]);return 'updateMask.fieldPaths='+k}).join('&');
+  return fetch(`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/users/${uid}?${q}`,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({fields:f})}).catch(()=>{});
+}
+(function(){
+  if(!window.QB_SHARED||!FBON)return;
+  let me=null;try{me=JSON.parse(localStorage.getItem('qb-auth')||'null')}catch(e){}
+  if(me&&me.uid)return;                                   // already signed in on this device
+  const ERR={EMAIL_EXISTS:'That username is taken. Pick another, or use Sign in if it is yours.',INVALID_LOGIN_CREDENTIALS:'Username or password is wrong.',EMAIL_NOT_FOUND:'No account with this username. Use Sign up.',INVALID_PASSWORD:'Username or password is wrong.',MISSING_PASSWORD:'Type a password.',USER_DISABLED:'This account has been turned off.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes and try again.'};
+  const err=m=>{m=String(m||'');return ERR[m.split(' ')[0]]||(/WEAK_PASSWORD/.test(m)?'Use a password of at least 6 characters.':'Something went wrong ('+m+'). Try again.')};
+  const w=document.createElement('div');w.className='auth';
+  w.innerHTML=`<div class="abox" role="dialog" aria-modal="true" aria-labelledby="ah"><h1 id="ah">Med QBank</h1><p class="asub">Make a username once, then you stay signed in on this device. Your progress carries on exactly where you left off.</p>
+   <div class="atabs"><button type="button" data-am="up" class="on">Sign up</button><button type="button" data-am="in">Sign in</button></div>
+   <form novalidate><label for="au">Username</label><input id="au" autocomplete="username" maxlength="30" autocapitalize="off" spellcheck="false" placeholder="e.g. your name">
+   <label for="ap">Password</label><input id="ap" type="password" autocomplete="new-password" maxlength="100" placeholder="At least 6 characters">
+   <button class="ago" type="submit">Create account</button><p class="amsg" aria-live="polite"></p></form>
+   <p class="afoot">Forgot your password? Message Ali on Instagram <b>@alihby_786</b>.</p></div>`;
+  document.body.appendChild(w);
+  const $a=s=>w.querySelector(s),msg=$a('.amsg'),go=$a('.ago'),un=$a('#au'),pw=$a('#ap');
+  let mode='up';
+  w.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{mode=b.dataset.am;w.querySelectorAll('[data-am]').forEach(x=>x.classList.toggle('on',x===b));
+    go.textContent=mode==='up'?'Create account':'Sign in';pw.autocomplete=mode==='up'?'new-password':'current-password';msg.textContent='';msg.className='amsg';un.focus()});
+  const say=(t,ok)=>{msg.textContent=t;msg.className='amsg'+(ok?' ok':'')};
+  $a('form').onsubmit=async e=>{e.preventDefault();
+    const name=un.value.trim().replace(/\s+/g,' '),pass=pw.value;
+    if(!/^[A-Za-z0-9 ._-]{3,30}$/.test(name))return say('Usernames are 3–30 letters or numbers (spaces, dots, - and _ are fine).'),un.focus();
+    if(!pass)return say('Type a password.'),pw.focus();
+    go.disabled=true;say('');
+    try{
+      const r=await fbApi(mode==='up'?'signUp':'signInWithPassword',{email:fbLogin(name),password:pass,returnSecureToken:true});
+      if(r.error)throw r.error.message;
+      const now=new Date(),shown=mode==='up'?name:(r.displayName||name);
+      if(mode==='up'){await fbApi('update',{idToken:r.idToken,displayName:name,returnSecureToken:false});await fbSave(r.idToken,r.localId,{name,signedUp:now,lastSignIn:now})}
+      else await fbSave(r.idToken,r.localId,{name:shown,lastSignIn:now});
+      localStorage.setItem('qb-auth',JSON.stringify({uid:r.localId,name:shown,t:Date.now()}));   // separate key: progress untouched
+      w.style.transition='opacity .3s';w.style.opacity='0';setTimeout(()=>w.remove(),300);
+    }catch(x){x instanceof TypeError?say('No internet connection. You need internet the first time you sign in.'):say(err(x))}
+    go.disabled=false};
+  setTimeout(()=>un.focus(),60);
+})();
 const OWNER=!window.QB_SHARED;   // shareable builds (tools/make_share.py) set QB_SHARED: no RemNote links, copy-able cards instead
 const cardTxt=c=>({f:(c[2]||c[1]||'').replace(/^Image card: /,''),b:c[3]||'',img:/^Image card/.test(c[1]||'')});
 // open the card's PAGE (document) and let the Mac app scroll to + highlight the card (#qbfind=front)
@@ -212,6 +263,7 @@ function renderHome(){
   app.innerHTML=`
   <div class="bar top lgbar"><div class="brand">Med QBank<small>FHD 2026–27 · ${ORDER.length} lectures · ${ALL.length.toLocaleString()} questions</small></div><div class="spacer"></div>
    <button class="ibtn" data-act="theme" aria-label="Dark mode" title="Dark mode">${I.theme()}</button>
+   ${OWNER&&FBON?'<button class="btn" style="margin-right:6px" data-act="users" title="Everyone who has signed up to Med QBank">Users</button>':''}
    <button class="btn" style="margin-right:6px" data-act="backup" title="Move your progress between copies of this site">Backup</button>
    <button class="ibtn" data-act="help" aria-label="Help">${I.help}</button></div>
   <div class="home lg"><div class="homein">
@@ -600,6 +652,39 @@ function modal(title,body,buttons){
 }
 
 
+/* ---- Ali's copy only: who has signed up (reads users/* from Firestore; only Ali's account may read it) ---- */
+async function usersView(){
+  const pop=(title,html)=>{document.querySelectorAll('.scrim.uv').forEach(x=>x.remove());const s=document.createElement('div');s.className='scrim uv';
+    s.innerHTML=`<div class="modal uvm" role="dialog" aria-modal="true"><header>${title}</header><div class="mb">${html}</div><div class="mf"><button class="btn" data-x>Close</button></div></div>`;
+    document.body.appendChild(s);s.addEventListener('click',e=>{if(e.target===s||e.target.hasAttribute('data-x'))s.remove()});return s};
+  let adm=null;try{adm=JSON.parse(localStorage.getItem('qb-admin')||'null')}catch(e){}
+  if(!adm){
+    const s=pop('Sign in to see users',`<p style="margin:0 0 10px">Sign in with <b>your</b> Med QBank username (the one you made on the sign-up page).</p>
+      <input id="ue" type="text" placeholder="Username" autocomplete="username" style="width:100%;box-sizing:border-box;padding:9px;margin-bottom:8px;font:inherit">
+      <input id="up" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:9px;font:inherit">
+      <button class="btn pri" id="ugo" style="margin-top:10px;width:100%">Sign in</button><p id="umsg" style="color:var(--bad);font-size:13px;min-height:16px;margin:8px 0 0"></p>`);
+    s.querySelector('#ugo').onclick=async()=>{const r=await fbApi('signInWithPassword',{email:fbLogin(s.querySelector('#ue').value.trim()),password:s.querySelector('#up').value,returnSecureToken:true}).catch(()=>({error:{message:'No internet connection'}}));
+      if(r.error){s.querySelector('#umsg').textContent=r.error.message==='INVALID_LOGIN_CREDENTIALS'?'Username or password is wrong.':r.error.message;return}
+      localStorage.setItem('qb-admin',JSON.stringify({rt:r.refreshToken,uid:r.localId,email:r.email}));s.remove();usersView()};
+    setTimeout(()=>s.querySelector('#ue').focus(),50);return;
+  }
+  const s=pop('Med QBank users','<p>Loading…</p>'),mb=s.querySelector('.mb');
+  try{
+    const t=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(adm.rt)}).then(r=>r.json());
+    if(!t.id_token){localStorage.removeItem('qb-admin');mb.innerHTML='<p>Your sign-in ran out. Close this and press Users again.</p>';return}
+    let rows=[],page='';
+    do{const d=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/users?pageSize=300${page?'&pageToken='+page:''}`,{headers:{Authorization:'Bearer '+t.id_token}}).then(r=>r.json());
+      if(d.error)throw new Error(d.error.message);
+      (d.documents||[]).forEach(x=>{const f=x.fields||{},g=k=>f[k]?(f[k].stringValue||f[k].timestampValue||f[k].integerValue||''):'';rows.push({name:g('name'),up:g('signedUp'),last:g('lastSignIn')})});
+      page=d.nextPageToken||''}while(page);
+    rows.sort((a,b)=>(b.last||'').localeCompare(a.last||''));
+    const when=x=>x?new Date(x).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    const wk=Date.now()-7*864e5,act=rows.filter(r=>r.last&&new Date(r.last)>wk).length;
+    mb.innerHTML=`<p style="margin:0 0 10px"><b>${rows.length}</b> ${rows.length===1?'person has':'people have'} signed up · <b>${act}</b> signed in during the last 7 days</p>
+     <div style="max-height:60vh;overflow:auto"><table class="reftab"><tr><th>Username</th><th>Signed up</th><th>Last sign-in</th></tr>
+     ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${when(r.up)}</td><td>${when(r.last)}</td></tr>`).join('')||'<tr><td colspan="3">Nobody yet.</td></tr>'}</table></div>`;
+  }catch(e){mb.innerHTML=`<p>Could not load the list (${esc(e.message||e)}). Check your internet and try again.</p>`}
+}
 /* ================= BACKUP: move progress between the claude.ai page and the standalone copy ================= */
 function mergeProgress(o){
   if(!o||typeof o!=='object'||!o.hist||!Array.isArray(o.blocks))throw new Error('This is not a QBank backup.');
@@ -677,6 +762,7 @@ app.addEventListener('click',e=>{
     case 'alloff':ORDER.forEach(l=>S.prefs.lectOff[l]=true);save();return renderHome();
     case 'generate':return generate();
     case 'backup':return openBackup();
+    case 'users':return usersView();
     case 'reset':return modal('Reset all progress','This clears every answer, mark, note and test in this browser. It cannot be undone.',[{label:'Cancel'},{label:'Reset',cls:'danger',fn:()=>{try{localStorage.removeItem(KEY)}catch(e){}S=load();renderHome()}}]);
   }
 });

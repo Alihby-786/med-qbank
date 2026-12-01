@@ -16,6 +16,7 @@ Made by Ali · Instagram [@alihby_786](https://www.instagram.com/alihby_786/)
 Step-by-step instructions for every device are in **[HOW_TO_DOWNLOAD.md](HOW_TO_DOWNLOAD.md)**.
 
 ## Good to know
+- **Make a username once.** The first time you open it (with internet) it asks you to sign up with a username and password. After that you stay signed in on that device. Signing in never touches your progress.
 - **It updates itself.** Every time you open it with internet it gets the newest questions and fixes. You never need to download it again.
 - **Your answers stay on your device.** Nothing is uploaded. Use the **Backup** button to move your progress to another device or browser.
 - **Videos need internet.** Everything else works offline.
