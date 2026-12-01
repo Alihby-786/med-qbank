@@ -798,6 +798,7 @@ table.tests td.num{font-variant-numeric:tabular-nums}
 .auth .amsg{min-height:18px;margin:10px 0 0;font-size:13px;line-height:1.4;color:#c0362c}.auth .amsg.ok{color:#1f8a3b}
 .auth .alink{display:block;margin:10px auto 0;border:0;background:none;color:#2f6fed;font:inherit;font-size:13px;cursor:pointer}
 .auth .afoot{margin:14px 0 0;font-size:12px;color:#5e6472;text-align:center}
+.updnote{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:300;max-width:min(560px,92vw);background:rgba(20,28,40,.95);color:#fff;font-size:13.5px;line-height:1.4;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 /* watermark */
 .wm{position:fixed;right:10px;bottom:6px;z-index:40;font:500 10.5px/1 var(--font);letter-spacing:.02em;color:var(--muted);opacity:.4;text-decoration:none;white-space:nowrap}
 .wm:hover{opacity:.85}

@@ -41,6 +41,34 @@ const anl=q=>q.an?`<div class="anl"><h4>Think of it like this</h4>${mdb(q.an)}</
     else if(gap<=28)show();                                                         // resting near the edge: show after a moment
     else{clearTimeout(showT);showT=null}});
   document.addEventListener('mouseleave',()=>hide(650));})();
+/* ---- live updates (shared copies): while open, check every 5 minutes (and when the window comes back) whether a
+   newer version is published. If so, apply it ONLY on the dashboard (never during a question, test or review),
+   after saving. Progress lives on the device, so nothing is lost. Old Mac apps (from before 30 Nov 2026) would put
+   back their launch-time progress on a reload, so there it only asks the person to quit and reopen. ---- */
+(function(){
+  if(!window.QB_SHARED||!window.QB_UPDATE)return;
+  const RUN=(window.QB_BASE&&window.QB_BASE===window.QB_UPDATE)?(window.QB_REMOTE_VER||0):(window.QB_LOCAL_VER||0);
+  const macApp=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.save);
+  let oldMac=false;try{oldMac=macApp&&sessionStorage.getItem('qb-restored')!=='1'}catch(e){}
+  let ready=0,last=0,told=false;
+  const safe=()=>view==='home'&&!document.querySelector('.modal,.scrim,.auth')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+  function apply(){
+    if(!ready||!safe())return;
+    if(oldMac){if(!told){told=true;const d=document.createElement('div');d.className='updnote';d.textContent='A new version of Med QBank is ready. Quit the app (⌘Q) and open it again to get it. Your progress is kept.';document.body.appendChild(d);setTimeout(()=>d.remove(),15000)}return}
+    try{if(sessionStorage.getItem('qb-upd')===String(ready))return;sessionStorage.setItem('qb-upd',String(ready))}catch(e){return}   // at most one try per version
+    save();try{sessionStorage.removeItem('qb-local')}catch(e){}
+    location.reload();
+  }
+  function check(){
+    const now=Date.now();if(now-last<60000)return apply();last=now;
+    fetch(window.QB_UPDATE+'version.js?t='+now,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+      const v=+((t.match(/QB_REMOTE_VER=(\d+)/)||[])[1]||0);if(v>RUN)ready=v;apply()}).catch(()=>{});
+  }
+  setInterval(check,5*60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+  window.addEventListener('focus',check);
+  document.addEventListener('click',()=>{if(ready)setTimeout(apply,400)},true);   // e.g. coming back to the dashboard
+})();
 const AR=new Set([7027,16049,34067,40039,41052,47011]);
 /* ---- sign-in (shared copies only): a username + password per person, kept by Google Firebase.
    PROGRESS IS NEVER TOUCHED: answers stay in this device's storage (neuro-qbank-v1); signing in only adds a
@@ -109,14 +137,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy
 const LET='ABCDE', RNKB='';  // Ali's RemNote knowledge base
 const KEY='neuro-qbank-v1';
 let S=load();
-function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+function load(){let s=null,m=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  /* safety net: every save is also kept in this window's sessionStorage (survives a reload). If a reload ever finds
+     OLDER progress in localStorage (e.g. an old Mac app putting back its launch-time copy), the newer one wins. */
+  try{m=JSON.parse(sessionStorage.getItem(KEY+'-live')||'null')}catch(e){}
+  if(m&&m.hist&&Array.isArray(m.blocks)&&(m.ts||0)>((s&&s.ts)||0))s=m;
   if(!s||!s.hist)s={hist:{},flags:{},notes:{},blocks:[],seq:0,prefs:{mode:'tutor',pool:'unused',n:20}};
   const P=s.prefs;P.lectOff=P.lectOff||{};P.topicOff=P.topicOff||{};delete P.lects;delete P.topics;
   /* topics were renamed to the RemNote sections: a new topic stays switched off if at least half its questions came from topics that were off */
   const stale={};for(const k in P.topicOff){const i=k.indexOf('|'),l=+k.slice(0,i),t=k.slice(i+1);if(LECT[l]&&!topicsOf(l).includes(t)){(stale[l]=stale[l]||new Set).add(t);delete P.topicOff[k]}}
   for(const l in stale){const m=LECT[l].mig||{};topicsOf(+l).forEach(t=>{const o=m[t]||{};let off=0,n=0;for(const x in o){n+=o[x];if(stale[l].has(x)||(x!==t&&P.topicOff[l+'|'+x]))off+=o[x]}if(n&&off*2>=n)P.topicOff[l+'|'+t]=true})}
   s.blocks=s.blocks.filter(b=>b.qs.every(x=>BY[x.id]));return s}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.ts=Date.now();const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}try{sessionStorage.setItem(KEY+'-live',j)}catch(e){}}
 /* several windows at once (Mac app: File > New Window, or browser tabs): when another window saves, take its
    progress so this window never writes an old copy back over it; the test open HERE stays as this window has it */
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;
@@ -765,7 +797,7 @@ app.addEventListener('click',e=>{
     case 'generate':return generate();
     case 'backup':return openBackup();
     case 'users':return usersView();
-    case 'reset':return modal('Reset all progress','This clears every answer, mark, note and test in this browser. It cannot be undone.',[{label:'Cancel'},{label:'Reset',cls:'danger',fn:()=>{try{localStorage.removeItem(KEY)}catch(e){}S=load();renderHome()}}]);
+    case 'reset':return modal('Reset all progress','This clears every answer, mark, note and test in this browser. It cannot be undone.',[{label:'Cancel'},{label:'Reset',cls:'danger',fn:()=>{try{localStorage.removeItem(KEY)}catch(e){}try{sessionStorage.removeItem(KEY+'-live')}catch(e){}S=load();renderHome()}}]);
   }
 });
 app.addEventListener('change',e=>{
