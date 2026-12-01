@@ -153,8 +153,11 @@ function save(){S.ts=Date.now();const j=JSON.stringify(S);try{localStorage.setIt
    progress so this window never writes an old copy back over it; the test open HERE stays as this window has it */
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;
   const n=load();if(B&&B.no!=null){const i=n.blocks.findIndex(x=>x.no===B.no);if(i>-1)n.blocks[i]=B;else n.blocks.push(B)}
-  S=n;const a=document.activeElement;
-  if(view==='home'&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!document.querySelector('.modal')){const h=document.querySelector('.home'),y=h?h.scrollTop:0;renderHome();const h2=document.querySelector('.home');if(h2)h2.scrollTop=y}});
+  const sig=o=>Object.keys(o.hist).length+'|'+Object.keys(o.flags).length+'|'+o.blocks.map(b=>b.no+(b.done?'d':'')+b.qs.filter(x=>x.sel!=null).length).join(',');
+  const changed=sig(n)!==sig(S);S=n;const a=document.activeElement;
+  /* redraw the dashboard only when something you'd see changed (an answer, a flag, a test started or finished):
+     a test running in another window saves every few seconds (its timer) and must not keep redrawing this one */
+  if(changed&&view==='home'&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!document.querySelector('.modal')){const h=document.querySelector('.home'),y=h?h.scrollTop:0;renderHome();const h2=document.querySelector('.home');if(h2)h2.scrollTop=y}});
 const $=s=>document.querySelector(s);
 const app=$('#app');
 let view='home', B=null, tick=null, qStart=Date.now();
