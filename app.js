@@ -269,7 +269,7 @@ function viewQ(q){
   const L=LECT[q.l],vsa=!q.o||q.o.length<2,ord=vsa?[]:shuffle(q.o.map((_,i)=>i));
   const img=q.img&&QB.pics&&QB.pics[q.img.src]?`<figure class="qimg"><img src="${QB.pics[q.img.src]}" alt="Question image" style="max-width:100%"><figcaption>${q.img.cap||''}</figcaption></figure>`:'';
   modal(`Question ${q.id}`,`<div class="qview"><p class="hint" style="margin:0 0 8px">${esc(L?L.title:'')} · ${esc(q.t||'')} ${ftOf(q).map(t=>`<span class="ftchip" style="--c:${FTC[t]||'#888'}">${t}</span>`).join('')}</p>
-    <div class="qs">${q.s}</div>${img}
+    <div class="qs">${q.s}</div>${img}${q.qf&&!q.img?`<figure class="qimg"><img src="${(window.QB_BASE||'')+LECT[q.l].fig}/${q.qf}.jpg" alt="Question figure" style="max-width:100%"></figure>`:''}
     ${vsa?'':`<ol type="A">${ord.map(i=>`<li>${q.o[i]}</li>`).join('')}</ol>`}
     <details><summary>Show answer and explanation</summary>
      <p><span class="ok">Correct: ${vsa?esc((q.a||[''])[0]):LET[ord.indexOf(0)]+'. '+q.o[0]}</span></p><p>${q.e||''}</p>
@@ -492,6 +492,7 @@ function _render(){
    <div class="qpane"><div class="qinner">${AR.has(q.id)?'<div class="ar">FUCK ARUSH</div>':''}
      <div class="stem" id="stem">${x.hl||q.s}</div>
      ${q.img?`<figure class="qimg"><img data-pic="${q.img.src}" src="${QB.pics[q.img.src]||''}" alt="Question image"><figcaption>${q.img.cap||''}</figcaption></figure>`:''}
+     ${q.qf&&!q.img?`<figure class="qimg"><img src="${(window.QB_BASE||'')+LECT[q.l].fig}/${q.qf}.jpg" alt="Question figure"><figcaption>Figure for this question</figcaption></figure>`:''}
      ${vsa?`<div class="vsabox"><label for="vsa">Very short answer: type a word or short phrase</label>
        <div class="vsarow"><input id="vsa" class="vsa ${rev?(gd?'okb':'badb'):''}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(x.ans||'')}" ${rev?'readonly':''} placeholder="Your answer">${rev?`<span class="mk ${gd?'ok':'bad'}">${gd?'✓':'✗'}</span>`:''}</div>
        ${rev?`<p class="vsaans">Accepted answer: <b>${q.a[0]}</b>${q.a.length>1?` <span class="hint">(also: ${q.a.slice(1).join(', ')})</span>`:''}</p>${x.sel!=null&&!gd?'<button class="linkb" data-act="iwasright">I was right, count it as correct</button>':''}${x.ov===true?'<button class="linkb" data-act="undoright">Undo: mark as incorrect</button>':''}`:''}</div>`:`<div class="choices" role="radiogroup">${choices}</div>`}
