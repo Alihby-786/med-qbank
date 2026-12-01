@@ -90,6 +90,7 @@ button{font:inherit;color:inherit}
 .vclip .vb{display:flex;gap:8px;padding:7px 10px;background:#1b2533}
 .vclip .vb button{font:inherit;font-size:12.5px;border:0;border-radius:7px;padding:5px 10px;background:#2d3b50;color:#e8eef6;cursor:pointer}
 .vclip .vb button:hover{background:#3b4d68}
+.vclip .vb [data-v=fs]{margin-left:auto}
 .xinner figure{margin:0 0 18px;background:#fff;border:1px solid #e6e9f0;padding:12px}
 .xinner figure img{display:block;margin:0 auto;max-height:420px;width:auto;max-width:100%}
 .xinner figcaption{font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
@@ -801,11 +802,12 @@ table.tests td.num{font-variant-numeric:tabular-nums}
 .wm{position:fixed;right:10px;bottom:6px;z-index:40;font:500 10.5px/1 var(--font);letter-spacing:.02em;color:var(--muted);opacity:.4;text-decoration:none;white-space:nowrap}
 .wm:hover{opacity:.85}
 body:has(.bar.bottom) .wm{bottom:68px}
-/* test screen: bottom bar slides away (more room to read/scroll) and comes back when the mouse nears the bottom edge */
+/* bottom bar: always shown while answering (and in tutor mode). Only when REVIEWING a finished timed test or AKT
+   (body.bauto) does it slide away for more room, and come back when the mouse nears the bottom edge */
 @media (hover:hover) and (pointer:fine){
-  .bar.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;transform:translateY(calc(100% + 2px));transition:transform .34s cubic-bezier(.22,.8,.24,1);will-change:transform;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
-  body.bshow .bar.bottom{transform:none;transition-duration:.28s}
-  body:has(.bar.bottom) .wm,body:has(.bar.bottom) .ar{bottom:6px;transition:bottom .34s cubic-bezier(.22,.8,.24,1)}
-  body.bshow:has(.bar.bottom) .wm,body.bshow:has(.bar.bottom) .ar{bottom:68px}
+  body.bauto .bar.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;transform:translateY(calc(100% + 2px));transition:transform .34s cubic-bezier(.22,.8,.24,1);will-change:transform;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+  body.bauto.bshow .bar.bottom{transform:none;transition-duration:.28s}
+  body.bauto:has(.bar.bottom) .wm,body.bauto:has(.bar.bottom) .ar{bottom:6px;transition:bottom .34s cubic-bezier(.22,.8,.24,1)}
+  body.bauto.bshow:has(.bar.bottom) .wm,body.bauto.bshow:has(.bar.bottom) .ar{bottom:68px}
   }
 @media print{.wm{display:none}}

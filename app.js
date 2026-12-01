@@ -34,7 +34,7 @@ const anl=q=>q.an?`<div class="anl"><h4>Think of it like this</h4>${mdb(q.an)}</
   let showT=null,hideT=null;const B=document.body,on=()=>B.classList.contains('bshow');
   const show=()=>{clearTimeout(hideT);hideT=null;if(on()||showT)return;showT=setTimeout(()=>{showT=null;B.classList.add('bshow')},160)};
   const hide=d=>{clearTimeout(showT);showT=null;if(!on()||hideT)return;hideT=setTimeout(()=>{hideT=null;B.classList.remove('bshow')},d)};
-  document.addEventListener('mousemove',e=>{const bar=document.querySelector('.bar.bottom');if(!bar)return;
+  document.addEventListener('mousemove',e=>{const bar=document.querySelector('.bar.bottom');if(!bar||!B.classList.contains('bauto'))return;
     const gap=innerHeight-e.clientY,top=bar.getBoundingClientRect().top;
     if(on()){if(e.clientY>=innerHeight-bar.offsetHeight-24){clearTimeout(hideT);hideT=null}else hide(650)}
     else if(gap<=4){clearTimeout(showT);showT=null;B.classList.add('bshow')}      // pushed right to the edge: show now
@@ -376,7 +376,7 @@ function mountVid(){
     if(VC.v)VC.v.pause();
     const [f,a,z,ch]=vdOf(q);
     const w=document.createElement('div');w.className='vclip';
-    w.innerHTML=`<div class="vh">▶ <b>Lecture video</b> ${esc(ch)}<span>${mmss(a)}–${mmss(z)}</span></div><video controls playsinline preload="auto"></video><div class="vb"><button data-v="replay">↺ Replay clip</button><button data-v="free">Keep watching from here</button></div>`;
+    w.innerHTML=`<div class="vh">▶ <b>Lecture video</b> ${esc(ch)}<span>${mmss(a)}–${mmss(z)}</span></div><video controls playsinline preload="auto" allowfullscreen></video><div class="vb"><button data-v="replay">↺ Replay clip</button><button data-v="free">Keep watching from here</button><button data-v="fs">⛶ Full screen</button></div>`;
     const v=w.querySelector('video');
     v.src=vsrc(f)+'#t='+a;
     v.addEventListener('loadedmetadata',()=>{if(Math.abs(v.currentTime-a)>1)v.currentTime=a});
@@ -384,6 +384,7 @@ function mountVid(){
     v.addEventListener('play',()=>VC.playing=true);v.addEventListener('pause',()=>VC.playing=false);
     v.addEventListener('error',()=>{if(OWNER){w.remove();VC.id=null;return}v.replaceWith(Object.assign(document.createElement('div'),{className:'verr',textContent:'This clip needs an internet connection. It will play next time you are online.'}))});
     w.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;
+      if(b.dataset.v==='fs'){const f=v.requestFullscreen||v.webkitRequestFullscreen;if(f)f.call(v).catch?.(()=>{v.webkitEnterFullscreen&&v.webkitEnterFullscreen()});else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen();return}
       if(b.dataset.v==='replay'){VC.free=false;v.currentTime=a;v.play().catch(()=>{})}
       else{VC.free=true;v.play().catch(()=>{});b.remove()}});
     Object.assign(VC,{id:q.id,el:w,v,z,free:false,playing:true});
@@ -394,6 +395,7 @@ function mountVid(){
 }
 
 function render(){
+  document.body.classList.toggle('bauto',view==='test'&&!!B&&B.done&&B.mode==='timed');   // see the .bar.bottom CSS
   if(view!=='test'){if(VC.v)VC.v.pause();return}
   const keep={},same=lastIdx===B.idx;['.navcol','.qpane','.xpane .xinner','.xpane'].forEach(k=>{const el=document.querySelector(k);if(el&&(k==='.navcol'||same))keep[k]=el.scrollTop});
   _render();lastIdx=B.idx;mountVid();
