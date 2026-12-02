@@ -267,7 +267,7 @@ function practise(ids){
 }
 function viewQ(q){
   const L=LECT[q.l],vsa=!q.o||q.o.length<2,ord=vsa?[]:shuffle(q.o.map((_,i)=>i));
-  const img=q.img&&QB.pics&&QB.pics[q.img.src]?`<figure class="qimg"><img src="${QB.pics[q.img.src]}" alt="Question image" style="max-width:100%"><figcaption>${q.img.cap||''}</figcaption></figure>`:'';
+  const img=q.img?`<figure class="qimg"><img data-pic="${q.img.src}" src="${QB.pics[q.img.src]||''}" alt="Question image" style="max-width:100%"><figcaption>${q.img.cap||''}</figcaption></figure>`:'';
   modal(`Question ${q.id}`,`<div class="qview"><p class="hint" style="margin:0 0 8px">${esc(L?L.title:'')} · ${esc(q.t||'')} ${ftOf(q).map(t=>`<span class="ftchip" style="--c:${FTC[t]||'#888'}">${t}</span>`).join('')}</p>
     <div class="qs">${q.s}</div>${img}${q.qf&&!q.img?`<figure class="qimg"><img src="${(window.QB_BASE||'')+LECT[q.l].fig}/${q.qf}.jpg" alt="Question figure" style="max-width:100%"></figure>`:''}
     ${vsa?'':`<ol type="A">${ord.map(i=>`<li>${q.o[i]}</li>`).join('')}</ol>`}
@@ -394,6 +394,8 @@ let navOpen=false, paused=false;
 const openL=new Set();
 app.addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details.lrow');if(!d)return;const l=+d.dataset.l;d.open?openL.add(l):openL.delete(l)},true);
 function revealed(x){return B.done||(B.mode==='tutor'&&x.sub)}
+const SHOWN=new Set(),TRY={};   // review 'Hide answers': questions revealed this session, retry picks
+function hidAns(x){return !!(B&&B.done&&S.prefs.hideAns&&!SHOWN.has(B.no+':'+x.id))}
 let lastIdx=null;
 /* lecture-video clip in the explanation pane (q.vd = [file, start, end, chapter], tools/vidlinks.py).
    The <video> element is kept across re-renders so the clip doesn't restart. */
@@ -438,13 +440,13 @@ function render(){
   if(!('.navcol' in keep)){const c=document.querySelector('.navcol .cur');if(c)c.scrollIntoView({block:'nearest'})}
 }
 function _render(){
-  const x=B.qs[B.idx],q=BY[x.id],rev=revealed(x),n=B.qs.length;
+  const x=B.qs[B.idx],q=BY[x.id],hid=hidAns(x),rev=revealed(x)&&!hid,n=B.qs.length,tk=B.no+':'+x.id,tr=TRY[tk];
   const corrPos=x.order.indexOf(0);
   const vsa=isVSA(q), gd=isOk(x);
   const choices=vsa?'':x.order.map((oi,pos)=>{
-    const sel=x.sel===pos, st=x.strike.includes(pos);
-    let mk='';if(rev){if(oi===0)mk='<span class="mk ok">✓</span>';else if(sel)mk='<span class="mk bad">✗</span>'}
-    return `<div class="choice ${sel?'sel':''} ${st?'strike':''} ${rev?'locked':''}" data-pos="${pos}" role="radio" aria-checked="${sel}" tabindex="0">
+    const sel=hid?tr===pos:x.sel===pos, st=!hid&&x.strike.includes(pos);
+    let mk='';if(rev){if(oi===0)mk='<span class="mk ok">✓</span>';else if(sel)mk='<span class="mk bad">✗</span>';else if(tr===pos)mk='<span class="mk bad" title="Your retry">✗</span>'}
+    return `<div class="choice ${sel?'sel':''} ${st?'strike':''} ${rev||(B.done&&!hid)?'locked':''}" data-pos="${pos}" role="radio" aria-checked="${sel}" tabindex="0">
       <span>${mk}</span><span class="radio"></span><span class="txt">${LET[pos]}. ${q.o[oi]}</span></div>`}).join('');
   let strip='';
   if(rev){
@@ -468,7 +470,7 @@ function _render(){
      <div class="src">${LECT[q.l].code} · ${LECT[q.l].title} (${LECT[q.l].by}) · ${esc(q.t)}</div></div></div>`:'';
   let navRev=false;
   const nav=navOpen?`<div class="navcol" role="navigation" aria-label="Questions"><div class="navcard"><h3>Question navigator</h3><div class="navgrid">${B.qs.map((y,i)=>{
-     let cls='',st='not answered';const r=revealed(y);
+     let cls='',st='not answered';const r=revealed(y)&&!hidAns(y);
      if(r&&y.sel!=null){navRev=true;cls=isOk(y)?'r-ok':'r-bad';st=isOk(y)?'correct':'incorrect'}else if(y.sel!=null){cls='ans';st='answered'}
      const fl=S.flags[y.id];
      return `<button data-go="${i}" class="${i===B.idx?'cur':''} ${cls} ${fl?'fl':''}" aria-label="Question ${i+1}, ${st}${fl?', flagged':''}"${i===B.idx?' aria-current="true"':''}>${i+1}</button>`}).join('')}</div>
@@ -482,6 +484,7 @@ function _render(){
    <div class="item-meta">${B.akt?`AKT ${B.akt} · `:''}Item ${B.idx+1} of ${n}<br>Question Id: ${q.id}</div>
    <div class="markbox ${S.flags[q.id]?'on':''}" data-act="flag" role="checkbox" aria-checked="${!!S.flags[q.id]}" tabindex="0" title="Mark (M)"><span class="chk"></span>${I.flag(!!S.flags[q.id])}<small class="hide-sm" style="font-size:11px">Mark</small></div>
    <div class="navarrows"><button class="ibtn" data-act="prev" aria-label="Previous" ${B.idx===0?'disabled style="opacity:.4"':''}>${I.prev}<small>Previous</small></button><button class="ibtn" data-act="next" aria-label="Next" ${B.idx===n-1?'disabled style="opacity:.4"':''}>${I.next}<small>Next</small></button></div>
+   ${B.done?`<button class="ibtn ${S.prefs.hideAns?'on':''}" data-act="hideans" aria-pressed="${!!S.prefs.hideAns}" title="Hide the correct answers while reviewing">${S.prefs.hideAns?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><small>Show answers</small>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><small>Hide answers</small>'}</button>`:''}
    <button class="ibtn hide-sm" data-act="help" aria-label="Help">${I.help}<small>Tutorial</small></button>
    <button class="ibtn" data-act="ref" aria-label="Reference values">${I.lab}<small class="hide-sm">Lab Values</small></button>
    <button class="ibtn" data-act="notes" aria-label="Notes">${I.notes}<small class="hide-sm">Notes</small></button>
@@ -494,9 +497,12 @@ function _render(){
      ${q.img?`<figure class="qimg"><img data-pic="${q.img.src}" src="${QB.pics[q.img.src]||''}" alt="Question image"><figcaption>${q.img.cap||''}</figcaption></figure>`:''}
      ${q.qf&&!q.img?`<figure class="qimg"><img src="${(window.QB_BASE||'')+LECT[q.l].fig}/${q.qf}.jpg" alt="Question figure"><figcaption>Figure for this question</figcaption></figure>`:''}
      ${vsa?`<div class="vsabox"><label for="vsa">Very short answer: type a word or short phrase</label>
-       <div class="vsarow"><input id="vsa" class="vsa ${rev?(gd?'okb':'badb'):''}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(x.ans||'')}" ${rev?'readonly':''} placeholder="Your answer">${rev?`<span class="mk ${gd?'ok':'bad'}">${gd?'✓':'✗'}</span>`:''}</div>
+       <div class="vsarow"><input id="vsa" class="vsa ${rev?(gd?'okb':'badb'):''}" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="${hid?'':esc(x.ans||'')}" ${rev?'readonly':''} placeholder="${hid?'Try again: type your answer':'Your answer'}">${rev?`<span class="mk ${gd?'ok':'bad'}">${gd?'✓':'✗'}</span>`:''}</div>
        ${rev?`<p class="vsaans">Accepted answer: <b>${q.a[0]}</b>${q.a.length>1?` <span class="hint">(also: ${q.a.slice(1).join(', ')})</span>`:''}</p>${x.sel!=null&&!gd?'<button class="linkb" data-act="iwasright">I was right, count it as correct</button>':''}${x.ov===true?'<button class="linkb" data-act="undoright">Undo: mark as incorrect</button>':''}`:''}</div>`:`<div class="choices" role="radiogroup">${choices}</div>`}
      ${B.mode==='tutor'&&!x.sub&&!B.done?`<button class="submit" data-act="submit" ${x.sel==null?'disabled':''}>Submit</button>`:''}
+     ${hid?`<button class="submit" data-act="reveal">${tr!=null||vsa?'Check answer':'Show answer'}</button><p class="hint" style="margin-top:8px">Answers are hidden. Pick an answer, then check it. Turn this off with <b>Show answers</b> at the top.</p>`:''}
+     ${!hid&&B.done&&tr!=null&&vsa?`<p class="hint" style="margin:6px 0 0">Your retry: <b>${esc(String(tr))}</b></p>`:''}
+     ${!hid&&B.done&&tr!=null&&!vsa?`<p class="hint" style="margin:6px 0 0">Your retry: <b>${LET[tr]}</b> ${x.order[tr]===0?'✓ correct':'✗ incorrect'}</p>`:''}
      ${strip}
    </div></div>${expl}
   </div>
@@ -556,7 +562,7 @@ function aktList(b){
   return rows.map(({x,i,q,r})=>{const vsa=isVSA(q),lab={ok:'Correct',bad:'Incorrect',om:'Omitted'}[r];
     const yours=vsa?(x.ans?esc(x.ans):'—'):(x.sel==null?'—':q.o[x.order[x.sel]]);
     return `<details class="qrow"><summary><span class="qn r-${r}">${i+1}</span><span class="qt"><b>${esc(q.ov||q.t)}</b><small>${esc(LECT[q.l].short)} · ${(q.ft||[]).map(t=>`<span class="ftchip" style="--c:${FTC[t]}">${t}</span>`).join(' ')}</small></span><span class="qr r-${r}">${lab}</span><span class="chev">›</span></summary>
-     <div class="qbody"><p class="stem">${q.s}</p>${q.img&&QB.pics[q.img.src]?`<figure class="aimg"><img src="${QB.pics[q.img.src+'_ans']||QB.pics[q.img.src]}" alt="Question image" loading="lazy"><figcaption>${q.img.cap||''}</figcaption></figure>`:''}
+     <div class="qbody"><p class="stem">${q.s}</p>${q.img?`<figure class="aimg"><img data-pic="${q.img.src}" src="${QB.pics[q.img.src+'_ans']||QB.pics[q.img.src]||''}" alt="Question image" loading="lazy"><figcaption>${q.img.cap||''}</figcaption></figure>`:''}
       <div class="ans"><div><span>Your answer</span><b class="r-${r}">${yours}</b></div><div><span>Correct answer</span><b>${vsa?esc(q.a[0]):q.o[0]}</b></div></div>
       <div class="tf">${ebul(q)}${anl(q)}${dia(q.d)}
       ${vsa?'':`<h4 style="margin:14px 0 4px">Why not the others?</h4><ul class="chs">${q.o.slice(1).map((o,j)=>`<li><div class="ch"><span class="lt">✗</span><b>${o}</b></div><div class="rs">${q.w[j]}</div></li>`).join('')}</ul>`}</div>
@@ -765,7 +771,7 @@ app.addEventListener('click',e=>{
     document.querySelectorAll('.akt [data-aktf]').forEach(b=>b.classList.toggle('on',b.dataset.aktf===aktF.res));
     document.querySelectorAll('.akt [data-aktft]').forEach(b=>b.classList.toggle('on',(b.dataset.aktft||null)===aktF.ft));
     $('#aktlist').innerHTML=aktList(B);return}
-  if(d.pos!=null)return choose(+d.pos);
+  if(d.pos!=null){if(B&&B.done){const x=B.qs[B.idx];if(hidAns(x)){TRY[B.no+':'+x.id]=+d.pos;return render()}return}return choose(+d.pos)}
   if(d.go!=null){go(+d.go);if(innerWidth<900){navOpen=false;render()}return}
   if(d.mode){S.prefs.mode=d.mode;save();return renderHome()}
   if(d.remove){const b=S.blocks.find(x=>x.no==d.remove);if(!b)return;return modal('Remove test #'+b.no+'?',b.done?'This deletes the test from Previous tests and takes its <b>'+b.qs.length+'</b> answers out of your progress and scores. Those questions go back to unused if this was their only attempt. This cannot be undone.':'This cancels the suspended test and removes any answers it saved. This cannot be undone.',[{label:'Cancel'},{label:'Remove',cls:'danger',fn:()=>removeBlock(b.no)}])}
@@ -780,6 +786,8 @@ app.addEventListener('click',e=>{
     case 'next':return go(B.idx+1);
     case 'flag':{const id=B.qs[B.idx].id;S.flags[id]=!S.flags[id];if(!S.flags[id])delete S.flags[id];save();return render()}
     case 'submit':return submit();
+    case 'hideans':S.prefs.hideAns=!S.prefs.hideAns;SHOWN.clear();save();return render();
+    case 'reveal':{const x=B.qs[B.idx],k=B.no+':'+x.id;if(isVSA(BY[x.id])){const v=document.getElementById('vsa');if(v&&v.value.trim())TRY[k]=v.value.trim()}SHOWN.add(k);return render()}
     case 'iwasright':case 'undoright':{const x=B.qs[B.idx];x.ov=d.act==='iwasright'?true:null;const h=S.hist[x.id];if(h&&h.length)h[h.length-1].c=isOk(x);save();return render()}
     case 'theme':toggleTheme();document.querySelectorAll('[data-act=theme]').forEach(x=>{x.querySelector('svg').outerHTML=I.theme()});return;
     case 'help':return pop('help','How to use this test',helpHTML(),360);
