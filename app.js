@@ -415,6 +415,8 @@ function mountVid(){
     const w=document.createElement('div');w.className='vclip';
     w.innerHTML=`<div class="vh">▶ <b>Lecture video</b> ${esc(ch)}<span>${mmss(a)}–${mmss(z)}</span></div><video controls playsinline preload="auto" allowfullscreen></video><div class="vb"><button data-v="replay">↺ Replay clip</button><button data-v="free">Keep watching from here</button><button data-v="fs">⛶ Full screen</button></div>`;
     const v=w.querySelector('video');
+    let mp=null;try{mp=localStorage.getItem('qb-vmute')}catch(e){}if(mp==='1')v.muted=true;   // remembered mute choice (per device)
+    v.addEventListener('volumechange',()=>{const auto=VC.autoMute&&v.muted;VC.autoMute=false;if(auto)return;try{localStorage.setItem('qb-vmute',v.muted?'1':'0')}catch(e){}});
     v.src=vsrc(f)+'#t='+a;
     v.addEventListener('loadedmetadata',()=>{if(Math.abs(v.currentTime-a)>1)v.currentTime=a});
     v.addEventListener('timeupdate',()=>{if(!VC.free&&v.currentTime>=VC.z)v.pause()});
@@ -428,7 +430,7 @@ function mountVid(){
   }
   const wasPlaying=VC.playing;
   slot.appendChild(VC.el);
-  if(wasPlaying&&VC.v.paused&&(VC.free||VC.v.currentTime<VC.z))VC.v.play().catch(()=>{VC.v.muted=true;VC.v.play().catch(()=>{})});
+  if(wasPlaying&&VC.v.paused&&(VC.free||VC.v.currentTime<VC.z))VC.v.play().catch(()=>{if(!VC.v.muted){VC.autoMute=true;VC.v.muted=true}VC.v.play().catch(()=>{})});
 }
 
 function render(){
@@ -518,7 +520,7 @@ function go(i){if(i<0||i>=B.qs.length)return;B.idx=i;save();render();const p=doc
 function choose(pos){const x=B.qs[B.idx];if(revealed(x))return;x.sel=x.sel===pos&&B.mode==='timed'?null:pos;x.strike=x.strike.filter(p=>p!==pos);save();render()}
 function record(x){(S.hist[x.id]=S.hist[x.id]||[]).push({c:isOk(x),om:x.sel==null,t:x.t,ts:Date.now(),b:B&&B.created})}
 /* remove a test and every answer it added to progress (answers are matched by test tag, or for older answers by time + time spent) */
-function removeBlock(no){const b=S.blocks.find(x=>x.no==no);if(!b)return;const end=b.done?(b.created+(b.elapsed||0)*1000+864e5*30):Infinity;
+function removeBlock(no,keep){const b=S.blocks.find(x=>x.no==no);if(!b)return;if(keep){S.blocks=S.blocks.filter(x=>x!==b);save();return renderHome()}const end=b.done?(b.created+(b.elapsed||0)*1000+864e5*30):Infinity;
   b.qs.forEach(x=>{const h=S.hist[x.id];if(!h)return;let i=h.findIndex(a=>a.b===b.created);
     if(i<0){let best=1e9;h.forEach((a,j)=>{if(a.b==null&&a.ts>=b.created&&a.ts<=end){const d=Math.abs((a.t||0)-(x.t||0));if(d<best){best=d;i=j}}})}
     if(i>=0){h.splice(i,1);if(!h.length)delete S.hist[x.id]}});
@@ -774,7 +776,11 @@ app.addEventListener('click',e=>{
   if(d.pos!=null){if(B&&B.done){const x=B.qs[B.idx];if(hidAns(x)){TRY[B.no+':'+x.id]=+d.pos;return render()}return}return choose(+d.pos)}
   if(d.go!=null){go(+d.go);if(innerWidth<900){navOpen=false;render()}return}
   if(d.mode){S.prefs.mode=d.mode;save();return renderHome()}
-  if(d.remove){const b=S.blocks.find(x=>x.no==d.remove);if(!b)return;return modal('Remove test #'+b.no+'?',b.done?'This deletes the test from Previous tests and takes its <b>'+b.qs.length+'</b> answers out of your progress and scores. Those questions go back to unused if this was their only attempt. This cannot be undone.':'This cancels the suspended test and removes any answers it saved. This cannot be undone.',[{label:'Cancel'},{label:'Remove',cls:'danger',fn:()=>removeBlock(b.no)}])}
+  if(d.remove){const b=S.blocks.find(x=>x.no==d.remove);if(!b)return;
+    const na=b.qs.filter(x=>x.sel!=null||(x.ans&&String(x.ans).trim())).length;
+    const sure=()=>modal('Delete '+na+' answer'+(na===1?'':'s')+'?','This takes <b>'+na+'</b> answer'+(na===1?'':'s')+' from test #'+b.no+' out of your progress and scores, and those questions go back to unused if this was their only attempt. <b>This cannot be undone.</b>',[{label:'Keep my answers',cls:'pri'},{label:'Delete '+na+' answer'+(na===1?'':'s'),cls:'danger',fn:()=>removeBlock(b.no,false)}]);
+    return modal('Remove test #'+b.no+'?',na?'Remove it from '+(b.done?'Previous tests':'your suspended tests')+'. Its <b>'+na+'</b> answer'+(na===1?' stays':'s stay')+' in your progress and scores unless you choose to delete '+(na===1?'it':'them')+'.':'This test has no answers, so nothing is lost from your progress.',
+      na?[{label:'Cancel'},{label:'Remove test, keep answers',cls:'pri',fn:()=>removeBlock(b.no,true)},{label:'Delete answers too…',cls:'danger',fn:sure}]:[{label:'Cancel'},{label:'Remove test',cls:'pri',fn:()=>removeBlock(b.no,true)}])}
   if(d.resume){const b=S.blocks.find(x=>x.no==d.resume);return openTest(b)}
   if(d.review){const b=S.blocks.find(x=>x.no==d.review);b.idx=0;return openTest(b)}
   if(d.reviewbad){const b=S.blocks.find(x=>x.no==d.reviewbad);const i=b.qs.findIndex(x=>!isOk(x));b.idx=Math.max(0,i);navOpen=true;return openTest(b)}
