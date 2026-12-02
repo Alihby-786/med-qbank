@@ -4530,7 +4530,7 @@ QB.reg([
 "short": "Clinical Pathology",
 "by": "Dr Athina Mylona",
 "n": 130,
-"v": "43b22074",
+"v": "d24f23f3",
 "file": "data/L42.js",
 "fig": "fig/45_clinical_pathology",
 "ref": [],
