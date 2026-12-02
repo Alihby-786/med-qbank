@@ -377,8 +377,8 @@ QB.reg([
 "title": "Language Development in Pre-School Years",
 "short": "Language Development",
 "by": "Dr Michael Wilde",
-"n": 130,
-"v": "1821877f",
+"n": 129,
+"v": "81863601",
 "file": "data/L07.js",
 "fig": "fig/07_language_development",
 "ref": [],
@@ -438,7 +438,7 @@ QB.reg([
 "short": "Learning",
 "by": "Dr Michael Wilde",
 "n": 129,
-"v": "7ef44a9c",
+"v": "504bf94c",
 "file": "data/L08.js",
 "fig": "fig/08_learning_v2",
 "ref": [
@@ -484,7 +484,7 @@ QB.reg([
 "Associative learning": 1,
 "Operant conditioning": 1,
 "Classical vs operant": 3,
-"Integrated": 7,
+"Integrated": 8,
 "Comparing models": 1,
 "Illness behaviour": 1
 },
@@ -530,8 +530,8 @@ QB.reg([
 "title": "Principles of the Circulatory System",
 "short": "Circulatory System",
 "by": "Uche Osisiogu",
-"n": 138,
-"v": "1ee3b0ce",
+"n": 137,
+"v": "75576c34",
 "file": "data/L09.js",
 "fig": "fig/09_circulatory_system",
 "ref": [],
@@ -630,7 +630,7 @@ QB.reg([
 "short": "Skeletal System",
 "by": "Vanessa Nhara",
 "n": 139,
-"v": "c1d0b16c",
+"v": "7748d641",
 "file": "data/L10.js",
 "fig": "fig/11a_skeletal_system",
 "ref": [],
@@ -886,7 +886,7 @@ QB.reg([
 "short": "Imaging",
 "by": "Lisa Pittock",
 "n": 136,
-"v": "78d39c4c",
+"v": "61855395",
 "file": "data/L13.js",
 "fig": "fig/13_imaging",
 "ref": [
@@ -1042,7 +1042,7 @@ QB.reg([
 "short": "Microscopic Anatomy",
 "by": "Athina Mylona",
 "n": 129,
-"v": "5f199520",
+"v": "f0171628",
 "file": "data/L14.js",
 "fig": "fig/17_microscopic_anatomy",
 "ref": [
@@ -1113,7 +1113,7 @@ QB.reg([
 },
 "Muscle Tissue": {
 "Muscle tissue": 2,
-"Integrated": 2,
+"Integrated": 3,
 "Muscle in histology": 1
 },
 "Nervous Tissue": {
@@ -1148,7 +1148,7 @@ QB.reg([
 "short": "Nervous System I",
 "by": "Joel Petch",
 "n": 132,
-"v": "d8f7dcd2",
+"v": "2ef713a7",
 "file": "data/L01.js",
 "fig": "fig",
 "ref": [
@@ -1246,6 +1246,9 @@ QB.reg([
 "Peripheral Nervous System": {
 "PNS organisation": 3,
 "Spinal nerves and PNS": 1
+},
+"Neuroglia": {
+"Abbreviations": 1
 }
 },
 "pics": "data/P01.js"
@@ -1257,8 +1260,8 @@ QB.reg([
 "title": "Microscopic Anatomy: Cell Types and Tissues",
 "short": "Cell Types and Tissues",
 "by": "Athina Mylona",
-"n": 110,
-"v": "9311856b",
+"n": 109,
+"v": "d5bf5cd0",
 "file": "data/L15.js",
 "fig": "fig/18b_cell_types_tissues",
 "ref": [
@@ -1316,10 +1319,10 @@ QB.reg([
 "H&E": 1,
 "Tissue types": 1,
 "Blood vessels": 2,
-"Connective tissue": 3,
-"Muscle": 4,
+"Connective tissue": 4,
+"Muscle": 5,
 "Nervous tissue": 1,
-"Integrated": 13,
+"Integrated": 14,
 "Identifying a blood vessel": 1,
 "Epithelium examples": 1
 },
@@ -1334,18 +1337,23 @@ QB.reg([
 "Staining": 2,
 "H&E": 4,
 "Imaging": 1,
-"Image analysis": 1,
+"Image analysis": 2,
+"Aiforia": 4,
 "Artefacts": 1,
-"Integrated": 17,
+"Summary": 1,
+"Key message": 1,
+"Integrated": 22,
 "Choosing a sample": 1,
 "Sectioning": 1,
 "Histology vs cytology": 1
 },
 "The Cell": {
+"Workshop scheme": 1,
 "The cell": 2,
 "Mitosis": 4,
 "Apoptosis": 3,
-"Integrated": 4,
+"Learning outcomes": 1,
+"Integrated": 7,
 "Mitosis on H&E": 1,
 "Apoptosis in tissue": 1
 },
@@ -1373,7 +1381,7 @@ QB.reg([
 "short": "Nervous System II",
 "by": "Joel Petch",
 "n": 126,
-"v": "cc2594fd",
+"v": "5c821074",
 "file": "data/L02.js",
 "fig": "fig",
 "ref": [
@@ -1400,7 +1408,7 @@ QB.reg([
 "mig": {
 "Autonomic Nervous System": {
 "ANS overview": 1,
-"Sympathetic vs parasympathetic": 11,
+"Sympathetic vs parasympathetic": 12,
 "Integrated": 7,
 "Sympathetic response": 1
 },
@@ -1427,6 +1435,7 @@ QB.reg([
 "Spinal vs cranial nerves": 1,
 "Cauda equina": 8,
 "Roots and rami": 12,
+"Learning skills": 1,
 "Integrated": 8,
 "Dorsal vs ventral root": 1,
 "Primary rami": 1
@@ -1436,6 +1445,10 @@ QB.reg([
 "Referred pain": 5,
 "Myotomes": 4,
 "Integrated": 4
+},
+"Dermatomes and Myotomes": {
+"Learning skills": 4,
+"Integrated": 1
 }
 },
 "pics": "data/P02.js"
@@ -1586,7 +1599,7 @@ QB.reg([
 "short": "Body Cavities",
 "by": "Dr Hosam Eldeen Mohammed",
 "n": 132,
-"v": "f4c7f9ea",
+"v": "9375585b",
 "file": "data/L17.js",
 "fig": "fig/20_body_cavities",
 "ref": [
@@ -1668,7 +1681,7 @@ QB.reg([
 "Pleural collections": 4,
 "Pleural effusion": 1,
 "Pericardium": 2,
-"Integrated": 15,
+"Integrated": 17,
 "Serous membrane functions": 1
 },
 "Embryonic Germ Layer Derivatives": {
@@ -1687,7 +1700,7 @@ QB.reg([
 "short": "Molecular Cell Biology",
 "by": "Dr Athina Mylona",
 "n": 113,
-"v": "d73f9c47",
+"v": "ed8d4bd0",
 "file": "data/L18.js",
 "fig": "fig/21_molecular_cell_biology",
 "ref": [
@@ -1763,21 +1776,24 @@ QB.reg([
 ],
 "mig": {
 "What Is Molecular Cell Biology?": {
+"Definitions": 2,
+"Cell architecture": 1,
 "MCB and medicine": 3,
-"Integrated": 1
+"Depth": 1,
+"Integrated": 5
 },
 "Biomarkers": {
 "Biomarkers": 3,
 "Breast cancer biomarkers": 4,
 "Clinical uses": 4,
 "Stratified medicine": 1,
-"Integrated": 10,
+"Integrated": 11,
 "Biomarker uses": 1
 },
 "Translational Research": {
 "Translational research": 2,
 "Clinical trials": 3,
-"Integrated": 5,
+"Integrated": 8,
 "Translational research phases": 1
 },
 "TNF and IL-1": {
@@ -1785,7 +1801,7 @@ QB.reg([
 "IL-1": 4,
 "Blocking pathways": 2,
 "Recombinant": 1,
-"Integrated": 9,
+"Integrated": 10,
 "TNF blockade": 1,
 "IL-1 blockade options": 1
 },
@@ -1797,14 +1813,15 @@ QB.reg([
 "Stratified and Personalised Medicine": {
 "Stratified medicine": 5,
 "Personalised medicine": 6,
-"Integrated": 11,
+"Learning outcomes": 1,
+"Integrated": 12,
 "Stratified vs personalised medicine": 1,
 "Personalised medicine applications": 1
 },
 "Gene Therapy and CRISPR": {
 "Gene therapy": 3,
-"CRISPR": 5,
-"Integrated": 10,
+"CRISPR": 6,
+"Integrated": 11,
 "CRISPR/Cas9": 1,
 "Gene therapy vs editing": 1
 }
@@ -1818,7 +1835,7 @@ QB.reg([
 "short": "Physiology and Ions",
 "by": "K. Leslie",
 "n": 118,
-"v": "a5f77004",
+"v": "91639b33",
 "file": "data/L19.js",
 "fig": "fig/22_physiology_cell_ions",
 "ref": [
@@ -1876,13 +1893,13 @@ QB.reg([
 "Physiology and Pathophysiology": {
 "Definitions": 1,
 "Why physiology matters": 1,
-"Integrated": 2
+"Integrated": 4
 },
 "Homeostasis": {
 "Negative feedback": 2,
 "Homeostasis": 1,
 "Thermoregulation": 1,
-"Baroreceptors": 3,
+"Baroreceptors": 4,
 "Positive feedback": 2,
 "Failure of homeostasis": 2,
 "Feedback": 1,
@@ -1897,7 +1914,7 @@ QB.reg([
 "Ions": 2,
 "Calcium": 1,
 "pH": 1,
-"Integrated": 5
+"Integrated": 6
 },
 "Diffusion and Osmosis": {
 "Diffusion": 2,
@@ -1914,7 +1931,7 @@ QB.reg([
 "Antiporter": 1,
 "Na-K pump": 2,
 "Transport summary": 2,
-"Ion imbalance": 3,
+"Ion imbalance": 4,
 "Parietal cell": 1,
 "Integrated": 19,
 "Carrier saturation": 1,
@@ -1925,9 +1942,9 @@ QB.reg([
 "pH": 1,
 "Parietal cell": 5,
 "Drugs": 2,
-"Carbonic anhydrase": 1,
+"Carbonic anhydrase": 2,
 "Excitable cells": 1,
-"Integrated": 9,
+"Integrated": 11,
 "Parietal cell and PPIs": 1,
 "Carbonic anhydrase direction": 1
 },
@@ -1936,7 +1953,7 @@ QB.reg([
 "Electrochemical gradient": 2,
 "Ionic balance": 1,
 "Excitable cells": 1,
-"Integrated": 2
+"Integrated": 6
 }
 }
 },
@@ -1948,7 +1965,7 @@ QB.reg([
 "short": "Cells and Organelles",
 "by": "Dr Athina Mylona",
 "n": 136,
-"v": "f4c1ebe1",
+"v": "e9f6e116",
 "file": "data/L20.js",
 "fig": "fig/23_cells_organelles",
 "ref": [
@@ -2068,7 +2085,7 @@ QB.reg([
 "short": "Health Psychology",
 "by": "Dr Katie Cartledge",
 "n": 118,
-"v": "c3c797bf",
+"v": "5a1d2a9b",
 "file": "data/L22.js",
 "fig": "fig/24b_health_psychology",
 "ref": [
@@ -2127,14 +2144,15 @@ QB.reg([
 "Social roles": 4,
 "Types of roles": 2,
 "Roles and health": 1,
-"Placement expectations": 2,
+"Placement expectations": 3,
 "Seeing a doctor": 1,
-"Integrated": 5
+"Part A summary": 1,
+"Integrated": 7
 },
 "The Doctor Role": {
 "Rights and obligations": 1,
 "Doctor role": 3,
-"Authority": 3,
+"Authority": 4,
 "Integrated": 3
 },
 "The Sick Role": {
@@ -2146,7 +2164,7 @@ QB.reg([
 "Criticism of the sick role": 1
 },
 "The Carer Role": {
-"Carer role": 3,
+"Carer role": 5,
 "Integrated": 2
 },
 "Role Conflict, Stress and Loss": {
@@ -2154,22 +2172,22 @@ QB.reg([
 "Stress": 3,
 "Role sets": 1,
 "Role loss": 4,
-"Integrated": 4,
+"Integrated": 5,
 "Role conflict and stress": 1
 },
 "Attitudes and Behaviour": {
 "Attitudes": 4,
 "Cognitive dissonance": 4,
 "Behaviour": 2,
-"Integrated": 2
+"Integrated": 3
 },
 "Persuasive Messaging": {
 "BPS messaging": 5,
 "Persuasive message": 1,
-"Diversity": 1,
+"Diversity": 3,
 "Campaigns": 1,
 "BCTs": 1,
-"Integrated": 3
+"Integrated": 4
 },
 "Fear Appeals": {
 "Fear appeals": 8,
@@ -2202,7 +2220,7 @@ QB.reg([
 "short": "Human Genome",
 "by": "Dr Athina Mylona",
 "n": 126,
-"v": "44318fd4",
+"v": "23d45fb0",
 "file": "data/L23.js",
 "fig": "fig/25_human_genome",
 "ref": [
@@ -2239,13 +2257,14 @@ QB.reg([
 "Key terms": 2,
 "Central dogma": 1,
 "Genomes": 2,
+"Genome complexity": 1,
 "Splicing": 1,
 "Gene structure": 2,
 "Variation": 3,
 "Variation and disease": 3,
 "Known molecular basis": 1,
 "Syndromes": 3,
-"Integrated": 8,
+"Integrated": 12,
 "Mitochondrial inheritance": 1,
 "Splicing and the proteome": 1,
 "Genetic variation and disease": 1,
@@ -2256,7 +2275,7 @@ QB.reg([
 "Phosphodiester bond": 2,
 "Double helix": 4,
 "Hydrogen bonds": 3,
-"Integrated": 8,
+"Integrated": 9,
 "Base pairing and stability": 1
 },
 "DNA Replication": {
@@ -2279,7 +2298,7 @@ QB.reg([
 "Nucleosome": 1,
 "Packaging": 2,
 "Karyotype": 1,
-"Integrated": 6,
+"Integrated": 7,
 "Chromatin and gene access": 1,
 "DNA packaging": 4
 },
@@ -2289,7 +2308,7 @@ QB.reg([
 "Chemotherapy": 1,
 "Cancer": 1,
 "Mitosis": 5,
-"Integrated": 14,
+"Integrated": 15,
 "Chemotherapy and the cell cycle": 1,
 "Cell cycle checkpoints": 1
 }
@@ -2303,7 +2322,7 @@ QB.reg([
 "short": "DNA and Inheritance",
 "by": "Dr Athina Mylona",
 "n": 123,
-"v": "cfa70a17",
+"v": "4ea72a78",
 "file": "data/L24.js",
 "fig": "fig/27_dna_inheritance",
 "ref": [
@@ -2372,7 +2391,7 @@ QB.reg([
 ],
 "mig": {
 "Meiosis": {
-"Meiosis": 6,
+"Meiosis": 7,
 "Prophase I": 1,
 "Recombination": 4,
 "Meiosis I vs II": 2,
@@ -2386,7 +2405,7 @@ QB.reg([
 "Parental age": 2,
 "Sex chromosomes": 4,
 "X inactivation": 1,
-"Integrated": 15,
+"Integrated": 18,
 "Sex chromosome aneuploidy": 1
 },
 "DNA Damage and Repair": {
@@ -2394,7 +2413,7 @@ QB.reg([
 "Cancer": 1,
 "DNA repair": 5,
 "Xeroderma pigmentosum": 1,
-"Integrated": 10,
+"Integrated": 11,
 "Germline vs somatic mutation": 1,
 "DNA repair routes": 1
 },
@@ -2403,7 +2422,7 @@ QB.reg([
 "Xeroderma pigmentosum": 3,
 "Cystic fibrosis": 3,
 "Mitochondrial disease": 5,
-"Integrated": 17,
+"Integrated": 21,
 "X-linked recessive inheritance": 1
 }
 }
@@ -2416,7 +2435,7 @@ QB.reg([
 "short": "Gene Expression",
 "by": "Dr Athina Mylona",
 "n": 125,
-"v": "7cdbd46f",
+"v": "1e6d1865",
 "file": "data/L25.js",
 "fig": "fig/28_gene_expression",
 "ref": [
@@ -2534,6 +2553,7 @@ QB.reg([
 "Translation": 1
 },
 "Transcription": {
+"RNA polymerase": 1,
 "RNA polymerases": 3,
 "Promoters": 1,
 "Transcription factors": 1,
@@ -2545,30 +2565,32 @@ QB.reg([
 "Ribosome": 1,
 "Control": 1,
 "microRNA": 1,
-"Integrated": 9,
+"Integrated": 10,
 "RNA polymerase types": 1,
 "Transcription factors and promoters": 1,
 "Phosphorylation switch": 1
 },
 "Translation": {
+"tRNA": 1,
 "tRNA charging": 1,
 "Initiation": 1,
 "Elongation": 2,
 "Termination": 1,
 "Translation product": 1,
-"Integrated": 14,
+"Integrated": 15,
 "Translation and codons": 1,
 "Translation": 3
 },
 "Control of Gene Expression": {
 "Control": 2,
-"Integrated": 5,
+"Learning outcomes": 1,
+"Integrated": 6,
 "Levels of control": 1
 },
 "MicroRNA": {
-"microRNA": 3,
+"microRNA": 4,
 "miRNA and cancer": 3,
-"Integrated": 7,
+"Integrated": 9,
 "miRNA loss and cancer": 1
 }
 },
@@ -2582,7 +2604,7 @@ QB.reg([
 "short": "Protein Structure",
 "by": "Dr Kris Leslie",
 "n": 126,
-"v": "6c120d5c",
+"v": "b9c313ed",
 "file": "data/L26.js",
 "fig": "fig/29_protein_structure",
 "ref": [
@@ -2663,21 +2685,21 @@ QB.reg([
 "β-sheet": 2,
 "α-helix": 4,
 "Primary determines": 1,
-"β-turn": 1,
+"β-turn": 2,
 "Integrated": 8,
 "α-helix vs β-sheet": 1
 },
 "Tertiary and Quaternary Structure": {
-"Quaternary structure": 2,
+"Quaternary structure": 3,
 "Mutations": 1,
 "Secondary structure": 1,
 "Tertiary structure": 4,
-"Integrated": 4,
+"Integrated": 5,
 "Denaturation": 1
 },
 "Amino Acids": {
 "Amino acids": 1,
-"R groups": 3,
+"R groups": 4,
 "Primary structure": 1,
 "Special amino acids": 1,
 "Integrated": 3,
@@ -2705,7 +2727,7 @@ QB.reg([
 "Chaperones": {
 "Peptide bond": 1,
 "Chaperones": 2,
-"Integrated": 3,
+"Integrated": 6,
 "Chaperones and domains": 1
 },
 "Thermodynamics of Protein Folding": {
@@ -2714,12 +2736,13 @@ QB.reg([
 "Molten globule": 3,
 "Folding factors": 2,
 "Entropy": 1,
-"Integrated": 8,
+"Integrated": 9,
 "Hydrophobic folding": 1,
 "Bonds in proteins": 1
 },
 "Protein Domains": {
 "Domains": 3,
+"Learning outcomes": 1,
 "Integrated": 2
 },
 "Protein Denaturation": {
@@ -2746,7 +2769,7 @@ QB.reg([
 "short": "Cell Signalling I",
 "by": "Dr Ana Correia de Oliveira",
 "n": 122,
-"v": "33a3d15b",
+"v": "b28438a1",
 "file": "data/L27.js",
 "fig": "fig/30_cell_signalling_1",
 "ref": [
@@ -2809,10 +2832,11 @@ QB.reg([
 "Why signalling matters": 2,
 "Why cells communicate": 2,
 "Types of signals": 1,
-"Integrated": 5
+"Integrated": 9
 },
 "Intracellular Signalling and Its Control": {
-"Signalling molecules": 1
+"Signalling molecules": 1,
+"Integrated": 1
 },
 "G Protein-Coupled Receptors": {
 "Receptors": 1,
@@ -2837,7 +2861,8 @@ QB.reg([
 "Autocrine": 2,
 "Juxtacrine": 2,
 "Gap junctions": 5,
-"Integrated": 19,
+"Learning outcomes": 1,
+"Integrated": 21,
 "Type 1 vs type 2 diabetes": 1,
 "Nitric oxide and GTN": 1,
 "Corticosteroids": 1,
@@ -2853,7 +2878,7 @@ QB.reg([
 "short": "Cell Signalling II",
 "by": "Dr Ana Correia de Oliveira",
 "n": 125,
-"v": "bf603ad3",
+"v": "0553e1eb",
 "file": "data/L28.js",
 "fig": "fig/31_cell_signalling_2",
 "ref": [
@@ -2920,7 +2945,7 @@ QB.reg([
 "Ion channels": 2,
 "Voltage-gated": 1,
 "Ligand-gated": 4,
-"Integrated": 11
+"Integrated": 12
 },
 "Intercellular Signals and Receptors": {
 "Transmembrane receptors": 1,
@@ -2946,11 +2971,15 @@ QB.reg([
 "RTKs": 2,
 "Nuclear receptors": 3,
 "Integration": 1,
-"Integrated": 7,
+"Learning outcomes": 1,
+"Integrated": 8,
 "Receptor tyrosine kinases": 1
 },
 "Modes of Intercellular Signalling": {
 "T/F": 1,
+"Integrated": 2
+},
+"Why Cells Communicate": {
 "Integrated": 1
 }
 }
@@ -2963,7 +2992,7 @@ QB.reg([
 "short": "Pharmacology",
 "by": "Dr Soban Sadiq",
 "n": 109,
-"v": "4699ff17",
+"v": "f56aac7c",
 "file": "data/L29.js",
 "fig": "fig/32_fundamentals_pharmacology",
 "ref": [
@@ -3015,18 +3044,23 @@ QB.reg([
 "Metabolism outcomes": 1
 },
 "Pharmacology and Therapeutics at KMMS": {
+"KMMS teaching": 1,
 "Definitions": 1,
 "Personalised medicine": 1,
-"Why study pharmacology": 1,
+"Why study pharmacology": 2,
 "Rational prescribing": 1,
+"Core drugs": 4,
 "PD vs PK": 1,
-"Integrated": 5,
+"Resources": 1,
+"Study advice": 1,
+"Learning outcomes": 1,
+"Integrated": 13,
 "Pharmacokinetics vs pharmacodynamics": 1,
 "Six Rights": 1
 },
 "Development of Pharmacology": {
 "History": 3,
-"Integrated": 2
+"Integrated": 3
 },
 "What is a Drug": {
 "What is a drug": 1,
@@ -3034,7 +3068,7 @@ QB.reg([
 "Naming drugs": 2,
 "Disciplines": 1,
 "PK relevance": 1,
-"Integrated": 5,
+"Integrated": 6,
 "Drug naming": 1,
 "Drug classification": 1
 },
@@ -3045,7 +3079,7 @@ QB.reg([
 "PK relevance": 1,
 "Administration": 4,
 "PK summary": 1,
-"Integrated": 8,
+"Integrated": 10,
 "Routes of administration": 1
 },
 "Absorption and First Pass Metabolism": {
@@ -3212,7 +3246,7 @@ QB.reg([
 "short": "Neurotransmitters",
 "by": "Dr Ana Correia de Oliveira",
 "n": 130,
-"v": "2b261078",
+"v": "80fcf108",
 "file": "data/L31.js",
 "fig": "fig/34_neurotransmitters",
 "ref": [
@@ -3281,6 +3315,7 @@ QB.reg([
 "Adrenoceptors": 14,
 "Termination": 5,
 "ANS functions": 2,
+"Learning outcomes": 1,
 "Asthma": 1,
 "Applied": 14,
 "Adrenoceptor second messengers": 1,
@@ -3315,7 +3350,8 @@ QB.reg([
 "Termination": 1
 },
 "ANS Functions": {
-"ANS functions": 1,
+"ANS functions": 2,
+"Key message": 1,
 "Applied": 2
 }
 },
@@ -3329,7 +3365,7 @@ QB.reg([
 "short": "Neuronal Signalling",
 "by": "Dr Kris Leslie",
 "n": 129,
-"v": "a6e853da",
+"v": "3d6639c8",
 "file": "data/L32.js",
 "fig": "fig/35_neuronal_signalling",
 "ref": [
@@ -3383,10 +3419,11 @@ QB.reg([
 "Action Potential": {
 "Action potential": 12,
 "Refractory periods": 4,
-"Propagation": 2,
+"Propagation": 3,
 "Conductance": 2,
 "T/F": 1,
-"Applied": 28,
+"Revision": 1,
+"Applied": 29,
 "Failed initiation vs action potential": 1,
 "Repolarisation": 1
 },
@@ -3413,7 +3450,7 @@ QB.reg([
 "Neurotransmitter": 1,
 "Life cycle": 6,
 "T/F": 2,
-"Applied": 19,
+"Applied": 20,
 "Calcium and transmitter release": 1,
 "Neurotransmitter life cycle": 1,
 "Chemical synapse": 1
@@ -3429,7 +3466,7 @@ QB.reg([
 "short": "NMJ to Myocyte",
 "by": "Dr Kris Leslie",
 "n": 138,
-"v": "a50f1ef8",
+"v": "7f74420b",
 "file": "data/L33.js",
 "fig": "fig/36_nmj_to_myocyte",
 "ref": [
@@ -3550,7 +3587,7 @@ QB.reg([
 "short": "Infection and Bacteria",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "74492b4e",
+"v": "989ad615",
 "file": "data/L34.js",
 "fig": "fig/37_infection_bacteria",
 "ref": [
@@ -3890,7 +3927,7 @@ QB.reg([
 "short": "Intro to Immunity",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "6b3c0a38",
+"v": "912a7561",
 "file": "data/L36.js",
 "fig": "fig/39_intro_immunity",
 "ref": [
@@ -4036,7 +4073,7 @@ QB.reg([
 "short": "B Cells and Antibodies",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "a0acf9ad",
+"v": "2558e03f",
 "file": "data/L37.js",
 "fig": "fig/40_b_cells_antibodies",
 "ref": [],
@@ -4133,7 +4170,7 @@ QB.reg([
 "short": "T Cells",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "dc8f6a80",
+"v": "67fdcb6a",
 "file": "data/L38.js",
 "fig": "fig/41_t_cells_acquired_immunity",
 "ref": [],
@@ -4219,7 +4256,7 @@ QB.reg([
 "short": "Commensalism",
 "by": "Dr Kris Leslie",
 "n": 130,
-"v": "44e643bd",
+"v": "eafb7065",
 "file": "data/L39.js",
 "fig": "fig/43_commensalism_pathogenesis",
 "ref": [],
@@ -4336,7 +4373,7 @@ QB.reg([
 "short": "Lab Microbiology",
 "by": "Dr Kris Leslie",
 "n": 130,
-"v": "f74e872d",
+"v": "a014d9e8",
 "file": "data/L40.js",
 "fig": "fig/42_lab_microbiology",
 "ref": [],
@@ -4432,7 +4469,7 @@ QB.reg([
 "short": "Antimicrobial Therapy",
 "by": "Dr Soban Sadiq",
 "n": 130,
-"v": "d49f9797",
+"v": "de08b4e8",
 "file": "data/L41.js",
 "fig": "fig/44_antimicrobial_therapy",
 "ref": [],
@@ -4529,8 +4566,8 @@ QB.reg([
 "title": "Fundamentals of Clinical Pathology",
 "short": "Clinical Pathology",
 "by": "Dr Athina Mylona",
-"n": 130,
-"v": "d24f23f3",
+"n": 129,
+"v": "dcd11b38",
 "file": "data/L42.js",
 "fig": "fig/45_clinical_pathology",
 "ref": [],
@@ -4593,7 +4630,7 @@ QB.reg([
 "short": "Cell Injury",
 "by": "Dr Athina Mylona",
 "n": 130,
-"v": "d1fc8fa8",
+"v": "c8f45dda",
 "file": "data/L43.js",
 "fig": "fig/46_cell_injury",
 "ref": [],
@@ -4777,7 +4814,7 @@ QB.reg([
 "short": "Body Recovery from Injury",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "a3e472a4",
+"v": "2cc36a0d",
 "file": "data/L45.js",
 "fig": "fig/48_body_recovery_injury",
 "ref": [],
@@ -4881,7 +4918,7 @@ QB.reg([
 "short": "Screening",
 "by": "Jinelle Ramlackhansingh",
 "n": 130,
-"v": "6ad41ffe",
+"v": "9a58048e",
 "file": "data/L46.js",
 "fig": "fig/49_screening",
 "ref": [],
@@ -4991,8 +5028,8 @@ QB.reg([
 "title": "Neoplasia",
 "short": "Neoplasia",
 "by": "Professor Michelle D. Garrett",
-"n": 130,
-"v": "ada299e3",
+"n": 129,
+"v": "e8af5494",
 "file": "data/L47.js",
 "fig": "fig/50_neoplasia",
 "ref": [],
@@ -5072,7 +5109,7 @@ QB.reg([
 "short": "Molecular Biology of Cancer",
 "by": "Dr Carol M. Trim",
 "n": 130,
-"v": "7677d534",
+"v": "359495ec",
 "file": "data/L48.js",
 "fig": "fig/51_molecular_biology_cancer",
 "ref": [],

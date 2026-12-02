@@ -4,7 +4,7 @@ document.getElementById('app').innerHTML='<div class="bar top"><div class="brand
 await Promise.all(QB.lects.map(L=>[L.file,L.v]).concat([['data/AKT.js',QB.aktV||4]]).concat([['data/AKTV.js',QB.aktV||Date.now()]]).concat([['data/AKTS.js',QB.aktV||Date.now()]]).concat(location.protocol==='file:'&&!window.QB_SHARED?[['progress_import.js',Date.now()]]:[]).map(([f,v])=>new Promise(r=>{const s=document.createElement('script');s.src=(window.QB_BASE||'')+f+'?v='+v;s.charset='utf-8';s.onload=s.onerror=r;document.head.appendChild(s)})));
 QB.lects.forEach(L=>{if(L.pics){const s=document.createElement('script');s.src=(window.QB_BASE||'')+L.pics+'?v='+L.v;document.head.appendChild(s)}});   // question images load in the background
 const LECT={}, ORDER=QB.lects.map(L=>L.k); QB.lects.forEach(L=>LECT[L.k]=L);
-const ALL=QB.list.filter(q=>LECT[q.l]), BY={}; ALL.forEach(q=>BY[q.id]=q);
+const ALL=QB.list.filter(q=>LECT[q.l]&&!q.ret), BY={}; QB.list.forEach(q=>{if(LECT[q.l])BY[q.id]=q});   // retired questions: kept so old tests still open, never offered again
 const AKT=QB.akt; AKT.qs.forEach(q=>{BY[q.id]=q;q.sec=(QB.as||{})[q.id]});   // mock AKT items: kept out of ALL so they stay unseen in normal tests
 
 // ---- AKT teaching feedback helpers ----
