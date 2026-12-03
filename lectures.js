@@ -157,7 +157,7 @@ QB.reg([
 "short": "Perspectives on Health",
 "by": "Dr Sarah Johns",
 "n": 130,
-"v": "9f0117b5",
+"v": "4bab403b",
 "file": "data/L05.js",
 "fig": "fig/05_perspectives_on_health_v2",
 "ref": [
@@ -438,7 +438,7 @@ QB.reg([
 "short": "Learning",
 "by": "Dr Michael Wilde",
 "n": 129,
-"v": "504bf94c",
+"v": "8018000f",
 "file": "data/L08.js",
 "fig": "fig/08_learning_v2",
 "ref": [
@@ -782,7 +782,7 @@ QB.reg([
 "short": "Intellectual Development",
 "by": "Dr Sarah Johns",
 "n": 130,
-"v": "dd7d902d",
+"v": "578cc4ff",
 "file": "data/L12.js",
 "fig": "fig/12_intellectual_development",
 "ref": [],
@@ -886,7 +886,7 @@ QB.reg([
 "short": "Imaging",
 "by": "Lisa Pittock",
 "n": 136,
-"v": "61855395",
+"v": "f2298773",
 "file": "data/L13.js",
 "fig": "fig/13_imaging",
 "ref": [
@@ -1042,7 +1042,7 @@ QB.reg([
 "short": "Microscopic Anatomy",
 "by": "Athina Mylona",
 "n": 129,
-"v": "f0171628",
+"v": "4670d695",
 "file": "data/L14.js",
 "fig": "fig/17_microscopic_anatomy",
 "ref": [
@@ -1148,7 +1148,7 @@ QB.reg([
 "short": "Nervous System I",
 "by": "Joel Petch",
 "n": 132,
-"v": "2ef713a7",
+"v": "88d62ea2",
 "file": "data/L01.js",
 "fig": "fig",
 "ref": [
@@ -1261,7 +1261,7 @@ QB.reg([
 "short": "Cell Types and Tissues",
 "by": "Athina Mylona",
 "n": 109,
-"v": "d5bf5cd0",
+"v": "43c5aa9b",
 "file": "data/L15.js",
 "fig": "fig/18b_cell_types_tissues",
 "ref": [
@@ -1381,7 +1381,7 @@ QB.reg([
 "short": "Nervous System II",
 "by": "Joel Petch",
 "n": 126,
-"v": "5c821074",
+"v": "ea424915",
 "file": "data/L02.js",
 "fig": "fig",
 "ref": [
@@ -1461,7 +1461,7 @@ QB.reg([
 "short": "Skin",
 "by": "Charles Adewole",
 "n": 153,
-"v": "cad0a9a5",
+"v": "791e40b3",
 "file": "data/L16.js",
 "fig": "fig/19b_principles_of_skin",
 "ref": [
@@ -1599,7 +1599,7 @@ QB.reg([
 "short": "Body Cavities",
 "by": "Dr Hosam Eldeen Mohammed",
 "n": 132,
-"v": "9375585b",
+"v": "cf6b6375",
 "file": "data/L17.js",
 "fig": "fig/20_body_cavities",
 "ref": [
@@ -1700,7 +1700,7 @@ QB.reg([
 "short": "Molecular Cell Biology",
 "by": "Dr Athina Mylona",
 "n": 113,
-"v": "ed8d4bd0",
+"v": "59d45e72",
 "file": "data/L18.js",
 "fig": "fig/21_molecular_cell_biology",
 "ref": [
@@ -1835,7 +1835,7 @@ QB.reg([
 "short": "Physiology and Ions",
 "by": "K. Leslie",
 "n": 118,
-"v": "91639b33",
+"v": "7f0f27a5",
 "file": "data/L19.js",
 "fig": "fig/22_physiology_cell_ions",
 "ref": [
@@ -1965,7 +1965,7 @@ QB.reg([
 "short": "Cells and Organelles",
 "by": "Dr Athina Mylona",
 "n": 136,
-"v": "e9f6e116",
+"v": "4dc47fb0",
 "file": "data/L20.js",
 "fig": "fig/23_cells_organelles",
 "ref": [
@@ -2085,7 +2085,7 @@ QB.reg([
 "short": "Health Psychology",
 "by": "Dr Katie Cartledge",
 "n": 118,
-"v": "5a1d2a9b",
+"v": "8182cfb1",
 "file": "data/L22.js",
 "fig": "fig/24b_health_psychology",
 "ref": [
@@ -2220,7 +2220,7 @@ QB.reg([
 "short": "Human Genome",
 "by": "Dr Athina Mylona",
 "n": 126,
-"v": "23d45fb0",
+"v": "2ecb5f55",
 "file": "data/L23.js",
 "fig": "fig/25_human_genome",
 "ref": [
@@ -2322,7 +2322,7 @@ QB.reg([
 "short": "DNA and Inheritance",
 "by": "Dr Athina Mylona",
 "n": 123,
-"v": "4ea72a78",
+"v": "0be54b16",
 "file": "data/L24.js",
 "fig": "fig/27_dna_inheritance",
 "ref": [
@@ -2435,7 +2435,7 @@ QB.reg([
 "short": "Gene Expression",
 "by": "Dr Athina Mylona",
 "n": 125,
-"v": "1e6d1865",
+"v": "86f73418",
 "file": "data/L25.js",
 "fig": "fig/28_gene_expression",
 "ref": [
@@ -2604,7 +2604,7 @@ QB.reg([
 "short": "Protein Structure",
 "by": "Dr Kris Leslie",
 "n": 126,
-"v": "b9c313ed",
+"v": "fbe6423c",
 "file": "data/L26.js",
 "fig": "fig/29_protein_structure",
 "ref": [
@@ -2769,7 +2769,7 @@ QB.reg([
 "short": "Cell Signalling I",
 "by": "Dr Ana Correia de Oliveira",
 "n": 122,
-"v": "b28438a1",
+"v": "50a993c5",
 "file": "data/L27.js",
 "fig": "fig/30_cell_signalling_1",
 "ref": [
@@ -2878,7 +2878,7 @@ QB.reg([
 "short": "Cell Signalling II",
 "by": "Dr Ana Correia de Oliveira",
 "n": 125,
-"v": "0553e1eb",
+"v": "92de17b8",
 "file": "data/L28.js",
 "fig": "fig/31_cell_signalling_2",
 "ref": [
@@ -2992,7 +2992,7 @@ QB.reg([
 "short": "Pharmacology",
 "by": "Dr Soban Sadiq",
 "n": 109,
-"v": "f56aac7c",
+"v": "11b211ec",
 "file": "data/L29.js",
 "fig": "fig/32_fundamentals_pharmacology",
 "ref": [
@@ -3108,7 +3108,7 @@ QB.reg([
 "short": "Drug Action",
 "by": "Dr Ana Correia de Oliveira",
 "n": 130,
-"v": "047a2053",
+"v": "d7f8fa7a",
 "file": "data/L30.js",
 "fig": "fig/33_mechanisms_drug_action",
 "ref": [
@@ -3246,7 +3246,7 @@ QB.reg([
 "short": "Neurotransmitters",
 "by": "Dr Ana Correia de Oliveira",
 "n": 130,
-"v": "80fcf108",
+"v": "d8d9a757",
 "file": "data/L31.js",
 "fig": "fig/34_neurotransmitters",
 "ref": [
@@ -3365,7 +3365,7 @@ QB.reg([
 "short": "Neuronal Signalling",
 "by": "Dr Kris Leslie",
 "n": 129,
-"v": "3d6639c8",
+"v": "b6e76e14",
 "file": "data/L32.js",
 "fig": "fig/35_neuronal_signalling",
 "ref": [
@@ -3466,7 +3466,7 @@ QB.reg([
 "short": "NMJ to Myocyte",
 "by": "Dr Kris Leslie",
 "n": 138,
-"v": "7f74420b",
+"v": "588568c1",
 "file": "data/L33.js",
 "fig": "fig/36_nmj_to_myocyte",
 "ref": [
@@ -3587,7 +3587,7 @@ QB.reg([
 "short": "Infection and Bacteria",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "989ad615",
+"v": "6de94bbc",
 "file": "data/L34.js",
 "fig": "fig/37_infection_bacteria",
 "ref": [
@@ -3739,7 +3739,7 @@ QB.reg([
 "short": "Viruses",
 "by": "Dr Kris Leslie",
 "n": 115,
-"v": "def0cb55",
+"v": "4db1ce4f",
 "file": "data/L35.js",
 "fig": "fig/38_viruses",
 "ref": [
@@ -3927,7 +3927,7 @@ QB.reg([
 "short": "Intro to Immunity",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "912a7561",
+"v": "05a59fe0",
 "file": "data/L36.js",
 "fig": "fig/39_intro_immunity",
 "ref": [
@@ -4567,7 +4567,7 @@ QB.reg([
 "short": "Clinical Pathology",
 "by": "Dr Athina Mylona",
 "n": 129,
-"v": "dcd11b38",
+"v": "50dce846",
 "file": "data/L42.js",
 "fig": "fig/45_clinical_pathology",
 "ref": [],
@@ -4814,7 +4814,7 @@ QB.reg([
 "short": "Body Recovery from Injury",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "2cc36a0d",
+"v": "50a7815d",
 "file": "data/L45.js",
 "fig": "fig/48_body_recovery_injury",
 "ref": [],

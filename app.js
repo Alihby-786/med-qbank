@@ -790,16 +790,16 @@ async function usersView(){
   function draw(){
     const on=r=>r.seen&&Date.now()-new Date(r.seen)<ONLINE&&!r.c.kicked;
     rows.sort((a,b)=>(on(b)-on(a))||(b.seen||b.last||'').localeCompare(a.seen||a.last||''));
-    const n=rows.filter(on).length,wk=Date.now()-7*864e5,act=rows.filter(r=>(r.seen||r.last)&&new Date(r.seen||r.last)>wk).length;
+    const n=rows.filter(on).length,nNew=rows.filter(r=>r.seen).length,wk=Date.now()-7*864e5,act=rows.filter(r=>(r.seen||r.last)&&new Date(r.seen||r.last)>wk).length;
     const sc=mb.querySelector('.uvs'),top=sc?sc.scrollTop:0;
-    mb.innerHTML=`<p style="margin:0 0 10px"><b style="color:#1f8a3b">● ${n} online now</b> · <b>${rows.length}</b> signed up · <b>${act}</b> active in the last 7 days <span class="hint">(updates every 20 s)</span></p>
+    mb.innerHTML=`<p style="margin:0 0 10px"><b style="color:#1f8a3b">● ${n} online now</b> · <b>${rows.length}</b> signed up · <b>${act}</b> active in the last 7 days · <b>${nNew}</b> of ${rows.length} on the new version <span class="hint">(updates every 20 s)</span></p>
      <div class="uvs" style="max-height:60vh;overflow:auto"><table class="reftab uvt"><tr><th>Username</th><th>Status</th><th>Signed up</th><th>Last sign-in</th><th>Access</th></tr>
      ${rows.map(r=>`<tr${r.c.kicked?' class="kicked"':''}><td><b>${esc(r.name)}</b></td>
-       <td>${r.c.kicked?'<span class="ust off">Kicked</span>':on(r)?'<span class="ust on">● Online</span>':`<span class="ust">${r.seen?'Seen '+ago(r.seen):'Not since update'}</span>`}${r.c.maint?' <span class="ust mt">Maintenance</span>':''}</td>
+       <td>${r.c.kicked?'<span class="ust off">Kicked</span>':on(r)?'<span class="ust on">● Online</span>':(r.seen?`<span class="ust">Seen ${ago(r.seen)}</span>`:'<span class="ust old" title="Has not opened the new version yet, so Kick and Maintenance cannot reach them until they do">Old version: not reachable yet</span>')}${r.c.maint?' <span class="ust mt">Maintenance</span>':''}</td>
        <td>${when(r.up)}</td><td>${when(r.last)}</td>
        <td class="uact"><button class="pillbtn${r.c.maint?' sel':''}" data-ctl="maint" data-uid="${r.uid}" title="Show SITE DOWN FOR MAINTENANCE on their app until you turn it off">${r.c.maint?'Maintenance: ON':'Maintenance'}</button>
          <button class="pillbtn ${r.c.kicked?'sel':'dng'}" data-ctl="kicked" data-uid="${r.uid}">${r.c.kicked?'Let back in':'Kick'}</button></td></tr>`).join('')||'<tr><td colspan="5">Nobody yet.</td></tr>'}</table></div>
-     <p class="hint" style="margin:8px 0 0">Online = the app is open on their screen (checked once a minute). Kick and Maintenance reach their app within a minute and lift by themselves when you turn them off. Their answers are never touched.</p>`;
+     <p class="hint" style="margin:8px 0 0">Online = the app is open on their screen (checked once a minute). Kick and Maintenance work for everyone: they reach a person's app within a minute once they are on the new version (everyone moves to it the next time they open Med QBank), and lift by themselves when you turn them off. If you switch them on for someone still on the old version, it waits and applies as soon as they open the new one. Their answers are never touched.</p>`;
     const sc2=mb.querySelector('.uvs');if(sc2)sc2.scrollTop=top;
   }
   async function setCtl(uid,k,v){
