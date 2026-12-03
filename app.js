@@ -833,6 +833,7 @@ async function usersView(){
    Ali's copy has a Feedback inbox (red / amber / green, who + when, status, the question itself, Copy for Claude).
    Claude reads the same reports with qbank/tools/reports.py (/feedback). Answers (neuro-qbank-v1) are never touched. */
 const RPT_Q=[   // [id, label, default rank] — the problems Ali has fixed before
+ ['q',"The question isn’t right, is badly worded or doesn’t make sense",'amber'],
  ['wrong','The marked answer is wrong','red'],
  ['two','More than one answer could be right','red'],
  ['vsa','My typed answer should have been accepted','amber'],
@@ -847,6 +848,7 @@ const RPT_Q=[   // [id, label, default rank] — the problems Ali has fixed befo
  ['typo','Typo, grammar or formatting','green'],
  ['other','Something else','green']];
 const RPT_A=[
+ ['q',"A question isn’t right, is badly worded or doesn’t make sense (give its ID)",'amber'],
  ['bug','Something is broken or frozen','red'],
  ['progress','Progress or answers went missing','red'],
  ['login','Sign-in problem','amber'],
@@ -875,8 +877,9 @@ function reportDialog(qid){
   const q=qid!=null?BY[qid]:null,L=q?LECT[q.l]:null,cats=q?RPT_Q:RPT_A;
   const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
   const s=document.createElement('div');s.className='scrim rptw';
-  s.innerHTML=`<div class="modal rptm" role="dialog" aria-modal="true" aria-labelledby="rph"><header id="rph">${q?'Report a problem with this question':'Report a problem with Med QBank'}</header><div class="mb">
-   ${q?`<p class="rpq"><b>Question ${q.id}</b> · ${esc(L?L.short||L.title||'':'')}${B&&B.akt?` · AKT ${B.akt}`:''}<br><span>${esc(strip(q.s).slice(0,150))}${strip(q.s).length>150?'…':''}</span></p>`:''}
+  s.innerHTML=`<div class="modal rptm" role="dialog" aria-modal="true" aria-labelledby="rph"><header id="rph">${q?'Report a problem with question ID '+q.id:'Report a problem with Med QBank'}</header><div class="mb">
+   ${q?'':`<p class="rpl" style="margin-top:0">Question ID <span class="hint rpidh">(needed if it is about a question: it is shown at the top left of every question)</span></p><input class="rpid" inputmode="numeric" maxlength="7" placeholder="e.g. 16049"><p class="rpidq"></p>`}
+   ${q?`<p class="rpq"><b>Question ID ${q.id}</b> · ${esc(L?L.short||L.title||'':'')}${B&&B.akt?` · AKT ${B.akt}`:''}<br><span>${esc(strip(q.s).slice(0,150))}${strip(q.s).length>150?'…':''}</span></p>`:''}
    <p class="rpl">What is wrong? <span class="hint">(pick all that apply)</span></p>
    <div class="rpcats">${cats.map(c=>`<label class="rpc"><input type="checkbox" value="${c[0]}" data-sev="${c[2]}"><span>${c[1]}</span></label>`).join('')}</div>
    <p class="rpl">How bad is it?</p>
@@ -889,16 +892,23 @@ function reportDialog(qid){
   document.body.appendChild(s);
   const $r=x=>s.querySelector(x),go=$r('.rpgo'),msg=$r('.rpmsg');let sev=null,touched=false;
   const setSev=k=>{sev=k;s.querySelectorAll('.rag').forEach(b=>{b.classList.toggle('on',b.dataset.sev===k);b.setAttribute('aria-checked',b.dataset.sev===k)})};
-  const ok=()=>{go.disabled=!(s.querySelectorAll('.rpc input:checked').length&&sev)};
+  const idIn=$r('.rpid'),idQ=()=>{const v=idIn?idIn.value.trim():'';return v&&BY[+v]?BY[+v]:null};
+  const needId=()=>!!idIn&&!!s.querySelector('.rpc input[value=q]:checked');
+  const ok=()=>{const v=idIn?idIn.value.trim():'',bad=!!v&&!idQ();
+    if(idIn){idIn.classList.toggle('bad',bad||(needId()&&!v));const x=idQ(),pq=$r('.rpidq');
+      pq.innerHTML=x?`<b>${esc((LECT[x.l]||{}).short||'')}</b> · ${esc(strip(x.s).slice(0,120))}${strip(x.s).length>120?'…':''}`:bad?'<span class="bad">No question has that ID. Check the number at the top left of the question.</span>':needId()?'<span class="bad">Type the question ID so Ali can find it.</span>':'';}
+    go.disabled=!(s.querySelectorAll('.rpc input:checked').length&&sev)||(idIn&&(bad||(needId()&&!idQ())))};
+  if(idIn)idIn.addEventListener('input',()=>{idIn.value=idIn.value.replace(/\D/g,'');ok()});
   s.addEventListener('change',e=>{if(!e.target.matches('.rpc input'))return;
     if(!touched){const on=[...s.querySelectorAll('.rpc input:checked')].map(i=>i.dataset.sev);setSev(on.includes('red')?'red':on.includes('amber')?'amber':on.length?'green':null)}ok()});
   s.querySelectorAll('.rag').forEach(b=>b.onclick=()=>{touched=true;setSev(b.dataset.sev);ok()});
   s.addEventListener('click',e=>{if(e.target===s||e.target.hasAttribute('data-x'))s.remove()});
   s.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')s.remove()});   // typing here must not drive the test (M, arrows...)
   go.onclick=async()=>{
-    const r={kind:q?'question':'app',cats:[...s.querySelectorAll('.rpc input:checked')].map(i=>i.value),sev,note:$r('.rpnote').value.trim(),status:'new',at:Date.now(),
+    const qq=q||idQ(),LL=qq?LECT[qq.l]:null;
+    const r={kind:qq?'question':'app',cats:[...s.querySelectorAll('.rpc input:checked')].map(i=>i.value),sev,note:$r('.rpnote').value.trim(),status:'new',at:Date.now(),
       src:window.QB_SHARED?'shared':'owner',view:view||''};
-    if(q)Object.assign(r,{qid:q.id,lect:q.l,lname:L?(L.short||L.title||''):'',qt:q.t||'',stem:strip(q.s).slice(0,300),akt:B&&B.akt?B.akt:0});
+    if(qq)Object.assign(r,{qid:qq.id,lect:qq.l,lname:LL?(LL.short||LL.title||''):'',qt:qq.t||'',stem:strip(qq.s).slice(0,300),akt:q?(B&&B.akt?B.akt:0):(qq.id>=900000?Math.floor((qq.id-900000)/1000):0)});
     go.disabled=true;msg.className='rpmsg';msg.textContent='Sending…';
     let a=null;try{a=window.qbAuth?await window.qbAuth():null}catch(e){}
     if(a){try{const d=await fbDoc(a.tok,'reports',{method:'POST',body:JSON.stringify({fields:rptFields(r,a)})});if(d.error)throw new Error(d.error.message);
@@ -940,7 +950,7 @@ function rptText(r){   // what to paste to Claude
   const q=r.qid?BY[r.qid]:null,L=q?LECT[q.l]:null,cat=c=>((r.kind==='app'?RPT_A:RPT_Q).find(x=>x[0]===c)||[c,c])[1];
   const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
   let t=`Med QBank error report ${r.id} [${(r.sev||'').toUpperCase()}, ${RST[r.status]||r.status}]\nFrom ${r.by} (${r.src}) on ${new Date(r.at).toLocaleString()}\nProblem: ${(r.cats||[]).map(cat).join('; ')}\n${r.note?'Their note: '+r.note+'\n':''}${r.fix?'My note: '+r.fix+'\n':''}`;
-  if(q){t+=`Question ${q.id} (lecture key ${q.l}, ${L?L.short||L.title:''}${r.akt?', AKT '+r.akt:''}), topic: ${q.t||''}\nStem: ${strip(q.s)}\n`;
+  if(q){t+=`Question ID ${q.id} (lecture key ${q.l}, ${L?L.short||L.title:''}${r.akt?', AKT '+r.akt:''}), topic: ${q.t||''}\nStem: ${strip(q.s)}\n`;
     if(q.a)t+=`Accepted answers: ${q.a.join(' | ')}\n`;else t+=q.o.map((o,i)=>`${i?'  ':'* '}${'ABCDE'[i]}. ${strip(o)}${i?'':'  (marked correct)'}`).join('\n')+'\n';
     t+=`Explanation: ${strip(q.e).slice(0,900)}\n`}
   else t+=`App problem (seen on: ${r.view||'?'})\n`;
@@ -974,7 +984,7 @@ async function feedbackView(){
      <div class="fbl">${rs.map(r=>{const q=r.qid?BY[r.qid]:null,cat=c=>((r.kind==='app'?RPT_A:RPT_Q).find(x=>x[0]===c)||[c,c])[1];
        return `<article class="fbr ${r.sev||'green'} st-${r.status}" data-id="${r.id}">
         <div class="fbtop"><span class="fbdot ${r.sev}" title="${RAG[r.sev]?RAG[r.sev][1]:''}"></span>
-         <b class="fbtitle">${r.kind==='app'?'App problem':`Q${r.qid} · ${esc(r.lname||'')}${r.akt?` · AKT ${r.akt}`:''}`}</b>
+         <b class="fbtitle">${r.kind==='app'?'App problem':`Question ID ${r.qid} · ${esc(r.lname||'')}${r.akt?` · AKT ${r.akt}`:''}`}</b>
          ${r.status==='new'?'<span class="fbnew">NEW</span>':''}<span class="fbwho">by <b>${esc(r.by||'?')}</b>${r.src==='owner'?' (you)':''} · <time title="${when(r.at)}">${when(r.at)} · ${ago(r.at)}</time></span></div>
         ${q?`<p class="fbstem">${esc(strip(q.s).slice(0,170))}${strip(q.s).length>170?'…':''}</p>`:''}
         <div class="fbcats">${(r.cats||[]).map(c=>`<span>${esc(cat(c))}</span>`).join('')}</div>

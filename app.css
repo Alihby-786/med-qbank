@@ -133,6 +133,8 @@ button{font:inherit;color:inherit}
 .rag.red i{background:#d8342b}.rag.amber i{background:#e89a0c}.rag.green i{background:#2e9b3e}
 .rag.red.on{border-color:#d8342b;background:rgba(216,52,43,.1)}.rag.amber.on{border-color:#e89a0c;background:rgba(232,154,12,.12)}.rag.green.on{border-color:#2e9b3e;background:rgba(46,155,62,.1)}
 .rpnote{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border:1px solid rgba(127,127,127,.45);border-radius:6px;background:transparent;color:inherit;resize:vertical}
+.rpid{width:160px;font:inherit;font-size:15px;padding:7px 9px;border:1px solid rgba(127,127,127,.45);border-radius:6px;background:transparent;color:inherit}.rpid.bad{border-color:var(--bad)}
+.rpidq{margin:5px 0 0;font-size:13px;min-height:16px;color:var(--muted,#6b7280)}.rpidq .bad{color:var(--bad)}
 .rpmsg{min-height:18px;margin:6px 0;font-size:13px}.rpmsg.bad{color:var(--bad)}
 .qtoast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;transition:.3s;z-index:90;display:flex;align-items:center;gap:12px;max-width:min(560px,92vw);
  background:#1c2333;color:#fff;padding:11px 12px 11px 16px;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.35);font-size:14px}
