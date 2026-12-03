@@ -85,22 +85,67 @@ function fbSave(tok,uid,fields){   // write ONLY these fields of users/<uid> (so
   const f={},q=Object.keys(fields).map(k=>{f[k]=v(fields[k]);return 'updateMask.fieldPaths='+k}).join('&');
   return fetch(`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/users/${uid}?${q}`,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({fields:f})}).catch(()=>{});
 }
+const fbTok=rt=>fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)}).then(r=>r.json());
+const fbDoc=(tok,path,opt)=>fetch(`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/${path}`,Object.assign({headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}},opt||{})).then(r=>r.json());
+/* Every time a shared copy opens it signs in again in the background (saved sign-in token, no typing), then once a
+   minute while it is on screen it tells Firebase "still here" (users/<uid>.lastSeen) and reads control/<uid>, which
+   only Ali can write: {kicked, maint}. Kicked or maintenance = a full-screen block until Ali turns it off; it lifts by
+   itself. Answers (neuro-qbank-v1) are NEVER touched by any of this. */
 (function(){
   if(!window.QB_SHARED||!FBON)return;
   let me=null;try{me=JSON.parse(localStorage.getItem('qb-auth')||'null')}catch(e){}
-  if(me&&me.uid)return;                                   // already signed in on this device
+  /* password every time Med QBank is opened: the sign-in token lives in sessionStorage only (kept through a refresh or
+     an update reload, gone when the app/tab is closed). qb-auth keeps just the username for the next sign-in. */
+  let ss=null;try{ss=JSON.parse(sessionStorage.getItem('qb-sess')||'null')}catch(e){}
+  if(me){delete me.rt;if(ss&&ss.uid===me.uid)me.rt=ss.rt}
+  let tok=null,tokExp=0,timer=null;
+  const stop=e=>{if(document.querySelector('.qblock')){e.stopPropagation();e.preventDefault()}};
+  document.addEventListener('keydown',stop,true);
+  function blockUI(c){
+    let o=document.querySelector('.qblock');
+    const kind=c&&c.kicked?'kick':c&&c.maint?'maint':'';
+    if(!kind){if(o)o.remove();return}
+    if(o&&o.dataset.k===kind)return;
+    if(!o){o=document.createElement('div');o.className='qblock';o.setAttribute('role','alert');document.body.appendChild(o)}
+    o.dataset.k=kind;
+    o.innerHTML=kind==='maint'?'<h1>SIT DOWN FOR MAINTENANCE</h1>'
+      :'<h1>ACCESS REMOVED</h1><p>Your access to Med QBank has been turned off. Message Ali on Instagram <b>@alihby_786</b>.</p><p>Your answers are still saved on this device.</p>';
+    document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  }
+  function cached(){let c={};try{c=JSON.parse(localStorage.getItem('qb-ctl')||'{}')}catch(e){}return c}
+  if(me&&me.rt)blockUI(cached());                          // refresh in a signed-in window: last known state straight away
+  async function tick(){
+    if(!me||!me.rt||document.hidden)return;
+    try{
+      if(!tok||Date.now()>tokExp){const t=await fbTok(me.rt);
+        if(!t.id_token){if(t.error){sessionStorage.removeItem('qb-sess');localStorage.removeItem('qb-ctl');delete me.rt;tok=null;clearInterval(timer);blockUI(null);signIn()}return}
+        tok=t.id_token;tokExp=Date.now()+(+t.expires_in||3600)*1000-120000}
+      const d=await fbDoc(tok,'control/'+me.uid),f=(d&&d.fields)||{};
+      const c={kicked:!!(f.kicked&&f.kicked.booleanValue),maint:!!(f.maint&&f.maint.booleanValue)};
+      localStorage.setItem('qb-ctl',JSON.stringify(c));blockUI(c);
+      if(!c.kicked)fbSave(tok,me.uid,{lastSeen:new Date()});
+    }catch(e){}                                            // offline: keep the last known state
+  }
+  function start(){tick();clearInterval(timer);timer=setInterval(tick,60000)}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+  if(me&&me.uid&&me.rt)return start();                   // same window (refresh / update): still signed in
+  signIn();
+  function signIn(){
+  const note=!!(me&&me.name);                              // known on this device: Sign in tab, username filled in
+  const aesc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if(document.querySelector('.auth'))return;
   const ERR={EMAIL_EXISTS:'That username is taken. Pick another, or use Sign in if it is yours.',INVALID_LOGIN_CREDENTIALS:'Username or password is wrong.',EMAIL_NOT_FOUND:'No account with this username. Use Sign up.',INVALID_PASSWORD:'Username or password is wrong.',MISSING_PASSWORD:'Type a password.',USER_DISABLED:'This account has been turned off.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes and try again.'};
   const err=m=>{m=String(m||'');return ERR[m.split(' ')[0]]||(/WEAK_PASSWORD/.test(m)?'Use a password of at least 6 characters.':'Something went wrong ('+m+'). Try again.')};
   const w=document.createElement('div');w.className='auth';
-  w.innerHTML=`<div class="abox" role="dialog" aria-modal="true" aria-labelledby="ah"><h1 id="ah">Med QBank</h1><p class="asub">Make a username once, then you stay signed in on this device. Your progress carries on exactly where you left off.</p>
-   <div class="atabs"><button type="button" data-am="up" class="on">Sign up</button><button type="button" data-am="in">Sign in</button></div>
-   <form novalidate><label for="au">Username</label><input id="au" autocomplete="username" maxlength="30" autocapitalize="off" spellcheck="false" placeholder="e.g. your name">
-   <label for="ap">Password</label><input id="ap" type="password" autocomplete="new-password" maxlength="100" placeholder="At least 6 characters">
-   <button class="ago" type="submit">Create account</button><p class="amsg" aria-live="polite"></p></form>
-   <p class="afoot">Forgot your password? Message Ali on Instagram <b>@alihby_786</b>.</p></div>`;
+  w.innerHTML=`<div class="abox" role="dialog" aria-modal="true" aria-labelledby="ah"><h1 id="ah">Med QBank</h1><p class="asub">${note?'Welcome back. Type your password to open Med QBank.':'Make a username once. You type your password each time you open Med QBank.'} Your progress carries on exactly where you left off.</p>
+   <div class="atabs"><button type="button" data-am="up"${note?'':' class="on"'}>Sign up</button><button type="button" data-am="in"${note?' class="on"':''}>Sign in</button></div>
+   <form novalidate><label for="au">Username</label><input id="au" autocomplete="username" maxlength="30" autocapitalize="off" spellcheck="false" placeholder="e.g. your name" value="${me&&me.name?aesc(me.name):''}">
+   <label for="ap">Password</label><input id="ap" type="password" autocomplete="${note?'current':'new'}-password" maxlength="100" placeholder="At least 6 characters">
+   <button class="ago" type="submit">${note?'Sign in':'Create account'}</button><p class="amsg" aria-live="polite"></p></form>
+   <p class="afoot">Ali can see your username and when you are online. Forgot your password? Message Ali on Instagram <b>@alihby_786</b>.</p></div>`;
   document.body.appendChild(w);
   const $a=s=>w.querySelector(s),msg=$a('.amsg'),go=$a('.ago'),un=$a('#au'),pw=$a('#ap');
-  let mode='up';
+  let mode=note?'in':'up';
   w.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{mode=b.dataset.am;w.querySelectorAll('[data-am]').forEach(x=>x.classList.toggle('on',x===b));
     go.textContent=mode==='up'?'Create account':'Sign in';pw.autocomplete=mode==='up'?'new-password':'current-password';msg.textContent='';msg.className='amsg';un.focus()});
   const say=(t,ok)=>{msg.textContent=t;msg.className='amsg'+(ok?' ok':'')};
@@ -115,11 +160,16 @@ function fbSave(tok,uid,fields){   // write ONLY these fields of users/<uid> (so
       const now=new Date(),shown=mode==='up'?name:(r.displayName||name);
       if(mode==='up'){await fbApi('update',{idToken:r.idToken,displayName:name,returnSecureToken:false});await fbSave(r.idToken,r.localId,{name,signedUp:now,lastSignIn:now})}
       else await fbSave(r.idToken,r.localId,{name:shown,lastSignIn:now});
-      localStorage.setItem('qb-auth',JSON.stringify({uid:r.localId,name:shown,t:Date.now()}));   // separate key: progress untouched
-      w.style.transition='opacity .3s';w.style.opacity='0';setTimeout(()=>w.remove(),300);
-    }catch(x){x instanceof TypeError?say('No internet connection. You need internet the first time you sign in.'):say(err(x))}
+      fbSave(r.idToken,r.localId,{lastSeen:now});
+      me={uid:r.localId,name:shown,rt:r.refreshToken,t:Date.now()};
+      localStorage.setItem('qb-auth',JSON.stringify({uid:me.uid,name:shown,t:me.t}));   // separate key: progress untouched
+      try{sessionStorage.setItem('qb-sess',JSON.stringify({uid:me.uid,rt:me.rt}))}catch(e){}
+      tok=r.idToken;tokExp=Date.now()+(+r.expiresIn||3600)*1000-120000;
+      w.style.transition='opacity .3s';w.style.opacity='0';setTimeout(()=>w.remove(),300);start();
+    }catch(x){x instanceof TypeError?say('No internet connection. You need internet to sign in.'):say(err(x))}
     go.disabled=false};
-  setTimeout(()=>un.focus(),60);
+  setTimeout(()=>(note&&me&&me.name?pw:un).focus(),60);
+  }
 })();
 const OWNER=!window.QB_SHARED;   // shareable builds (tools/make_share.py) set QB_SHARED: no RemNote links, copy-able cards instead
 const cardTxt=c=>({f:(c[2]||c[1]||'').replace(/^Image card: /,''),b:c[3]||'',img:/^Image card/.test(c[1]||'')});
@@ -715,21 +765,57 @@ async function usersView(){
     setTimeout(()=>s.querySelector('#ue').focus(),50);return;
   }
   const s=pop('Med QBank users','<p>Loading…</p>'),mb=s.querySelector('.mb');
-  try{
-    const t=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(adm.rt)}).then(r=>r.json());
-    if(!t.id_token){localStorage.removeItem('qb-admin');mb.innerHTML='<p>Your sign-in ran out. Close this and press Users again.</p>';return}
-    let rows=[],page='';
-    do{const d=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/users?pageSize=300${page?'&pageToken='+page:''}`,{headers:{Authorization:'Bearer '+t.id_token}}).then(r=>r.json());
+  let tok=null,tokExp=0,busy=false;
+  const getTok=async()=>{if(tok&&Date.now()<tokExp)return tok;const t=await fbTok(adm.rt);
+    if(!t.id_token){localStorage.removeItem('qb-admin');throw new Error('Your sign-in ran out. Close this and press Users again')}
+    tok=t.id_token;tokExp=Date.now()+(+t.expires_in||3600)*1000-120000;return tok};
+  const list=async coll=>{const out=[];let page='';
+    do{const d=await fbDoc(await getTok(),`${coll}?pageSize=300${page?'&pageToken='+page:''}`);
       if(d.error)throw new Error(d.error.message);
-      (d.documents||[]).forEach(x=>{const f=x.fields||{},g=k=>f[k]?(f[k].stringValue||f[k].timestampValue||f[k].integerValue||''):'';rows.push({name:g('name'),up:g('signedUp'),last:g('lastSignIn')})});
-      page=d.nextPageToken||''}while(page);
-    rows.sort((a,b)=>(b.last||'').localeCompare(a.last||''));
-    const when=x=>x?new Date(x).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-    const wk=Date.now()-7*864e5,act=rows.filter(r=>r.last&&new Date(r.last)>wk).length;
-    mb.innerHTML=`<p style="margin:0 0 10px"><b>${rows.length}</b> ${rows.length===1?'person has':'people have'} signed up · <b>${act}</b> signed in during the last 7 days</p>
-     <div style="max-height:60vh;overflow:auto"><table class="reftab"><tr><th>Username</th><th>Signed up</th><th>Last sign-in</th></tr>
-     ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${when(r.up)}</td><td>${when(r.last)}</td></tr>`).join('')||'<tr><td colspan="3">Nobody yet.</td></tr>'}</table></div>`;
-  }catch(e){mb.innerHTML=`<p>Could not load the list (${esc(e.message||e)}). Check your internet and try again.</p>`}
+      (d.documents||[]).forEach(x=>out.push({id:x.name.split('/').pop(),f:x.fields||{}}));page=d.nextPageToken||''}while(page);return out};
+  const ONLINE=3*60e3;   // shared copies ping once a minute while open on screen
+  const when=x=>x?new Date(x).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  const ago=x=>{if(!x)return 'never';const m=Math.round((Date.now()-new Date(x))/60e3);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':when(x)};
+  let rows=[];
+  async function load(){
+    if(busy||!document.body.contains(s))return;busy=true;
+    try{
+      const [us,cs]=await Promise.all([list('users'),list('control').catch(()=>[])]);
+      const C={};cs.forEach(c=>C[c.id]={kicked:!!(c.f.kicked&&c.f.kicked.booleanValue),maint:!!(c.f.maint&&c.f.maint.booleanValue)});
+      const g=(f,k)=>f[k]?(f[k].stringValue||f[k].timestampValue||f[k].integerValue||''):'';
+      rows=us.map(u=>({uid:u.id,name:g(u.f,'name'),up:g(u.f,'signedUp'),last:g(u.f,'lastSignIn'),seen:g(u.f,'lastSeen'),c:C[u.id]||{}}));
+      draw();
+    }catch(e){mb.innerHTML=`<p>Could not load the list (${esc(e.message||e)}). Check your internet and try again.</p>`}
+    busy=false}
+  function draw(){
+    const on=r=>r.seen&&Date.now()-new Date(r.seen)<ONLINE&&!r.c.kicked;
+    rows.sort((a,b)=>(on(b)-on(a))||(b.seen||b.last||'').localeCompare(a.seen||a.last||''));
+    const n=rows.filter(on).length,wk=Date.now()-7*864e5,act=rows.filter(r=>(r.seen||r.last)&&new Date(r.seen||r.last)>wk).length;
+    const sc=mb.querySelector('.uvs'),top=sc?sc.scrollTop:0;
+    mb.innerHTML=`<p style="margin:0 0 10px"><b style="color:#1f8a3b">● ${n} online now</b> · <b>${rows.length}</b> signed up · <b>${act}</b> active in the last 7 days <span class="hint">(updates every 20 s)</span></p>
+     <div class="uvs" style="max-height:60vh;overflow:auto"><table class="reftab uvt"><tr><th>Username</th><th>Status</th><th>Signed up</th><th>Last sign-in</th><th>Access</th></tr>
+     ${rows.map(r=>`<tr${r.c.kicked?' class="kicked"':''}><td><b>${esc(r.name)}</b></td>
+       <td>${r.c.kicked?'<span class="ust off">Kicked</span>':on(r)?'<span class="ust on">● Online</span>':`<span class="ust">${r.seen?'Seen '+ago(r.seen):'Not since update'}</span>`}${r.c.maint?' <span class="ust mt">Maintenance</span>':''}</td>
+       <td>${when(r.up)}</td><td>${when(r.last)}</td>
+       <td class="uact"><button class="pillbtn${r.c.maint?' sel':''}" data-ctl="maint" data-uid="${r.uid}" title="Show SIT DOWN FOR MAINTENANCE on their app until you turn it off">${r.c.maint?'Maintenance: ON':'Maintenance'}</button>
+         <button class="pillbtn ${r.c.kicked?'sel':'dng'}" data-ctl="kicked" data-uid="${r.uid}">${r.c.kicked?'Let back in':'Kick'}</button></td></tr>`).join('')||'<tr><td colspan="5">Nobody yet.</td></tr>'}</table></div>
+     <p class="hint" style="margin:8px 0 0">Online = the app is open on their screen (checked once a minute). Kick and Maintenance reach their app within a minute and lift by themselves when you turn them off. Their answers are never touched.</p>`;
+    const sc2=mb.querySelector('.uvs');if(sc2)sc2.scrollTop=top;
+  }
+  async function setCtl(uid,k,v){
+    const r=rows.find(x=>x.uid===uid);if(!r)return;
+    const body={fields:{[k]:{booleanValue:v},[k+'At']:{timestampValue:new Date().toISOString()}}};
+    const d=await fbDoc(await getTok(),`control/${uid}?updateMask.fieldPaths=${k}&updateMask.fieldPaths=${k}At`,{method:'PATCH',body:JSON.stringify(body)});
+    if(d.error)throw new Error(d.error.message);
+    r.c[k]=v;draw();
+  }
+  mb.addEventListener('click',e=>{const b=e.target.closest('[data-ctl]');if(!b)return;
+    const r=rows.find(x=>x.uid===b.dataset.uid),k=b.dataset.ctl,v=!(r&&r.c[k]);if(!r)return;
+    const go=()=>{b.disabled=true;setCtl(r.uid,k,v).catch(x=>{b.disabled=false;modal('Could not change it',esc(x.message||x)+'<br><br>Check your internet and try again.',[{label:'OK',cls:'pri'}])})};
+    if(k==='kicked'&&v)modal(`Kick ${esc(r.name)}?`,`Their app is locked with "Access removed" within a minute, until you press <b>Let back in</b>. Their answers stay saved on their device.`,[{label:'Cancel'},{label:'Kick',cls:'danger',fn:go}]);
+    else go()});
+  await load();
+  const iv=setInterval(()=>{if(!document.body.contains(s))return clearInterval(iv);load()},20000);
 }
 /* ================= BACKUP: move progress between the claude.ai page and the standalone copy ================= */
 function mergeProgress(o){
