@@ -157,7 +157,7 @@ QB.reg([
 "short": "Perspectives on Health",
 "by": "Dr Sarah Johns",
 "n": 130,
-"v": "4bab403b",
+"v": "192f67c8",
 "file": "data/L05.js",
 "fig": "fig/05_perspectives_on_health_v2",
 "ref": [
@@ -1599,7 +1599,7 @@ QB.reg([
 "short": "Body Cavities",
 "by": "Dr Hosam Eldeen Mohammed",
 "n": 132,
-"v": "cf6b6375",
+"v": "7f9721fa",
 "file": "data/L17.js",
 "fig": "fig/20_body_cavities",
 "ref": [
@@ -2322,7 +2322,7 @@ QB.reg([
 "short": "DNA and Inheritance",
 "by": "Dr Athina Mylona",
 "n": 123,
-"v": "0be54b16",
+"v": "c8101921",
 "file": "data/L24.js",
 "fig": "fig/27_dna_inheritance",
 "ref": [
@@ -2604,7 +2604,7 @@ QB.reg([
 "short": "Protein Structure",
 "by": "Dr Kris Leslie",
 "n": 126,
-"v": "fbe6423c",
+"v": "825dc522",
 "file": "data/L26.js",
 "fig": "fig/29_protein_structure",
 "ref": [
@@ -2992,7 +2992,7 @@ QB.reg([
 "short": "Pharmacology",
 "by": "Dr Soban Sadiq",
 "n": 109,
-"v": "11b211ec",
+"v": "958e3cb7",
 "file": "data/L29.js",
 "fig": "fig/32_fundamentals_pharmacology",
 "ref": [
@@ -3108,7 +3108,7 @@ QB.reg([
 "short": "Drug Action",
 "by": "Dr Ana Correia de Oliveira",
 "n": 130,
-"v": "d7f8fa7a",
+"v": "3669a0b0",
 "file": "data/L30.js",
 "fig": "fig/33_mechanisms_drug_action",
 "ref": [
