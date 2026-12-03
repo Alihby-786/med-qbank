@@ -108,7 +108,7 @@ const fbDoc=(tok,path,opt)=>fetch(`https://firestore.googleapis.com/v1/projects/
     if(o&&o.dataset.k===kind)return;
     if(!o){o=document.createElement('div');o.className='qblock';o.setAttribute('role','alert');document.body.appendChild(o)}
     o.dataset.k=kind;
-    o.innerHTML=kind==='maint'?'<h1>SIT DOWN FOR MAINTENANCE</h1>'
+    o.innerHTML=kind==='maint'?'<h1>SITE DOWN FOR MAINTENANCE</h1>'
       :'<h1>ACCESS REMOVED</h1><p>Your access to Med QBank has been turned off. Message Ali on Instagram <b>@alihby_786</b>.</p><p>Your answers are still saved on this device.</p>';
     document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   }
@@ -797,7 +797,7 @@ async function usersView(){
      ${rows.map(r=>`<tr${r.c.kicked?' class="kicked"':''}><td><b>${esc(r.name)}</b></td>
        <td>${r.c.kicked?'<span class="ust off">Kicked</span>':on(r)?'<span class="ust on">● Online</span>':`<span class="ust">${r.seen?'Seen '+ago(r.seen):'Not since update'}</span>`}${r.c.maint?' <span class="ust mt">Maintenance</span>':''}</td>
        <td>${when(r.up)}</td><td>${when(r.last)}</td>
-       <td class="uact"><button class="pillbtn${r.c.maint?' sel':''}" data-ctl="maint" data-uid="${r.uid}" title="Show SIT DOWN FOR MAINTENANCE on their app until you turn it off">${r.c.maint?'Maintenance: ON':'Maintenance'}</button>
+       <td class="uact"><button class="pillbtn${r.c.maint?' sel':''}" data-ctl="maint" data-uid="${r.uid}" title="Show SITE DOWN FOR MAINTENANCE on their app until you turn it off">${r.c.maint?'Maintenance: ON':'Maintenance'}</button>
          <button class="pillbtn ${r.c.kicked?'sel':'dng'}" data-ctl="kicked" data-uid="${r.uid}">${r.c.kicked?'Let back in':'Kick'}</button></td></tr>`).join('')||'<tr><td colspan="5">Nobody yet.</td></tr>'}</table></div>
      <p class="hint" style="margin:8px 0 0">Online = the app is open on their screen (checked once a minute). Kick and Maintenance reach their app within a minute and lift by themselves when you turn them off. Their answers are never touched.</p>`;
     const sc2=mb.querySelector('.uvs');if(sc2)sc2.scrollTop=top;
