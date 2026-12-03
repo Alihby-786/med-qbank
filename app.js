@@ -127,6 +127,10 @@ const fbDoc=(tok,path,opt)=>fetch(`https://firestore.googleapis.com/v1/projects/
     }catch(e){}                                            // offline: keep the last known state
   }
   function start(){tick();clearInterval(timer);timer=setInterval(tick,60000)}
+  window.qbAuth=async()=>{   // used by Report (reports/<id>): same sign-in, nothing else
+    if(!me||!me.rt)return null;
+    if(!tok||Date.now()>tokExp){const t=await fbTok(me.rt);if(!t.id_token)return null;tok=t.id_token;tokExp=Date.now()+(+t.expires_in||3600)*1000-120000}
+    return {tok,uid:me.uid,name:me.name}};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
   if(me&&me.uid&&me.rt)return start();                   // same window (refresh / update): still signed in
   signIn();
@@ -229,6 +233,7 @@ const I={
  flag:on=>`<svg width="24" height="30" viewBox="0 0 24 30"><path d="M5 3v25" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c5-2 8 3 15 0l-3 7 3 6c-7 3-10-2-15 0z" fill="${on?'#e0332b':'none'}" stroke="${on?'#e0332b':'#fff'}" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
  prev:'<svg width="40" height="30" viewBox="0 0 40 30"><path d="M36 4 L5 15 L36 26 Z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>',
  next:'<svg width="40" height="30" viewBox="0 0 40 30"><path d="M4 4 L35 15 L4 26 Z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+ report:'<svg width="32" height="30" viewBox="0 0 32 30"><path d="M16 3 L30 27 H2 Z" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"/><path d="M16 11v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="23" r="1.6" fill="#fff"/></svg>',
  help:'<svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 12.5a4 4 0 1 1 5.6 3.7c-1.1.5-1.6 1.2-1.6 2.3v1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="23.5" r="1.5" fill="#fff"/></svg>',
  lab:'<svg width="28" height="32" viewBox="0 0 28 32"><rect x="7" y="2" width="14" height="5" rx="1" fill="#fff"/><path d="M8 7h12v20a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3z" fill="#e9eefb" stroke="#fff" stroke-width="1.5"/><path d="M8 17h12v10a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3z" fill="#f6c85f"/><path d="M11 10v5" stroke="#3755a8" stroke-width="1.5"/></svg>',
  notes:'<svg width="40" height="30" viewBox="0 0 40 30"><rect x="2" y="3" width="24" height="14" rx="2" fill="#fff"/><text x="14" y="13.5" font-size="8" font-family="Arial" font-weight="700" text-anchor="middle" fill="#3755a8">ABC</text><path d="M20 26 L34 10 l4 3 -14 16 -5 1z" fill="#f2a63b" stroke="#fff" stroke-width="1.2"/></svg>',
@@ -337,6 +342,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sview],[da
 function renderHome(){
   const keep=view==='home'?(document.querySelector('.home')||{}).scrollTop||0:0;   // re-rendering must not jump back to the top
   clearInterval(tick);view='home';B=null;
+  if(OWNER&&FBON)setTimeout(rptBadge,0);   // keep the Feedback badge after a re-render
   const P=S.prefs;
   const o=overall();
   const lectSel=l=>!P.lectOff[l];
@@ -348,7 +354,9 @@ function renderHome(){
   app.innerHTML=`
   <div class="bar top lgbar"><div class="brand">Med QBank<small>FHD 2026–27 · ${ORDER.length} lectures · ${ALL.length.toLocaleString()} questions</small></div><div class="spacer"></div>
    <button class="ibtn" data-act="theme" aria-label="Dark mode" title="Dark mode">${I.theme()}</button>
+   ${OWNER&&FBON?'<button class="btn fbbtn" style="margin-right:6px" data-act="feedback" title="Error reports people have sent">Feedback<span class="fbbadge" hidden></span></button>':''}
    ${OWNER&&FBON?'<button class="btn" style="margin-right:6px" data-act="users" title="Everyone who has signed up to Med QBank">Users</button>':''}
+   ${FBON?'<button class="btn" style="margin-right:6px" data-act="reportapp" title="Tell Ali about a problem with Med QBank">Report a problem</button>':''}
    <button class="btn" style="margin-right:6px" data-act="backup" title="Move your progress between copies of this site">Backup</button>
    <button class="ibtn" data-act="help" aria-label="Help">${I.help}</button></div>
   <div class="home lg"><div class="homein">
@@ -537,6 +545,7 @@ function _render(){
    <div class="markbox ${S.flags[q.id]?'on':''}" data-act="flag" role="checkbox" aria-checked="${!!S.flags[q.id]}" tabindex="0" title="Mark (M)"><span class="chk"></span>${I.flag(!!S.flags[q.id])}<small class="hide-sm" style="font-size:11px">Mark</small></div>
    <div class="navarrows"><button class="ibtn" data-act="prev" aria-label="Previous" ${B.idx===0?'disabled style="opacity:.4"':''}>${I.prev}<small>Previous</small></button><button class="ibtn" data-act="next" aria-label="Next" ${B.idx===n-1?'disabled style="opacity:.4"':''}>${I.next}<small>Next</small></button></div>
    ${B.done?`<button class="ibtn ${S.prefs.hideAns?'on':''}" data-act="hideans" aria-pressed="${!!S.prefs.hideAns}" title="Hide the correct answers while reviewing">${S.prefs.hideAns?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><small>Show answers</small>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><small>Hide answers</small>'}</button>`:''}
+   <button class="ibtn" data-act="report" aria-label="Report a problem with this question" title="Report a problem with this question">${I.report}<small class="hide-sm">Report</small></button>
    <button class="ibtn hide-sm" data-act="help" aria-label="Help">${I.help}<small>Tutorial</small></button>
    <button class="ibtn" data-act="ref" aria-label="Reference values">${I.lab}<small class="hide-sm">Lab Values</small></button>
    <button class="ibtn" data-act="notes" aria-label="Notes">${I.notes}<small class="hide-sm">Notes</small></button>
@@ -817,6 +826,200 @@ async function usersView(){
   await load();
   const iv=setInterval(()=>{if(!document.body.contains(s))return clearInterval(iv);load()},20000);
 }
+/* ================= REPORT AN ERROR + FEEDBACK INBOX =================
+   Anyone can report a problem with a question (top bar "Report") or with the app (dashboard "Report a problem").
+   Reports go to Firestore reports/<auto id>: only the sender can create their own, only Ali's account can read,
+   rank or close them (rules). Offline: kept in localStorage 'qb-rq' and sent the next time there is internet.
+   Ali's copy has a Feedback inbox (red / amber / green, who + when, status, the question itself, Copy for Claude).
+   Claude reads the same reports with qbank/tools/reports.py (/feedback). Answers (neuro-qbank-v1) are never touched. */
+const RPT_Q=[   // [id, label, default rank] — the problems Ali has fixed before
+ ['wrong','The marked answer is wrong','red'],
+ ['two','More than one answer could be right','red'],
+ ['vsa','My typed answer should have been accepted','amber'],
+ ['expl','The explanation is wrong or confusing','amber'],
+ ['img','Picture missing, wrong or unreadable','red'],
+ ['ctx','Needs the lecture to make sense ("the slide", "the case above")','amber'],
+ ['long','The longest option gives the answer away','amber'],
+ ['spec','Not on the spec / not medically relevant','amber'],
+ ['trivia','Trivia, rote list or anecdote recall','green'],
+ ['dupe','Repeat of another question','green'],
+ ['rn','Flashcard link points to the wrong card','green'],
+ ['typo','Typo, grammar or formatting','green'],
+ ['other','Something else','green']];
+const RPT_A=[
+ ['bug','Something is broken or frozen','red'],
+ ['progress','Progress or answers went missing','red'],
+ ['login','Sign-in problem','amber'],
+ ['pics','Pictures or videos not loading','amber'],
+ ['slow','Slow or laggy','green'],
+ ['idea','Suggestion','green'],
+ ['other','Something else','green']];
+const RAG={red:['Red','Serious: wrong or broken'],amber:['Amber','Misleading or needs a fix'],green:['Green','Minor']};
+const RST={new:'New',fixing:'Fixing',fixed:'Fixed',dismissed:'Dismissed'};
+if(!window.QB_SHARED)window.qbAuth=(()=>{let tok=null,exp=0,uid=null;return async()=>{   // Ali's copy: the account behind the Users button
+  let adm=null;try{adm=JSON.parse(localStorage.getItem('qb-admin')||'null')}catch(e){}
+  if(!adm||!adm.rt)return null;
+  if(!tok||Date.now()>exp||uid!==adm.uid){const t=await fbTok(adm.rt);if(!t.id_token)return null;tok=t.id_token;uid=adm.uid;exp=Date.now()+(+t.expires_in||3600)*1000-120000}
+  return {tok,uid,name:'Ali'}}})();
+const fsVal=v=>v==null?{nullValue:null}:Array.isArray(v)?{arrayValue:{values:v.map(fsVal)}}:v instanceof Date?{timestampValue:v.toISOString()}:typeof v==='number'?{integerValue:String(v)}:typeof v==='boolean'?{booleanValue:v}:{stringValue:String(v)};
+const fsGet=x=>!x?null:'stringValue' in x?x.stringValue:'integerValue' in x?+x.integerValue:'timestampValue' in x?x.timestampValue:'booleanValue' in x?x.booleanValue:'arrayValue' in x?(x.arrayValue.values||[]).map(fsGet):null;
+const rq=()=>{try{return JSON.parse(localStorage.getItem('qb-rq')||'[]')}catch(e){return []}};
+async function rptFlush(){   // send anything that was reported while offline / signed out
+  const q=rq();if(!q.length||!window.qbAuth)return 0;
+  const a=await window.qbAuth().catch(()=>null);if(!a)return 0;
+  let sent=0;const left=[];
+  for(const r of q){try{const d=await fbDoc(a.tok,'reports',{method:'POST',body:JSON.stringify({fields:rptFields(r,a)})});if(d.error)throw 0;sent++}catch(e){left.push(r)}}
+  localStorage.setItem('qb-rq',JSON.stringify(left));return sent}
+function rptFields(r,a){const f={};Object.assign(r,{by:a.name||'Someone',byUid:a.uid});for(const k in r)f[k]=fsVal(k==='at'?new Date(r[k]):r[k]);return f}
+function reportDialog(qid){
+  const q=qid!=null?BY[qid]:null,L=q?LECT[q.l]:null,cats=q?RPT_Q:RPT_A;
+  const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  const s=document.createElement('div');s.className='scrim rptw';
+  s.innerHTML=`<div class="modal rptm" role="dialog" aria-modal="true" aria-labelledby="rph"><header id="rph">${q?'Report a problem with this question':'Report a problem with Med QBank'}</header><div class="mb">
+   ${q?`<p class="rpq"><b>Question ${q.id}</b> · ${esc(L?L.short||L.title||'':'')}${B&&B.akt?` · AKT ${B.akt}`:''}<br><span>${esc(strip(q.s).slice(0,150))}${strip(q.s).length>150?'…':''}</span></p>`:''}
+   <p class="rpl">What is wrong? <span class="hint">(pick all that apply)</span></p>
+   <div class="rpcats">${cats.map(c=>`<label class="rpc"><input type="checkbox" value="${c[0]}" data-sev="${c[2]}"><span>${c[1]}</span></label>`).join('')}</div>
+   <p class="rpl">How bad is it?</p>
+   <div class="rprag" role="radiogroup">${Object.keys(RAG).map(k=>`<button type="button" class="rag ${k}" data-sev="${k}" role="radio" aria-checked="false"><i></i><b>${RAG[k][0]}</b><small>${RAG[k][1]}</small></button>`).join('')}</div>
+   <p class="rpl">Tell Ali more <span class="hint">(${q?'e.g. which option is right and why':'what happened and what you were doing'})</span></p>
+   <textarea class="rpnote" maxlength="1500" rows="3" placeholder="Optional, but it helps a lot"></textarea>
+   <p class="rpmsg" aria-live="polite"></p>
+   <p class="hint" style="margin:0">Ali sees your username, the time and what you write here. Your answers are not sent.</p>
+  </div><div class="mf"><button class="btn" data-x>Cancel</button><button class="btn pri rpgo" disabled>Send report</button></div></div>`;
+  document.body.appendChild(s);
+  const $r=x=>s.querySelector(x),go=$r('.rpgo'),msg=$r('.rpmsg');let sev=null,touched=false;
+  const setSev=k=>{sev=k;s.querySelectorAll('.rag').forEach(b=>{b.classList.toggle('on',b.dataset.sev===k);b.setAttribute('aria-checked',b.dataset.sev===k)})};
+  const ok=()=>{go.disabled=!(s.querySelectorAll('.rpc input:checked').length&&sev)};
+  s.addEventListener('change',e=>{if(!e.target.matches('.rpc input'))return;
+    if(!touched){const on=[...s.querySelectorAll('.rpc input:checked')].map(i=>i.dataset.sev);setSev(on.includes('red')?'red':on.includes('amber')?'amber':on.length?'green':null)}ok()});
+  s.querySelectorAll('.rag').forEach(b=>b.onclick=()=>{touched=true;setSev(b.dataset.sev);ok()});
+  s.addEventListener('click',e=>{if(e.target===s||e.target.hasAttribute('data-x'))s.remove()});
+  s.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')s.remove()});   // typing here must not drive the test (M, arrows...)
+  go.onclick=async()=>{
+    const r={kind:q?'question':'app',cats:[...s.querySelectorAll('.rpc input:checked')].map(i=>i.value),sev,note:$r('.rpnote').value.trim(),status:'new',at:Date.now(),
+      src:window.QB_SHARED?'shared':'owner',view:view||''};
+    if(q)Object.assign(r,{qid:q.id,lect:q.l,lname:L?(L.short||L.title||''):'',qt:q.t||'',stem:strip(q.s).slice(0,300),akt:B&&B.akt?B.akt:0});
+    go.disabled=true;msg.className='rpmsg';msg.textContent='Sending…';
+    let a=null;try{a=window.qbAuth?await window.qbAuth():null}catch(e){}
+    if(a){try{const d=await fbDoc(a.tok,'reports',{method:'POST',body:JSON.stringify({fields:rptFields(r,a)})});if(d.error)throw new Error(d.error.message);
+        s.remove();rptFlush();toast('Report sent. Thank you!');if(!window.QB_SHARED)rptPoll(true);return}
+      catch(x){if(!(x instanceof TypeError)){msg.className='rpmsg bad';msg.textContent='Could not send it ('+(x.message||x)+'). Try again.';go.disabled=false;return}}}
+    const all=rq();all.push(r);localStorage.setItem('qb-rq',JSON.stringify(all));
+    s.remove();toast(a?'No internet: saved, it will be sent automatically.':'Saved. It will be sent once you are signed in'+(window.QB_SHARED?'.':' (press Users once).'));
+  };
+  setTimeout(()=>s.querySelector('.rpc input').focus(),50);
+}
+function toast(t,btn,fn){document.querySelectorAll('.qtoast').forEach(x=>x.remove());const d=document.createElement('div');d.className='qtoast';d.setAttribute('role','status');
+  d.innerHTML=`<span>${t}</span>${btn?`<button class="btn pri">${btn}</button>`:''}<button class="qtx" aria-label="Close">✕</button>`;document.body.appendChild(d);
+  if(btn)d.querySelector('.btn').onclick=()=>{d.remove();fn&&fn()};d.querySelector('.qtx').onclick=()=>d.remove();
+  setTimeout(()=>d.classList.add('in'),10);setTimeout(()=>{if(document.body.contains(d)){d.classList.remove('in');setTimeout(()=>d.remove(),400)}},btn?20000:4000)}
+/* ---- Ali's inbox ---- */
+let RPTS=null,rptBusy=false;
+async function rptLoad(){
+  const a=await window.qbAuth();if(!a)throw new Error('NOSIGN');
+  const out=[];let page='';
+  do{const d=await fbDoc(a.tok,`reports?pageSize=300${page?'&pageToken='+page:''}`);if(d.error)throw new Error(d.error.message);
+    (d.documents||[]).forEach(x=>{const r={id:x.name.split('/').pop()};for(const k in x.fields||{})r[k]=fsGet(x.fields[k]);out.push(r)});page=d.nextPageToken||''}while(page);
+  return RPTS=out}
+async function rptPoll(quiet){   // Ali's dashboard: badge + pop-up when someone reports something new
+  if(window.QB_SHARED||rptBusy||document.hidden)return;rptBusy=true;
+  try{await rptFlush();const old=new Set(JSON.parse(localStorage.getItem('qb-rseen')||'null')||[]),first=!localStorage.getItem('qb-rseen');
+    const rs=await rptLoad(),fresh=rs.filter(r=>r.status==='new'&&!old.has(r.id));
+    if(first)localStorage.setItem('qb-rseen',JSON.stringify(rs.map(r=>r.id)));
+    rptBadge();
+    const others=fresh.filter(r=>r.src!=='owner');
+    if(!quiet&&!first&&others.length&&!document.querySelector('.fbw')){const r=others.sort((a,b)=>b.at.localeCompare(a.at))[0];
+      toast(others.length>1?`<b>${others.length} new error reports</b> (latest from ${esc(r.by)})`:`<b>New ${RAG[r.sev]?RAG[r.sev][0].toLowerCase():''} report</b> from ${esc(r.by)}${r.qid?' on Q'+r.qid:''}`,'Open inbox',feedbackView)}
+  }catch(e){}
+  rptBusy=false}
+function rptBadge(){const n=(RPTS||[]).filter(r=>r.status==='new').length,red=(RPTS||[]).some(r=>r.status==='new'&&r.sev==='red');
+  document.querySelectorAll('.fbbadge').forEach(b=>{b.textContent=n;b.hidden=!n;b.classList.toggle('red',red)})}
+if(!window.QB_SHARED&&FBON){setTimeout(()=>rptPoll(true),2500);setInterval(()=>rptPoll(false),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rptPoll(false)})}
+else if(FBON){setTimeout(rptFlush,8000);addEventListener('online',()=>setTimeout(rptFlush,3000))}
+function rptText(r){   // what to paste to Claude
+  const q=r.qid?BY[r.qid]:null,L=q?LECT[q.l]:null,cat=c=>((r.kind==='app'?RPT_A:RPT_Q).find(x=>x[0]===c)||[c,c])[1];
+  const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  let t=`Med QBank error report ${r.id} [${(r.sev||'').toUpperCase()}, ${RST[r.status]||r.status}]\nFrom ${r.by} (${r.src}) on ${new Date(r.at).toLocaleString()}\nProblem: ${(r.cats||[]).map(cat).join('; ')}\n${r.note?'Their note: '+r.note+'\n':''}${r.fix?'My note: '+r.fix+'\n':''}`;
+  if(q){t+=`Question ${q.id} (lecture key ${q.l}, ${L?L.short||L.title:''}${r.akt?', AKT '+r.akt:''}), topic: ${q.t||''}\nStem: ${strip(q.s)}\n`;
+    if(q.a)t+=`Accepted answers: ${q.a.join(' | ')}\n`;else t+=q.o.map((o,i)=>`${i?'  ':'* '}${'ABCDE'[i]}. ${strip(o)}${i?'':'  (marked correct)'}`).join('\n')+'\n';
+    t+=`Explanation: ${strip(q.e).slice(0,900)}\n`}
+  else t+=`App problem (seen on: ${r.view||'?'})\n`;
+  return t}
+async function feedbackView(){
+  document.querySelectorAll('.scrim.fbw').forEach(x=>x.remove());
+  const s=document.createElement('div');s.className='scrim fbw';
+  s.innerHTML=`<div class="modal fbm" role="dialog" aria-modal="true" aria-labelledby="fbh"><header id="fbh">Feedback inbox</header><div class="mb"><p>Loading…</p></div>
+   <div class="mf"><span class="hint fbupd" style="margin-right:auto"></span><button class="btn fbcopyall">Copy open reports for Claude</button><button class="btn" data-x>Close</button></div></div>`;
+  document.body.appendChild(s);const mb=s.querySelector('.mb');
+  const F=JSON.parse(sessionStorage.getItem('qb-fbf')||'null')||{st:'open',sev:'all'};
+  const open=new Set();
+  const when=x=>new Date(x).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const ago=x=>{const m=Math.round((Date.now()-new Date(x))/60e3);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+  const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  const isOpen=r=>r.status==='new'||r.status==='fixing';
+  const SO={red:0,amber:1,green:2},TO={new:0,fixing:1,fixed:2,dismissed:3};
+  function qHTML(r){const q=r.qid?BY[r.qid]:null;if(!q)return r.qid?'<p class="hint">This question is no longer in the bank.</p>':'';
+    return `<div class="fbq"><div class="fbqs">${q.s}</div>${q.a?`<p><b>Accepted:</b> ${q.a.map(esc).join(' · ')}</p>`:`<ol type="A">${q.o.map((o,i)=>`<li${i?'':' class="ok"'}>${o}${i?'':' <b>✓ marked correct</b>'}</li>`).join('')}</ol>`}<details><summary>Explanation</summary><div>${q.e||''}</div></details></div>`}
+  function draw(){
+    if(!RPTS)return;
+    const all=RPTS,cnt=k=>all.filter(r=>isOpen(r)&&r.sev===k).length;
+    const rs=all.filter(r=>(F.st==='all'||(F.st==='open'?isOpen(r):r.status===F.st))&&(F.sev==='all'||r.sev===F.sev))
+      .sort((a,b)=>(TO[a.status]-TO[b.status])||(SO[a.sev]-SO[b.sev])||String(b.at).localeCompare(String(a.at)));
+    const sc=mb.querySelector('.fbl'),top=sc?sc.scrollTop:0;
+    const chip=(k,v,lab,n)=>`<button class="fchip${F[k]===v?' on':''}" data-f="${k}" data-v="${v}">${lab}${n!=null?` <b>${n}</b>`:''}</button>`;
+    mb.innerHTML=`<div class="fbsum">${Object.keys(RAG).map(k=>`<button class="fbs ${k}${F.sev===k?' on':''}" data-f="sev" data-v="${F.sev===k?'all':k}"><b>${cnt(k)}</b><span>${RAG[k][0]} open</span></button>`).join('')}
+       <div class="fbs tot"><b>${all.filter(r=>r.status==='new').length}</b><span>New</span></div><div class="fbs tot"><b>${all.length}</b><span>All time</span></div></div>
+     <div class="fbfil">${chip('st','open','Open',all.filter(isOpen).length)}${Object.keys(RST).map(k=>chip('st',k,RST[k],all.filter(r=>r.status===k).length)).join('')}${chip('st','all','All')}
+       <span class="fbsep"></span>${chip('sev','all','Any rank')}${Object.keys(RAG).map(k=>chip('sev',k,RAG[k][0])).join('')}</div>
+     <div class="fbl">${rs.map(r=>{const q=r.qid?BY[r.qid]:null,cat=c=>((r.kind==='app'?RPT_A:RPT_Q).find(x=>x[0]===c)||[c,c])[1];
+       return `<article class="fbr ${r.sev||'green'} st-${r.status}" data-id="${r.id}">
+        <div class="fbtop"><span class="fbdot ${r.sev}" title="${RAG[r.sev]?RAG[r.sev][1]:''}"></span>
+         <b class="fbtitle">${r.kind==='app'?'App problem':`Q${r.qid} · ${esc(r.lname||'')}${r.akt?` · AKT ${r.akt}`:''}`}</b>
+         ${r.status==='new'?'<span class="fbnew">NEW</span>':''}<span class="fbwho">by <b>${esc(r.by||'?')}</b>${r.src==='owner'?' (you)':''} · <time title="${when(r.at)}">${when(r.at)} · ${ago(r.at)}</time></span></div>
+        ${q?`<p class="fbstem">${esc(strip(q.s).slice(0,170))}${strip(q.s).length>170?'…':''}</p>`:''}
+        <div class="fbcats">${(r.cats||[]).map(c=>`<span>${esc(cat(c))}</span>`).join('')}</div>
+        ${r.note?`<blockquote>${esc(r.note)}</blockquote>`:''}
+        <div class="fbctl"><span class="fbl2">Rank</span>${Object.keys(RAG).map(k=>`<button class="rg ${k}${r.sev===k?' on':''}" data-set="sev" data-v="${k}" title="${RAG[k][1]}">${RAG[k][0]}</button>`).join('')}
+         <span class="fbl2">Status</span>${Object.keys(RST).map(k=>`<button class="stb${r.status===k?' on':''}" data-set="status" data-v="${k}">${RST[k]}</button>`).join('')}
+         <span class="fbsp"></span>${q?`<button class="lnk" data-qv>${open.has(r.id)?'Hide question':'Show question'}</button>`:''}<button class="lnk" data-cl>Copy for Claude</button><button class="lnk dng" data-del>Delete</button></div>
+        <input class="fbfix" data-fix placeholder="Your note (what you changed, or why not)" value="${esc(r.fix||'')}" maxlength="500">
+        ${open.has(r.id)?qHTML(r):''}
+       </article>`}).join('')||`<p class="fbempty">${all.length?'Nothing here with these filters.':'No reports yet. When someone presses <b>Report</b> on a question, it appears here.'}</p>`}</div>`;
+    const sc2=mb.querySelector('.fbl');if(sc2)sc2.scrollTop=top;
+    s.querySelector('.fbupd').textContent='Updates every 30 s · '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});
+  }
+  async function patch(r,fields){const a=await window.qbAuth();if(!a)throw new Error('Sign in with Users first');
+    fields.updatedAt=new Date();const f={},m=Object.keys(fields).map(k=>{f[k]=fsVal(fields[k]);return 'updateMask.fieldPaths='+k}).join('&');
+    const d=await fbDoc(a.tok,`reports/${r.id}?${m}`,{method:'PATCH',body:JSON.stringify({fields:f})});if(d.error)throw new Error(d.error.message);
+    Object.assign(r,fields,{updatedAt:fields.updatedAt.toISOString()})}
+  const fail=x=>modal('Could not save that',esc(x.message||x)+'<br><br>Check your internet and try again.',[{label:'OK',cls:'pri'}]);
+  async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
+    toast(ok?'Copied. Paste it to Claude, or just tell Claude "/feedback".':'Could not copy. Tell Claude "/feedback" instead.')}
+  mb.addEventListener('click',async e=>{
+    const f=e.target.closest('[data-f]');if(f){F[f.dataset.f]=f.dataset.v;sessionStorage.setItem('qb-fbf',JSON.stringify(F));return draw()}
+    const card=e.target.closest('.fbr');if(!card)return;const r=RPTS.find(x=>x.id===card.dataset.id);if(!r)return;
+    const b=e.target.closest('[data-set]');
+    if(b){if(r[b.dataset.set]===b.dataset.v)return;b.disabled=true;try{await patch(r,{[b.dataset.set]:b.dataset.v});draw();rptBadge()}catch(x){b.disabled=false;fail(x)}return}
+    if(e.target.closest('[data-qv]')){open.has(r.id)?open.delete(r.id):open.add(r.id);return draw()}
+    if(e.target.closest('[data-cl]'))return copy(rptText(r));
+    if(e.target.closest('[data-del]'))return modal('Delete this report?','It is removed for good. To keep a record, set it to <b>Fixed</b> or <b>Dismissed</b> instead.',[{label:'Cancel'},{label:'Delete',cls:'danger',fn:async()=>{
+      try{const a=await window.qbAuth();const d=await fbDoc(a.tok,'reports/'+r.id,{method:'DELETE'});if(d&&d.error)throw new Error(d.error.message);RPTS=RPTS.filter(x=>x!==r);draw();rptBadge()}catch(x){fail(x)}}}]);
+  });
+  mb.addEventListener('change',async e=>{const i=e.target.closest('[data-fix]');if(!i)return;const r=RPTS.find(x=>x.id===i.closest('.fbr').dataset.id);
+    if(r&&i.value.trim()!==(r.fix||''))try{await patch(r,{fix:i.value.trim()})}catch(x){fail(x)}});
+  mb.addEventListener('keydown',e=>e.stopPropagation());
+  s.querySelector('.fbcopyall').onclick=()=>{const o=(RPTS||[]).filter(isOpen).sort((a,b)=>SO[a.sev]-SO[b.sev]);copy(o.length?o.map(rptText).join('\n---\n'):'No open reports.')};
+  s.addEventListener('click',e=>{if(e.target===s||e.target.hasAttribute('data-x'))s.remove()});
+  async function load(first){
+    if(!document.body.contains(s))return;
+    try{await rptFlush();await rptLoad();
+      if(first){const seen=new Set(JSON.parse(localStorage.getItem('qb-rseen')||'[]'));RPTS.forEach(r=>seen.add(r.id));localStorage.setItem('qb-rseen',JSON.stringify([...seen]))}
+      if(!mb.querySelector('.fbfix:focus'))draw();rptBadge()}
+    catch(x){if(x.message==='NOSIGN'){s.remove();return modal('Sign in first','Press <b>Users</b> and sign in with your Med QBank account once. The inbox uses the same sign-in.',[{label:'Open Users',cls:'pri',fn:usersView},{label:'Close'}])}
+      if(first)mb.innerHTML=`<p>Could not load reports (${esc(x.message||x)}). Check your internet and try again.</p>`}}
+  await load(true);
+  const iv=setInterval(()=>{if(!document.body.contains(s))return clearInterval(iv);load(false)},30000);
+}
 /* ================= BACKUP: move progress between the claude.ai page and the standalone copy ================= */
 function mergeProgress(o){
   if(!o||typeof o!=='object'||!o.hist||!Array.isArray(o.blocks))throw new Error('This is not a QBank backup.');
@@ -901,6 +1104,9 @@ app.addEventListener('click',e=>{
     case 'generate':return generate();
     case 'backup':return openBackup();
     case 'users':return usersView();
+    case 'feedback':return feedbackView();
+    case 'report':return reportDialog(B.qs[B.idx].id);
+    case 'reportapp':return reportDialog(null);
     case 'reset':return modal('Reset all progress','This clears every answer, mark, note and test in this browser. It cannot be undone.',[{label:'Cancel'},{label:'Reset',cls:'danger',fn:()=>{try{localStorage.removeItem(KEY)}catch(e){}try{sessionStorage.removeItem(KEY+'-live')}catch(e){}S=load();renderHome()}}]);
   }
 });
