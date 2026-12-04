@@ -1,7 +1,7 @@
 
 (async function(){
 document.getElementById('app').innerHTML='<div class="bar top"><div class="brand">Med QBank<small>Loading questions…</small></div></div>';
-await Promise.all(QB.lects.map(L=>[L.file,L.v]).concat([['data/AKT.js',QB.aktV||4]]).concat([['data/AKTV.js',QB.aktV||Date.now()]]).concat([['data/AKTS.js',QB.aktV||Date.now()]]).concat(location.protocol==='file:'&&!window.QB_SHARED?[['progress_import.js',Date.now()]]:[]).map(([f,v])=>new Promise(r=>{const s=document.createElement('script');s.src=(window.QB_BASE||'')+f+'?v='+v;s.charset='utf-8';s.onload=s.onerror=r;document.head.appendChild(s)})));
+await Promise.all(QB.lects.map(L=>[L.file,L.v]).concat([['data/AKT.js',QB.aktV||4]]).concat((QB.aktMods||[]).map(m=>[m.file,m.v])).concat([['data/AKTV.js',QB.aktV||Date.now()]]).concat([['data/AKTS.js',QB.aktV||Date.now()]]).concat(location.protocol==='file:'&&!window.QB_SHARED?[['progress_import.js',Date.now()]]:[]).map(([f,v])=>new Promise(r=>{const s=document.createElement('script');s.src=(window.QB_BASE||'')+f+'?v='+v;s.charset='utf-8';s.onload=s.onerror=r;document.head.appendChild(s)})));
 QB.lects.forEach(L=>{if(L.pics){const s=document.createElement('script');s.src=(window.QB_BASE||'')+L.pics+'?v='+L.v;document.head.appendChild(s)}});   // question images load in the background
 const LECT={}, ORDER=QB.lects.map(L=>L.k); QB.lects.forEach(L=>LECT[L.k]=L);
 // Modules (Dec 2026): lectures carry L.mod (FHD, then the next module...). With more than one module the lecture list is grouped, newest module first.
@@ -12,7 +12,10 @@ function llistHTML(row){
     return `<div class="mhead"><b>${esc(m)}</b><span class="lmeta">${ls.length} lectures</span><div class="spacer"></div><button class="linkb" data-act="mall" data-m="${esc(m)}">Select module</button><button class="linkb" data-act="monly" data-m="${esc(m)}">Only this module</button></div>`+ls.map(row).join('')});
 }
 const ALL=QB.list.filter(q=>LECT[q.l]&&!q.ret), BY={}; QB.list.forEach(q=>{if(LECT[q.l])BY[q.id]=q});   // retired questions: kept so old tests still open, never offered again
-const AKT=QB.akt; AKT.qs.forEach(q=>{BY[q.id]=q;q.sec=(QB.as||{})[q.id]});   // mock AKT items: kept out of ALL so they stay unseen in normal tests
+const AKT=QB.akt; AKT.meta=AKT.exams.map((x,i)=>({mod:'FHD',no:i+1}));   // FHD = AKT 1-11
+(QB.aktM||[]).forEach(([c,d])=>{d.exams.forEach(x=>{AKT.exams[x.n-1]=x.ids;AKT.meta[x.n-1]={mod:c,no:x.no}});AKT.qs.push(...d.qs)});   // later modules: data/AKT_<CODE>.js, global exam numbers from modules.json
+const aktName=n=>{const m=AKT.meta[n-1];return !m||m.mod==='FHD'?`AKT ${n}`:`${m.mod} AKT ${m.no}`};
+AKT.qs.forEach(q=>{BY[q.id]=q;q.sec=(QB.as||{})[q.id]});   // mock AKT items: kept out of ALL so they stay unseen in normal tests
 
 // ---- AKT teaching feedback helpers ----
 const mdb=t=>String(t||'').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
@@ -548,7 +551,7 @@ function _render(){
   app.innerHTML=`
   <div class="bar top">
    <button class="ibtn" data-act="nav" aria-label="Question list">${I.menu}</button>
-   <div class="item-meta">${B.akt?`AKT ${B.akt} · `:''}Item ${B.idx+1} of ${n}<br>Question Id: ${q.id}</div>
+   <div class="item-meta">${B.akt?`${aktName(B.akt)} · `:''}Item ${B.idx+1} of ${n}<br>Question Id: ${q.id}</div>
    <div class="markbox ${S.flags[q.id]?'on':''}" data-act="flag" role="checkbox" aria-checked="${!!S.flags[q.id]}" tabindex="0" title="Mark (M)"><span class="chk"></span>${I.flag(!!S.flags[q.id])}<small class="hide-sm" style="font-size:11px">Mark</small></div>
    <div class="navarrows"><button class="ibtn" data-act="prev" aria-label="Previous" ${B.idx===0?'disabled style="opacity:.4"':''}>${I.prev}<small>Previous</small></button><button class="ibtn" data-act="next" aria-label="Next" ${B.idx===n-1?'disabled style="opacity:.4"':''}>${I.next}<small>Next</small></button></div>
    ${B.done?`<button class="ibtn ${S.prefs.hideAns?'on':''}" data-act="hideans" aria-pressed="${!!S.prefs.hideAns}" title="Hide the correct answers while reviewing">${S.prefs.hideAns?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><small>Show answers</small>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><small>Hide answers</small>'}</button>`:''}
@@ -603,16 +606,17 @@ const FTR=[['Biomedicine',47,51,9],['Anatomy',27,52,12],['Pathology',23,52,14],[
 const FTC={'Biomedicine':'#0a84ff','Anatomy':'#ff9f0a','Pathology':'#ff453a','Physiology':'#30d158','Pharma & Therapeutics':'#bf5af2','Person & Pop Health':'#64d2ff','Human Behaviour':'#ffd60a'};
 const aktBlocks=n=>S.blocks.filter(b=>b.akt===n);
 function aktGrade(pc){return pc>=DIST?['Distinction','#30d158']:pc>=MERIT?['Merit','#64d2ff']:pc>=PASS?['Pass','#30d158']:['Fail','#ff453a']}
+const aktGroups=()=>{const g={};AKT.exams.forEach((x,i)=>{if(x){const m=AKT.meta[i].mod;(g[m]=g[m]||[]).push(i+1)}});return Object.entries(g).reverse()};   // [[module, [exam numbers]]], newest module first
 function aktCard(){
   if(!AKT.exams.length)return '';
-  return `<div class="card"><h2>AKT</h2><p class="sub">Eleven full mock Applied Knowledge Tests: 120 to 128 new, harder questions each (single best answer and very short answer), about 3 hours (90 seconds per question), exam conditions. These questions never appear in normal tests. Feedback by fundamental track, pass mark and every question when you finish.</p>
-   <div class="aktgrid">${AKT.exams.map((ids,i)=>{const n=i+1,bl=aktBlocks(n),cur=bl.find(b=>!b.done),last=bl.filter(b=>b.done).pop();
+  return `<div class="card"><h2>AKT</h2><p class="sub">${aktGroups().length>1?'Full mock Applied Knowledge Tests for each module (newest first)':'Eleven full mock Applied Knowledge Tests'}: 120 to 128 new, harder questions each (single best answer and very short answer), about 3 hours (90 seconds per question), exam conditions. These questions never appear in normal tests. Feedback by fundamental track, pass mark and every question when you finish.</p>
+   ${aktGroups().map(([m,ns])=>`${aktGroups().length>1?`<div class="mhead"><b>${esc(m)}</b><span class="lmeta">${ns.length} mock AKTs</span></div>`:''}<div class="aktgrid">${ns.map(n=>{const bl=aktBlocks(n),cur=bl.find(b=>!b.done),last=bl.filter(b=>b.done).pop();
      let st='Not started',gr='';if(cur)st=`In progress · ${cur.qs.filter(x=>x.sel!=null).length}/${cur.qs.length} answered · ${fmt(cur.limit-cur.elapsed).slice(0,5)} left`;else if(last){const pc=scoreOf(last)/last.qs.length*100,g=aktGrade(pc);st=`${Math.round(pc)}% · ${new Date(last.created).toLocaleDateString(undefined,{day:'numeric',month:'short'})}`;gr=`<span class="gr" style="color:${g[1]}">${g[0]}</span>`}
-     return `<div class="akttile"><b>AKT ${n}</b><span class="st">${st}</span>${gr}<div class="acts">${cur?`<button class="btn pri" data-aktgo="${n}">Resume</button>`:last?`<button class="btn pri" data-aktres="${last.no}">Feedback</button><button class="btn" data-aktgo="${n}">Retake</button>`:`<button class="btn pri" data-aktgo="${n}">Start</button>`}</div></div>`}).join('')}</div></div>`;
+     return `<div class="akttile"><b>${aktName(n)}</b><span class="st">${st}</span>${gr}<div class="acts">${cur?`<button class="btn pri" data-aktgo="${n}">Resume</button>`:last?`<button class="btn pri" data-aktres="${last.no}">Feedback</button><button class="btn" data-aktgo="${n}">Retake</button>`:`<button class="btn pri" data-aktgo="${n}">Start</button>`}</div></div>`}).join('')}</div>`).join('')}</div>`;
 }
 function startAKT(n){
   const cur=aktBlocks(n).find(b=>!b.done);if(cur)return openTest(cur);
-  modal(`AKT ${n}`,`${AKT.exams[n-1].length} questions · ${(t=>Math.floor(t/60)+' h'+(t%60?' '+t%60+' min':''))(Math.round(AKT.exams[n-1].length*1.5))} (90 seconds per question) · timed.<br><br>Single best answer and very short answer items across all your lectures. Explanations are hidden until you end the exam. You can suspend and resume it from the dashboard.`,[{label:'Cancel'},{label:'Start exam',cls:'pri',fn:()=>{
+  modal(aktName(n),`${AKT.exams[n-1].length} questions · ${(t=>Math.floor(t/60)+' h'+(t%60?' '+t%60+' min':''))(Math.round(AKT.exams[n-1].length*1.5))} (90 seconds per question) · timed.<br><br>Single best answer and very short answer items across all your lectures. Explanations are hidden until you end the exam. You can suspend and resume it from the dashboard.`,[{label:'Cancel'},{label:'Start exam',cls:'pri',fn:()=>{
     S.seq=(S.seq||0)+1;const ids=AKT.exams[n-1];
     const b={no:S.seq,akt:n,created:Date.now(),mode:'timed',limit:ids.length*90,elapsed:0,idx:0,done:false,qs:ids.map(id=>({id,order:shuffle([0,1,2,3,4]),sel:null,sub:false,t:0,strike:[],hl:null}))};
     S.blocks.push(b);save();openTest(b)}}]);
@@ -649,9 +653,9 @@ function renderAKT(b,auto){
   const L={};b.qs.forEach(x=>{const q=BY[x.id];(L[q.l]=L[q.l]||{n:0,ok:0}).n++;if(isOk(x))L[q.l].ok++});
   const lects=Object.entries(L).map(([l,v])=>({l:+l,...v,p:v.ok/v.n*100})).sort((a,b)=>a.p-b.p||b.n-a.n);
   const cnt=r=>b.qs.filter(x=>(x.sel==null?'om':isOk(x)?'ok':'bad')===r).length;
-  app.innerHTML=`<div class="akt" style="--g1:${g[1]}"><div class="aurora"><span></span><span></span><span></span></div><div class="anav"><button class="back" data-act="home">‹ Dashboard</button><div class="ttl">AKT ${b.akt}</div><button class="back" data-aktopen="0">Exam view</button></div>
+  app.innerHTML=`<div class="akt" style="--g1:${g[1]}"><div class="aurora"><span></span><span></span><span></span></div><div class="anav"><button class="back" data-act="home">‹ Dashboard</button><div class="ttl">${aktName(b.akt)}</div><button class="back" data-aktopen="0">Exam view</button></div>
   <div class="wrap">
-   <h1>Results</h1><p class="subt">AKT ${b.akt} · ${new Date(b.created).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${fmt(b.elapsed)} used of ${fmt(b.limit)}</p>
+   <h1>Results</h1><p class="subt">${aktName(b.akt)} · ${new Date(b.created).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})} · ${fmt(b.elapsed)} used of ${fmt(b.limit)}</p>
    ${auto?'<div class="grp note">Time ran out. Unanswered questions were marked as omitted.</div>':''}
    <div class="grp hero">${ring}<div><span class="grade" style="background:${g[1]}22;color:${g[1]}">${g[0]}</span>
      <h3>${pc>=PASS?`You passed with ${Math.round(pc)}%`:`${Math.round(PASS-pc)}% below the pass mark`}</h3>

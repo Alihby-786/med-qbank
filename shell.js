@@ -9,5 +9,5 @@
 
 ;
 
-window.QB={list:[],lects:[],pics:{},akt:{exams:[],qs:[]},aktLoad(d){this.akt=d},aktVid(d){this.av=d},aktSec(d){this.as=d},importLoad(d){this.imp=d},reg(a){this.lects=a},add(l,arr){arr.forEach(q=>{q.l=l;this.list.push(q)})},
+window.QB={list:[],lects:[],pics:{},akt:{exams:[],qs:[]},aktLoad(d){this.akt=d},aktMod(c,d){(this.aktM=this.aktM||[]).push([c,d])},aktVid(d){this.av=d},aktSec(d){this.as=d},importLoad(d){this.imp=d},reg(a){this.lects=a},add(l,arr){arr.forEach(q=>{q.l=l;this.list.push(q)})},
   pic(o){Object.assign(this.pics,o);document.querySelectorAll('img[data-pic]').forEach(i=>{if(this.pics[i.dataset.pic])i.src=this.pics[i.dataset.pic]})}};
