@@ -243,7 +243,7 @@ const fmtMS=s=>{s=Math.round(s);return String(Math.floor(s/60)).padStart(2,'0')+
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/<[^>]+>/g,'').replace(/[^a-z0-9+\-⁺⁻²³ ]+/g,' ').replace(/\b(the|a|an)\b/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 const stemS=w=>w.replace(/(ies)$/,'y').replace(/(es|s)$/,'');
-function vsaMatch(q,txt){const u=norm(txt);if(!u)return false;return q.a.some(a=>{const v=norm(a);if(u===v||stemS(u)===stemS(v))return true;const tol=v.length>=9?2:v.length>=5?1:0;return lev(u,v)<=tol||lev(stemS(u),stemS(v))<=tol})}
+function vsaMatch(q,txt){const u=norm(txt);if(!u)return false;const cp=t=>t.replace(/[^a-z0-9⁺⁻²³+]/g,'');return q.a.some(a=>{const v=norm(a);if(u===v||stemS(u)===stemS(v)||(cp(u)&&cp(u)===cp(v)))return true;const tol=v.length>=9?2:v.length>=5?1:0;return lev(u,v)<=tol||lev(stemS(u),stemS(v))<=tol})}
 const isVSA=q=>Array.isArray(q.a)&&q.a.length>0;
 function isOk(x){if(x.sel==null)return false;const q=BY[x.id];if(isVSA(q))return x.ov!=null?x.ov:vsaMatch(q,x.ans||'');return x.order[x.sel]===0}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
