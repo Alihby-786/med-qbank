@@ -214,6 +214,7 @@ kbd{border:1px solid #c7cfdd;border-bottom-width:2px;border-radius:3px;padding:0
 .ck .n{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
 .llist{border:1px solid #e1e5ee;border-radius:4px}
 .lrow{border-bottom:1px solid #e9ecf3}
+.mhead{display:flex;align-items:center;gap:10px;padding:14px 4px 6px;border-bottom:2px solid currentColor;font-size:15px;letter-spacing:.04em}.mhead .linkb{margin-left:8px}
 .lrow:last-child{border-bottom:0}
 .lrow summary{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;list-style:none}
 .lrow summary::-webkit-details-marker{display:none}

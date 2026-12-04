@@ -2,6 +2,7 @@
 QB.reg([
 {
 "k": 3,
+"mod": "FHD",
 "slug": "00_intro_anatomy",
 "code": "Lecture 01",
 "title": "Introduction to Anatomy",
@@ -73,6 +74,7 @@ QB.reg([
 },
 {
 "k": 4,
+"mod": "FHD",
 "slug": "01_embryology",
 "code": "Lecture 04",
 "title": "Principles of Embryology",
@@ -151,6 +153,7 @@ QB.reg([
 },
 {
 "k": 5,
+"mod": "FHD",
 "slug": "05_perspectives_on_health_v2",
 "code": "Lecture 05",
 "title": "Perspectives on Health",
@@ -279,6 +282,7 @@ QB.reg([
 },
 {
 "k": 6,
+"mod": "FHD",
 "slug": "06_psych_pregnancy",
 "code": "Lecture 06",
 "title": "Psychological Aspects of Pregnancy, Birth and the Newborn",
@@ -372,6 +376,7 @@ QB.reg([
 },
 {
 "k": 7,
+"mod": "FHD",
 "slug": "07_language_development",
 "code": "Lecture 07",
 "title": "Language Development in Pre-School Years",
@@ -432,6 +437,7 @@ QB.reg([
 },
 {
 "k": 8,
+"mod": "FHD",
 "slug": "08_learning_v2",
 "code": "Lecture 08",
 "title": "Learning: Conditioning, Reinforcement and Observation",
@@ -525,6 +531,7 @@ QB.reg([
 },
 {
 "k": 9,
+"mod": "FHD",
 "slug": "09_circulatory_system",
 "code": "Lecture 09",
 "title": "Principles of the Circulatory System",
@@ -624,6 +631,7 @@ QB.reg([
 },
 {
 "k": 10,
+"mod": "FHD",
 "slug": "11a_skeletal_system",
 "code": "Lecture 11a",
 "title": "Principles of the Skeletal System",
@@ -709,6 +717,7 @@ QB.reg([
 },
 {
 "k": 11,
+"mod": "FHD",
 "slug": "11b_muscular_system",
 "code": "Lecture 11b",
 "title": "Principles of the Muscular System",
@@ -776,6 +785,7 @@ QB.reg([
 },
 {
 "k": 12,
+"mod": "FHD",
 "slug": "12_intellectual_development",
 "code": "Lecture 12",
 "title": "Intellectual Development in Childhood and Adolescence",
@@ -880,6 +890,7 @@ QB.reg([
 },
 {
 "k": 13,
+"mod": "FHD",
 "slug": "13_imaging",
 "code": "Lecture 13",
 "title": "Introduction to Imaging",
@@ -1036,6 +1047,7 @@ QB.reg([
 },
 {
 "k": 14,
+"mod": "FHD",
 "slug": "17_microscopic_anatomy",
 "code": "Lecture 17",
 "title": "Introduction to Microscopic Anatomy",
@@ -1142,6 +1154,7 @@ QB.reg([
 },
 {
 "k": 1,
+"mod": "FHD",
 "slug": "18_nervous_system_1",
 "code": "Lecture 18",
 "title": "Principles of the Nervous System I",
@@ -1255,6 +1268,7 @@ QB.reg([
 },
 {
 "k": 15,
+"mod": "FHD",
 "slug": "18b_cell_types_tissues",
 "code": "Lecture 18b",
 "title": "Microscopic Anatomy: Cell Types and Tissues",
@@ -1375,6 +1389,7 @@ QB.reg([
 },
 {
 "k": 2,
+"mod": "FHD",
 "slug": "19_nervous_system_2",
 "code": "Lecture 19",
 "title": "Principles of the Nervous System II",
@@ -1455,6 +1470,7 @@ QB.reg([
 },
 {
 "k": 16,
+"mod": "FHD",
 "slug": "19b_principles_of_skin",
 "code": "Lecture 19b",
 "title": "Principles of Skin",
@@ -1593,6 +1609,7 @@ QB.reg([
 },
 {
 "k": 17,
+"mod": "FHD",
 "slug": "20_body_cavities",
 "code": "Lecture 20",
 "title": "Principles of Body Cavities",
@@ -1694,6 +1711,7 @@ QB.reg([
 },
 {
 "k": 18,
+"mod": "FHD",
 "slug": "21_molecular_cell_biology",
 "code": "Lecture 21",
 "title": "Fundamentals of Molecular Cell Biology",
@@ -1829,6 +1847,7 @@ QB.reg([
 },
 {
 "k": 19,
+"mod": "FHD",
 "slug": "22_physiology_cell_ions",
 "code": "Lecture 22",
 "title": "Fundamentals of Physiology and Ions",
@@ -1959,6 +1978,7 @@ QB.reg([
 },
 {
 "k": 20,
+"mod": "FHD",
 "slug": "23_cells_organelles",
 "code": "Lecture 23",
 "title": "Cells and their Organelles",
@@ -2079,6 +2099,7 @@ QB.reg([
 },
 {
 "k": 22,
+"mod": "FHD",
 "slug": "24b_health_psychology",
 "code": "Lecture 24b",
 "title": "Health Psychology Seminar",
@@ -2214,6 +2235,7 @@ QB.reg([
 },
 {
 "k": 23,
+"mod": "FHD",
 "slug": "25_human_genome",
 "code": "Lecture 25",
 "title": "The Human Genome",
@@ -2316,6 +2338,7 @@ QB.reg([
 },
 {
 "k": 24,
+"mod": "FHD",
 "slug": "27_dna_inheritance",
 "code": "Lecture 27",
 "title": "DNA and Inheritance",
@@ -2429,6 +2452,7 @@ QB.reg([
 },
 {
 "k": 25,
+"mod": "FHD",
 "slug": "28_gene_expression",
 "code": "Lecture 28",
 "title": "Gene Expression",
@@ -2598,6 +2622,7 @@ QB.reg([
 },
 {
 "k": 26,
+"mod": "FHD",
 "slug": "29_protein_structure",
 "code": "Lecture 29",
 "title": "Protein Structure",
@@ -2763,6 +2788,7 @@ QB.reg([
 },
 {
 "k": 27,
+"mod": "FHD",
 "slug": "30_cell_signalling_1",
 "code": "Lecture 30",
 "title": "Cell Signalling: Part I",
@@ -2872,6 +2898,7 @@ QB.reg([
 },
 {
 "k": 28,
+"mod": "FHD",
 "slug": "31_cell_signalling_2",
 "code": "Lecture 31",
 "title": "Cell Signalling: Part II",
@@ -2986,6 +3013,7 @@ QB.reg([
 },
 {
 "k": 29,
+"mod": "FHD",
 "slug": "32_fundamentals_pharmacology",
 "code": "Lecture 32a",
 "title": "Fundamentals of Pharmacology",
@@ -3102,6 +3130,7 @@ QB.reg([
 },
 {
 "k": 30,
+"mod": "FHD",
 "slug": "33_mechanisms_drug_action",
 "code": "Lecture 33",
 "title": "Mechanisms of Drug Action",
@@ -3240,6 +3269,7 @@ QB.reg([
 },
 {
 "k": 31,
+"mod": "FHD",
 "slug": "34_neurotransmitters",
 "code": "Lecture 32b",
 "title": "Neurotransmitters",
@@ -3359,6 +3389,7 @@ QB.reg([
 },
 {
 "k": 32,
+"mod": "FHD",
 "slug": "35_neuronal_signalling",
 "code": "Lecture 32c",
 "title": "Neuronal Signalling",
@@ -3460,6 +3491,7 @@ QB.reg([
 },
 {
 "k": 33,
+"mod": "FHD",
 "slug": "36_nmj_to_myocyte",
 "code": "Lecture 34",
 "title": "From Neuromuscular Junction to Myocyte",
@@ -3581,6 +3613,7 @@ QB.reg([
 },
 {
 "k": 34,
+"mod": "FHD",
 "slug": "37_infection_bacteria",
 "code": "Lecture 35",
 "title": "Introduction to Infection and Bacteria",
@@ -3733,6 +3766,7 @@ QB.reg([
 },
 {
 "k": 35,
+"mod": "FHD",
 "slug": "38_viruses",
 "code": "Lecture 36",
 "title": "Viruses",
@@ -3921,6 +3955,7 @@ QB.reg([
 },
 {
 "k": 36,
+"mod": "FHD",
 "slug": "39_intro_immunity",
 "code": "Lecture 37",
 "title": "Introduction to Immunity",
@@ -4067,6 +4102,7 @@ QB.reg([
 },
 {
 "k": 37,
+"mod": "FHD",
 "slug": "40_b_cells_antibodies",
 "code": "Lecture 38",
 "title": "B Cells and Antibodies",
@@ -4164,6 +4200,7 @@ QB.reg([
 },
 {
 "k": 38,
+"mod": "FHD",
 "slug": "41_t_cells_acquired_immunity",
 "code": "Lecture 39",
 "title": "T Cells and Acquired Immunity",
@@ -4250,6 +4287,7 @@ QB.reg([
 },
 {
 "k": 39,
+"mod": "FHD",
 "slug": "43_commensalism_pathogenesis",
 "code": "Seminar",
 "title": "Commensalism and Pathogenesis",
@@ -4367,6 +4405,7 @@ QB.reg([
 },
 {
 "k": 40,
+"mod": "FHD",
 "slug": "42_lab_microbiology",
 "code": "Lecture 40",
 "title": "Laboratory Features of Bacteria, Viruses and Fungi",
@@ -4463,6 +4502,7 @@ QB.reg([
 },
 {
 "k": 41,
+"mod": "FHD",
 "slug": "44_antimicrobial_therapy",
 "code": "Lecture 40b",
 "title": "Antimicrobial Therapy",
@@ -4561,6 +4601,7 @@ QB.reg([
 },
 {
 "k": 42,
+"mod": "FHD",
 "slug": "45_clinical_pathology",
 "code": "Lecture 41",
 "title": "Fundamentals of Clinical Pathology",
@@ -4624,6 +4665,7 @@ QB.reg([
 },
 {
 "k": 43,
+"mod": "FHD",
 "slug": "46_cell_injury",
 "code": "Lecture 42",
 "title": "How Cells Respond to Injury",
@@ -4698,6 +4740,7 @@ QB.reg([
 },
 {
 "k": 44,
+"mod": "FHD",
 "slug": "47_body_response_injury",
 "code": "Lecture 43",
 "title": "How the Body Responds to Injury",
@@ -4808,6 +4851,7 @@ QB.reg([
 },
 {
 "k": 45,
+"mod": "FHD",
 "slug": "48_body_recovery_injury",
 "code": "Lecture 44",
 "title": "How the Body Recovers from Injury",
@@ -4912,6 +4956,7 @@ QB.reg([
 },
 {
 "k": 46,
+"mod": "FHD",
 "slug": "49_screening",
 "code": "Lecture 45",
 "title": "Screening",
@@ -5023,6 +5068,7 @@ QB.reg([
 },
 {
 "k": 47,
+"mod": "FHD",
 "slug": "50_neoplasia",
 "code": "Lecture 68",
 "title": "Neoplasia",
@@ -5103,6 +5149,7 @@ QB.reg([
 },
 {
 "k": 48,
+"mod": "FHD",
 "slug": "51_molecular_biology_cancer",
 "code": "Lecture 69",
 "title": "Molecular Biology of Cancer",

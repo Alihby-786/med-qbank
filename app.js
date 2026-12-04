@@ -4,6 +4,13 @@ document.getElementById('app').innerHTML='<div class="bar top"><div class="brand
 await Promise.all(QB.lects.map(L=>[L.file,L.v]).concat([['data/AKT.js',QB.aktV||4]]).concat([['data/AKTV.js',QB.aktV||Date.now()]]).concat([['data/AKTS.js',QB.aktV||Date.now()]]).concat(location.protocol==='file:'&&!window.QB_SHARED?[['progress_import.js',Date.now()]]:[]).map(([f,v])=>new Promise(r=>{const s=document.createElement('script');s.src=(window.QB_BASE||'')+f+'?v='+v;s.charset='utf-8';s.onload=s.onerror=r;document.head.appendChild(s)})));
 QB.lects.forEach(L=>{if(L.pics){const s=document.createElement('script');s.src=(window.QB_BASE||'')+L.pics+'?v='+L.v;document.head.appendChild(s)}});   // question images load in the background
 const LECT={}, ORDER=QB.lects.map(L=>L.k); QB.lects.forEach(L=>LECT[L.k]=L);
+// Modules (Dec 2026): lectures carry L.mod (FHD, then the next module...). With more than one module the lecture list is grouped, newest module first.
+const modOf=l=>(LECT[l]&&LECT[l].mod)||'FHD', MODS=[...new Set(ORDER.map(modOf))];
+function llistHTML(row){
+  if(MODS.length<2)return ORDER.map(row);   // caller joins
+  return MODS.slice().reverse().map(m=>{const ls=ORDER.filter(l=>modOf(l)===m);
+    return `<div class="mhead"><b>${esc(m)}</b><span class="lmeta">${ls.length} lectures</span><div class="spacer"></div><button class="linkb" data-act="mall" data-m="${esc(m)}">Select module</button><button class="linkb" data-act="monly" data-m="${esc(m)}">Only this module</button></div>`+ls.map(row).join('')});
+}
 const ALL=QB.list.filter(q=>LECT[q.l]&&!q.ret), BY={}; QB.list.forEach(q=>{if(LECT[q.l])BY[q.id]=q});   // retired questions: kept so old tests still open, never offered again
 const AKT=QB.akt; AKT.qs.forEach(q=>{BY[q.id]=q;q.sec=(QB.as||{})[q.id]});   // mock AKT items: kept out of ALL so they stay unseen in normal tests
 
@@ -352,7 +359,7 @@ function renderHome(){
   const susp=S.blocks.filter(b=>!b.done&&!b.akt);
   const counts=pool=>ALL.filter(q=>pool==='all'||(pool==='marked'?S.flags[q.id]:poolOf(q.id)===pool)).length;
   app.innerHTML=`
-  <div class="bar top lgbar"><div class="brand">Med QBank<small>FHD 2026–27 · ${ORDER.length} lectures · ${ALL.length.toLocaleString()} questions</small></div><div class="spacer"></div>
+  <div class="bar top lgbar"><div class="brand">Med QBank<small>${MODS.join(" · ")} · ${ORDER.length} lectures · ${ALL.length.toLocaleString()} questions</small></div><div class="spacer"></div>
    <button class="ibtn" data-act="theme" aria-label="Dark mode" title="Dark mode">${I.theme()}</button>
    ${OWNER&&FBON?'<button class="btn fbbtn" style="margin-right:6px" data-act="feedback" title="Error reports people have sent">Feedback<span class="fbbadge" hidden></span></button>':''}
    ${OWNER&&FBON?'<button class="btn" style="margin-right:6px" data-act="users" title="Everyone who has signed up to Med QBank">Users</button>':''}
@@ -380,7 +387,7 @@ function renderHome(){
     <div class="lsel-tools"><input id="lsearch" type="search" placeholder="Search lectures or topics…" value="${esc(lq)}" autocomplete="off" aria-label="Search lectures or topics">
      <button class="linkb" data-act="allon">Select all</button><button class="linkb" data-act="alloff">Clear all</button><button class="linkb" data-act="expandall">Expand all</button><button class="linkb" data-act="collapseall">Collapse all</button></div>
     <p class="hint" style="margin:0 0 8px">Tip: tick a topic in an unticked lecture to study just that topic. "Only this" picks one lecture.</p>
-    <div class="llist">${ORDER.map(l=>{const L=LECT[l],qs=ALL.filter(q=>q.l===l),tp=topicsOf(l);let u=0,c=0;qs.forEach(q=>{const a=lastAttempt(q.id);if(a){u++;if(a.c)c++}});
+    <div class="llist">${llistHTML(l=>{const L=LECT[l],qs=ALL.filter(q=>q.l===l),tp=topicsOf(l);let u=0,c=0;qs.forEach(q=>{const a=lastAttempt(q.id);if(a){u++;if(a.c)c++}});
       const on=lectSel(l),tOn=tp.filter(t=>topicOn(l,t)).length,nOn=on?qs.filter(q=>topicOn(l,q.t)).length:0;
       return `<details class="lrow ${on?'':'off'}" data-l="${l}" data-s="${esc((L.code+' '+L.short+' '+L.title).toLowerCase())}" ${openL.has(l)?'open':''}><summary><label class="ck" onclick="event.stopPropagation()"><input type="checkbox" data-lect="${l}" ${on&&tOn?'checked':''} ${on&&tOn&&tOn<tp.length?'data-part="1"':''}></label>
        <span class="lcode">${L.code}</span><span class="lname">${esc(L.short)}${on&&tOn<tp.length?` <span class="pill">${tOn}/${tp.length} topics</span>`:''}</span><span class="lmeta">${on?`${nOn} selected · `:''}${u?`${Math.round(c/u*100)}% · `:''}${u}/${qs.length} used</span><span class="chev" aria-hidden="true">›</span></summary>
@@ -1111,6 +1118,7 @@ app.addEventListener('click',e=>{
       if(d.act==='lnone')P.lectOff[l]=true;else{delete P.lectOff[l];topicsOf(l).forEach(t=>delete P.topicOff[l+'|'+t])}
       save();return renderHome()}
     case 'alloff':ORDER.forEach(l=>S.prefs.lectOff[l]=true);save();return renderHome();
+    case 'mall':case 'monly':{const P=S.prefs;ORDER.forEach(l=>{if(modOf(l)===d.m){delete P.lectOff[l];topicsOf(l).forEach(x=>delete P.topicOff[l+'|'+x])}else if(d.act==='monly')P.lectOff[l]=true});save();return renderHome()}
     case 'generate':return generate();
     case 'backup':return openBackup();
     case 'users':return usersView();
