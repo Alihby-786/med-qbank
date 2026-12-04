@@ -649,7 +649,21 @@ function mediaReport(v,title){
   if(!natMedia()&&'mediaSession' in navigator){const ms=navigator.mediaSession;
     try{ms.playbackState=st;if(cur)ms.metadata=new MediaMetadata({title:MEDIA_T,artist:'Med QBank'})}catch(e){}}
 }
-function mediaNone(){if(MEDIA_V){MEDIA_V=null;mediaReport()}}
+function mediaNone(){if(MEDIA_V){MEDIA_V=null;mediaReport()}try{const n=natAudio();if(n)n.postMessage(JSON.stringify({op:'stop'}))}catch(e){}}
+/* Mac app: Spotify pauses itself whenever another app becomes the Mac's "Now Playing", and WebKit makes any video with sound
+   Now Playing. So in the app the <video> itself stays muted (never Now Playing) and app/main.swift plays its sound with a native
+   player kept in step with the picture (play, pause, seek, speed, mute, buffering). v.muted still reads/writes the wanted state. */
+const natAudio=()=>window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.naudio;
+let naSeq=0;
+function nativeAudio(v){
+  const n=natAudio();if(!n||v._na)return;v._na='v'+(++naSeq);
+  const D=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'muted');let want=D.get.call(v);D.set.call(v,true);
+  Object.defineProperty(v,'muted',{configurable:true,get(){return want},set(x){x=!!x;if(x===want)return;want=x;v.dispatchEvent(new Event('volumechange'));send()}});
+  const src=()=>{try{const u=new URL(v.currentSrc||v.src,location.href);u.hash='';return u.href}catch(e){return ''}};
+  const send=()=>{try{n.postMessage(JSON.stringify({op:'sync',id:v._na,src:src(),t:v.currentTime,playing:!v.paused&&!v.ended&&v.readyState>=3,rate:v.playbackRate,muted:want,vol:v.volume}))}catch(e){}};
+  ['play','playing','pause','seeked','seeking','ratechange','ended','waiting','canplay'].forEach(e=>v.addEventListener(e,send));
+  let last=0;v.addEventListener('timeupdate',()=>{const t=Date.now();if(t-last>1000){last=t;send()}});
+}
 function vSeek(v,d){if(!v)return;v.currentTime=Math.max(0,Math.min((v.duration||1e9)-0.2,v.currentTime+d))}
 function vToggle(v){if(!v)return;if(v.paused)v.play().catch(()=>{});else v.pause()}
 function vFull(w){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
@@ -662,7 +676,7 @@ if('mediaSession' in navigator&&!natMedia()){const ms=navigator.mediaSession,h=(
   h('nexttrack',()=>qbMedia('fwd'));h('previoustrack',()=>qbMedia('back'));h('seekto',d=>{if(MEDIA_V&&d.seekTime!=null)MEDIA_V.currentTime=d.seekTime})}
 // wrap a <video> in .vwrap with our control bar underneath; returns the wrapper
 function vctl(v,title,o={}){
-  v.removeAttribute('controls');
+  v.removeAttribute('controls');nativeAudio(v);
   const w=document.createElement('div');w.className='vwrap';v.replaceWith(w);w.appendChild(v);
   const bar=document.createElement('div');bar.className='vctl';
   bar.innerHTML=`<button data-c="play" title="Play / pause (Space or K)">${IC.play}</button><button data-c="back" title="Back 10 seconds (← or J)">−10</button><button data-c="fwd" title="Forward 10 seconds (→ or L)">+10</button>
