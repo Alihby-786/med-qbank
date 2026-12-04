@@ -351,7 +351,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sview],[da
 
 function renderHome(){
   const keep=view==='home'?(document.querySelector('.home')||{}).scrollTop||0:0;   // re-rendering must not jump back to the top
-  if(VP.v){VP.v.pause();VP.v=null}clearInterval(tick);view='home';B=null;
+  if(VP.v){VP.v.pause();VP.v=null}if(VC.v)VC.v.pause();mediaNone();clearInterval(tick);view='home';B=null;
   if(OWNER&&FBON)setTimeout(rptBadge,0);   // keep the Feedback badge after a re-render
   const P=S.prefs;
   const o=overall();
@@ -476,14 +476,14 @@ const vsrc=f=>{if(OWNER)return f;const n=f.split('/').pop();let h=0;for(const c 
 function vidSlot(q){return vdOf(q)?`<div id="vclip" data-q="${q.id}"></div>`:''}
 function mountVid(){
   const slot=document.getElementById('vclip');
-  if(!slot){if(VC.v)VC.v.pause();return}
+  if(!slot){if(VC.v)VC.v.pause();if(MEDIA_V===VC.v)mediaNone();return}
   const q=BY[+slot.dataset.q];
   if(VC.id!==q.id){
     if(VC.v)VC.v.pause();
     const [f,a,z,ch]=vdOf(q);
     const w=document.createElement('div');w.className='vclip';
-    w.innerHTML=`<div class="vh">▶ <b>Lecture video</b> ${esc(ch)}<span>${mmss(a)}–${mmss(z)}</span></div><video controls playsinline preload="auto" allowfullscreen></video><div class="vb"><button data-v="replay">↺ Replay clip</button><button data-v="free">Keep watching from here</button><button data-v="fs">⛶ Full screen</button></div>`;
-    const v=w.querySelector('video');
+    w.innerHTML=`<div class="vh">▶ <b>Lecture video</b> ${esc(ch)}<span>${mmss(a)}–${mmss(z)}</span></div><video playsinline preload="auto"></video><div class="vb"><button data-v="replay">↺ Replay clip</button><button data-v="free">Keep watching from here</button></div>`;
+    const v=w.querySelector('video');vctl(v,(LECT[q.l]?LECT[q.l].short+': ':'')+ch);
     let mp=null;try{mp=localStorage.getItem('qb-vmute')}catch(e){}if(mp==='1')v.muted=true;   // remembered mute choice (per device)
     v.addEventListener('volumechange',()=>{const auto=VC.autoMute&&v.muted;VC.autoMute=false;if(auto)return;try{localStorage.setItem('qb-vmute',v.muted?'1':'0')}catch(e){}});
     v.src=vsrc(f)+'#t='+a;
@@ -615,6 +615,74 @@ function aktCard(){
      let st='Not started',gr='';if(cur)st=`In progress · ${cur.qs.filter(x=>x.sel!=null).length}/${cur.qs.length} answered · ${fmt(cur.limit-cur.elapsed).slice(0,5)} left`;else if(last){const pc=scoreOf(last)/last.qs.length*100,g=aktGrade(pc);st=`${Math.round(pc)}% · ${new Date(last.created).toLocaleDateString(undefined,{day:'numeric',month:'short'})}`;gr=`<span class="gr" style="color:${g[1]}">${g[0]}</span>`}
      return `<div class="akttile"><b>${aktName(n)}</b><span class="st">${st}</span>${gr}<div class="acts">${cur?`<button class="btn pri" data-aktgo="${n}">Resume</button>`:last?`<button class="btn pri" data-aktres="${last.no}">Feedback</button><button class="btn" data-aktgo="${n}">Retake</button>`:`<button class="btn pri" data-aktgo="${n}">Start</button>`}</div></div>`}).join('')}</div>`).join('')}</div>`;
 }
+/* ---------- video controls, keyboard and media keys (Ali, 4 Dec 2026) ----------
+   * our own bar sits below the picture, so nothing covers the slide text
+   * keys: Space/K play-pause, ←/J back 10 s, →/L forward 10 s, M mute, F full screen (library page); J/K/L in a question's clip
+   * Mac media keys (play/pause, ⏪ ⏩): in the Mac app the native side (app/main.swift) becomes "Now Playing" only while a video is
+     open, and passes the keys here (window.qbMedia), so they stop toggling Spotify; leaving the video hands the keys back.
+     Videos never pause or duck other apps' audio. */
+const IC={play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>',
+  vol:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
+  mute:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm16.6.4-1.4-1.4L17 10.2 14.8 8l-1.4 1.4 2.2 2.2-2.2 2.2 1.4 1.4 2.2-2.2 2.2 2.2 1.4-1.4-2.2-2.2z"/></svg>',
+  fs:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM6 15v3h3v2H4v-5zm12 3v-3h2v5h-5v-2z"/></svg>'};
+const natMedia=()=>window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.media;
+let MEDIA_V=null,MEDIA_T='',mediaLast=0;
+function mediaReport(v,title){
+  if(v){MEDIA_V=v;MEDIA_T=title||MEDIA_T}
+  const cur=MEDIA_V&&MEDIA_V.isConnected?MEDIA_V:null;if(!cur)MEDIA_V=null;
+  const st=!cur?'none':cur.paused?'paused':'playing';
+  try{const n=natMedia();if(n)n.postMessage(JSON.stringify({s:st,t:MEDIA_T,d:cur&&isFinite(cur.duration)?cur.duration:0,p:cur?cur.currentTime:0,r:cur?cur.playbackRate:1}))}catch(e){}
+  if(!natMedia()&&'mediaSession' in navigator){const ms=navigator.mediaSession;
+    try{ms.playbackState=st;if(cur)ms.metadata=new MediaMetadata({title:MEDIA_T,artist:'Med QBank'})}catch(e){}}
+}
+function mediaNone(){if(MEDIA_V){MEDIA_V=null;mediaReport()}}
+function vSeek(v,d){if(!v)return;v.currentTime=Math.max(0,Math.min((v.duration||1e9)-0.2,v.currentTime+d))}
+function vToggle(v){if(!v)return;if(v.paused)v.play().catch(()=>{});else v.pause()}
+function vFull(w){const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+  const f=w.requestFullscreen||w.webkitRequestFullscreen;if(f){const r=f.call(w);if(r&&r.catch)r.catch(()=>{const v=w.querySelector('video');v&&v.webkitEnterFullscreen&&v.webkitEnterFullscreen()})}
+  else{const v=w.querySelector('video');v&&v.webkitEnterFullscreen&&v.webkitEnterFullscreen()}}
+window.qbMedia=c=>{const v=MEDIA_V&&MEDIA_V.isConnected?MEDIA_V:null;if(!v)return;const now=Date.now();if(now-mediaLast<250)return;mediaLast=now;   // (one key press can arrive twice)
+  if(c==='toggle')vToggle(v);else if(c==='play')v.play().catch(()=>{});else if(c==='pause')v.pause();else if(c==='fwd')vSeek(v,10);else if(c==='back')vSeek(v,-10)};
+if('mediaSession' in navigator&&!natMedia()){const ms=navigator.mediaSession,h=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
+  h('play',()=>qbMedia('play'));h('pause',()=>qbMedia('pause'));h('seekforward',()=>qbMedia('fwd'));h('seekbackward',()=>qbMedia('back'));
+  h('nexttrack',()=>qbMedia('fwd'));h('previoustrack',()=>qbMedia('back'));h('seekto',d=>{if(MEDIA_V&&d.seekTime!=null)MEDIA_V.currentTime=d.seekTime})}
+// wrap a <video> in .vwrap with our control bar underneath; returns the wrapper
+function vctl(v,title,o={}){
+  v.removeAttribute('controls');
+  const w=document.createElement('div');w.className='vwrap';v.replaceWith(w);w.appendChild(v);
+  const bar=document.createElement('div');bar.className='vctl';
+  bar.innerHTML=`<button data-c="play" title="Play / pause (Space or K)">${IC.play}</button><button data-c="back" title="Back 10 seconds (← or J)">−10</button><button data-c="fwd" title="Forward 10 seconds (→ or L)">+10</button>
+   <span class="tm">0:00 / 0:00</span><input type="range" class="sk" min="0" max="1000" step="1" value="0" aria-label="Position in the video">
+   <button data-c="mute" title="Mute (M)">${v.muted?IC.mute:IC.vol}</button>${o.speed?`<select data-c="rate" title="Speed" aria-label="Speed">${[0.75,1,1.25,1.5,1.75,2].map(r=>`<option value="${r}">${r}×</option>`).join('')}</select>`:''}
+   <button data-c="fs" title="Full screen (F)">${IC.fs}</button>`;
+  w.appendChild(bar);
+  const sk=bar.querySelector('.sk'),tm=bar.querySelector('.tm'),pb=bar.querySelector('[data-c=play]'),mb=bar.querySelector('[data-c=mute]');let drag=false;
+  const upd=()=>{const d=isFinite(v.duration)?v.duration:0;tm.textContent=mmss(v.currentTime)+' / '+mmss(d);if(!drag&&d)sk.value=Math.round(v.currentTime/d*1000)};
+  v.addEventListener('timeupdate',upd);v.addEventListener('loadedmetadata',upd);v.addEventListener('durationchange',upd);
+  const st=()=>{pb.innerHTML=v.paused?IC.play:IC.pause;mediaReport(v,title)};
+  ['play','pause','ended','ratechange','seeked'].forEach(e=>v.addEventListener(e,st));
+  v.addEventListener('volumechange',()=>{mb.innerHTML=v.muted?IC.mute:IC.vol});
+  sk.addEventListener('input',()=>{drag=true;const d=v.duration;if(d){v.currentTime=sk.value/1000*d;tm.textContent=mmss(v.currentTime)+' / '+mmss(d)}});
+  sk.addEventListener('change',()=>{drag=false});
+  v.addEventListener('click',()=>vToggle(v));v.addEventListener('dblclick',()=>vFull(w));
+  bar.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;e.stopPropagation();const c=b.dataset.c;
+    if(c==='play')vToggle(v);else if(c==='back')vSeek(v,-10);else if(c==='fwd')vSeek(v,10);else if(c==='mute')v.muted=!v.muted;else if(c==='fs')vFull(w);b.blur()});
+  const rs=bar.querySelector('[data-c=rate]');if(rs){rs.value=String(v.playbackRate||1);rs.addEventListener('change',()=>{v.playbackRate=+rs.value;o.onRate&&o.onRate(+rs.value);rs.blur()})}
+  let idle=null;const wake=()=>{w.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>{if(!v.paused)w.classList.add('idle')},2000)};
+  w.addEventListener('mousemove',wake);v.addEventListener('pause',()=>w.classList.remove('idle'));v.addEventListener('play',wake);
+  return w;
+}
+// keyboard: library player (Space/K, ←/J, →/L, M, F); a question's clip (J/K/L only: arrows and M already move/mark questions there)
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||document.querySelector('.scrim,.modal'))return;
+  if(e.target.closest&&e.target.closest('textarea,input:not([type=range]),select,[contenteditable]'))return;
+  const k=e.key.toLowerCase();let v=null,lib=false;
+  if(view==='videos'&&VP.v&&VP.v.isConnected){v=VP.v;lib=true}else if(view==='test'&&VC.v&&VC.v.isConnected&&document.getElementById('vclip'))v=VC.v;
+  if(!v)return;
+  const act=lib?{' ':'t','k':'t','arrowleft':'b','j':'b','arrowright':'f','l':'f','m':'m','f':'s'}[k]:{'k':'t','j':'b','l':'f'}[k];
+  if(!act)return;e.preventDefault();e.stopPropagation();
+  if(act==='t')vToggle(v);else if(act==='b')vSeek(v,-10);else if(act==='f')vSeek(v,10);else if(act==='m')v.muted=!v.muted;else if(act==='s')vFull(v.closest('.vwrap')||v);
+},true);
 /* ---------- Video library (Ali, Dec 2026) ---------- */
 const VL=((QB.vids&&QB.vids.list)||[]).filter(x=>x.k.some(k=>LECT[k])).sort((a,b)=>ORDER.indexOf(a.k[0])-ORDER.indexOf(b.k[0])), VLK={};VL.forEach(x=>x.k.forEach(k=>{if(LECT[k])VLK[k]=x}));
 const VP={v:null,f:null,data:null,q:''};
@@ -640,7 +708,7 @@ function vTiles(){
       return `<button class="vtile ${VP.f===x.f?'cur':''}" data-vopen="${esc(x.f)}"><div class="th" style="${d&&d.p?`background-image:url(${d.p})`:''}"><span class="du">${mmss(x.d)}</span>${pc?`<span class="pg" style="width:${pc}%"></span>`:''}</div>
        <div class="tx"><b>${esc(vTitle(x))}</b><span>${esc(vCode(x))}${vBy(x)?' · '+esc(vBy(x)):''}</span>${pc?`<span>${pc>=95?'Watched':pc+'% watched'}</span>`:''}</div></button>`}).join('')}</div>`}).join('')||'<p class="sub" style="margin-top:14px">No videos match.</p>'}
 function renderVideos(f,at){
-  if(VC.v)VC.v.pause();if(VP.v)VP.v.pause();
+  if(VC.v)VC.v.pause();if(VP.v)VP.v.pause();mediaNone();
   clearInterval(tick);view='videos';B=null;VP.f=f||null;VP.v=null;
   loadVidData(()=>{
     const x=VL.find(y=>y.f===VP.f),d=x&&VP.data[x.f];
@@ -648,10 +716,9 @@ function renderVideos(f,at){
      <button class="ibtn" data-act="theme" aria-label="Dark mode" title="Dark mode">${I.theme()}</button><button class="btn" data-act="home">‹ Dashboard</button></div>
      <div class="home lg"><div class="homein">
      ${x?`<div class="card"><h2>${esc(vTitle(x))}</h2><p class="sub">${esc(vCode(x))}${vBy(x)?' · '+esc(vBy(x)):''} · ${mmss(x.d)}</p>
-       <div class="vplay"><div><video id="vplayer" controls playsinline preload="metadata" allowfullscreen></video>
-        <div class="vbar"><button class="btn" data-vstep="-10">↺ 10 s</button><button class="btn" data-vstep="10">10 s ↻</button>
-         <label class="hint">Speed <select id="vrate">${[0.75,1,1.25,1.5,1.75,2].map(r=>`<option value="${r}">${r}×</option>`).join('')}</select></label>
-         <div class="spacer"></div>${(()=>{const i=VL.indexOf(x);return (i>0?`<button class="btn" data-vopen="${esc(VL[i-1].f)}">‹ Previous video</button>`:'')+(i<VL.length-1?`<button class="btn" data-vopen="${esc(VL[i+1].f)}">Next video ›</button>`:'')})()}</div></div>
+       <div class="vplay"><div><video id="vplayer" playsinline preload="metadata"></video>
+        <div class="vkeys">Keys: <kbd>Space</kbd> or <kbd>K</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> or <kbd>J</kbd> <kbd>L</kbd> 10 seconds · <kbd>M</kbd> mute · <kbd>F</kbd> full screen · your Mac's ⏯ key works too</div>
+        <div class="vbar"><div class="spacer"></div>${(()=>{const i=VL.indexOf(x);return (i>0?`<button class="btn" data-vopen="${esc(VL[i-1].f)}">‹ Previous video</button>`:'')+(i<VL.length-1?`<button class="btn" data-vopen="${esc(VL[i+1].f)}">Next video ›</button>`:'')})()}</div></div>
         <div class="vchs" id="vchs">${d&&d.ch.length?d.ch.map(([t,c])=>`<button data-vch="${t}"><i>${mmss(t)}</i><span>${esc(c)}</span></button>`).join(''):'<p class="sub" style="padding:10px">No chapters.</p>'}</div></div></div>`:''}
      <div class="card"><h2>${x?'All videos':'Lecture videos'}</h2><p class="sub">Pick a lecture to watch its explainer video. The red bar shows how much you have watched.</p>
       <div class="vbar"><input class="vsearch" id="vsearch" type="search" placeholder="Search videos…" value="${esc(VP.q)}" autocomplete="off" aria-label="Search videos"></div>
@@ -659,11 +726,11 @@ function renderVideos(f,at){
     const h=document.querySelector('.home');if(h)h.scrollTop=0;
     if(!x)return;
     const v=$('#vplayer');VP.v=v;
-    let r=1;try{r=+localStorage.getItem('qb-vrate')||1}catch(e){}v.playbackRate=r;$('#vrate').value=String(r);
-    $('#vrate').onchange=e=>{v.playbackRate=+e.target.value;try{localStorage.setItem('qb-vrate',e.target.value)}catch(_){}};
+    let r=1;try{r=+localStorage.getItem('qb-vrate')||1}catch(e){}v.playbackRate=r;
+    vctl(v,vTitle(x),{speed:true,onRate:x=>{try{localStorage.setItem('qb-vrate',String(x))}catch(_){}}});
     const p=vposAll()[x.f]||{},start=at!=null?at:(p.t&&p.t<x.d-15?p.t:0);
     v.src=vsrc(x.f)+(start?'#t='+start:'');
-    v.addEventListener('loadedmetadata',()=>{v.playbackRate=+$('#vrate').value;if(start&&Math.abs(v.currentTime-start)>1)v.currentTime=start});
+    v.addEventListener('loadedmetadata',()=>{v.playbackRate=r;if(start&&Math.abs(v.currentTime-start)>1)v.currentTime=start});
     v.addEventListener('error',()=>{v.replaceWith(Object.assign(document.createElement('div'),{className:'verr',textContent:OWNER?'This video file is missing.':'This video needs an internet connection. It will play when you are online.'}))});
     let last=0,curCh=-1;const chs=[...document.querySelectorAll('#vchs [data-vch]')];
     v.addEventListener('timeupdate',()=>{const t=v.currentTime;
