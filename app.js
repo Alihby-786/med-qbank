@@ -235,6 +235,16 @@ window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;
   if(changed&&view==='home'&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))&&!document.querySelector('.modal')){const h=document.querySelector('.home'),y=h?h.scrollTop:0;renderHome();const h2=document.querySelector('.home');if(h2)h2.scrollTop=y}});
 const $=s=>document.querySelector(s);
 const app=$('#app');
+/* view watcher: animate a page only when you actually move to a different page (not on every re-render) */
+let qbViewKey='';
+new MutationObserver(()=>{
+  const r=app.querySelector(':scope > .home, :scope > .akt');
+  const key=(typeof view!=='undefined'?view:'')+'|'+(r?r.className.split(' ')[0]:'')+'|'+(typeof VP!=='undefined'&&VP.f||'');
+  if(key===qbViewKey)return;qbViewKey=key;
+  if(!r||view==='test')return;
+  r.classList.add(r.classList.contains('lg')?'qb-enter':'qb-fade');
+  setTimeout(()=>r.classList.remove('qb-enter','qb-fade'),900);
+}).observe(app,{childList:true});
 let view='home', B=null, tick=null, qStart=Date.now();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return [h,m,x].map(v=>String(v).padStart(2,'0')).join(':')};
@@ -763,7 +773,7 @@ function renderVideos(f,at){
     let last=0,curCh=-1;const chs=[...document.querySelectorAll('#vchs [data-vch]')];
     v.addEventListener('timeupdate',()=>{const t=v.currentTime;
       let i=-1;chs.forEach((b,j)=>{if(+b.dataset.vch<=t+0.5)i=j});
-      if(i!==curCh){curCh=i;chs.forEach((b,j)=>b.classList.toggle('on',j===i));if(i>=0){const c=$('#vchs'),b=chs[i];if(b.offsetTop<c.scrollTop||b.offsetTop>c.scrollTop+c.clientHeight-b.offsetHeight)c.scrollTop=b.offsetTop-c.clientHeight/3}}
+      if(i!==curCh){curCh=i;chs.forEach((b,j)=>b.classList.toggle('on',j===i));if(i>=0){const c=$('#vchs'),b=chs[i];if(b.offsetTop<c.scrollTop||b.offsetTop>c.scrollTop+c.clientHeight-b.offsetHeight)c.scrollTo({top:b.offsetTop-c.clientHeight/3,behavior:'smooth'})}}
       if(Math.abs(t-last)>4){last=t;const o=vposAll()[x.f]||{};vposSet(x.f,{t:Math.round(t),m:Math.max(o.m||0,Math.round(t))})}});
     v.addEventListener('pause',()=>vposSet(x.f,{t:Math.round(v.currentTime)}));
     v.addEventListener('ended',()=>vposSet(x.f,{t:0,m:x.d}));

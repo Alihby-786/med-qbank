@@ -670,7 +670,7 @@ table.tests td.num{font-variant-numeric:tabular-nums}
 .home.lg :is(.lsel-tools input,.gen input[type=number]):focus{box-shadow:0 0 0 4px rgba(30,58,138,.4),inset 0 0 0 1px rgba(59,110,240,.8)}
 /* entrance */
 @keyframes lgIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-.home.lg .homein>*{animation:lgIn .6s cubic-bezier(.2,.8,.2,1) both}
+/* (enter animation only when the page changes: .qb-enter, set by the view watcher; Ali 4 Dec 2026) */
 .home.lg .homein>*:nth-child(2){animation-delay:.05s}.home.lg .homein>*:nth-child(3){animation-delay:.1s}.home.lg .homein>*:nth-child(n+4){animation-delay:.15s}
 @media (max-width:640px){.home.lg{padding-top:78px}.bar.top.lgbar{top:8px;left:8px;right:8px;padding-left:16px}.bar.top.lgbar .brand small{display:none}.home.lg .card{border-radius:24px;padding:18px}.home.lg .kpi b{font-size:28px}}
 @media (prefers-reduced-transparency:reduce){.home.lg :is(.card,.kpi,.akttile,.seg,.llist),.bar.top.lgbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--pane)}}
@@ -920,3 +920,25 @@ body:has(.bar.bottom) .wm{bottom:68px}
 .vwrap.idle:fullscreen,.vwrap.idle:-webkit-full-screen{cursor:none}
 .vkeys{font-size:12px;color:var(--muted);margin-top:6px}
 .vkeys kbd{font:inherit;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--page)}
+
+/* ---- fluid, Apple-style motion (Ali, 4 Dec 2026). Exam question screen keeps its look; all off with Reduce Motion ---- */
+@keyframes qbFade{from{opacity:0}to{opacity:1}}
+@keyframes qbPop{from{opacity:0;transform:translateY(14px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes qbRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.home.lg.qb-enter .homein>*{animation:lgIn .6s cubic-bezier(.2,.8,.2,1) both}
+.home.lg.qb-enter .homein>*:nth-child(2){animation-delay:.05s}.home.lg.qb-enter .homein>*:nth-child(3){animation-delay:.1s}
+.home.lg.qb-enter .homein>*:nth-child(4){animation-delay:.15s}.home.lg.qb-enter .homein>*:nth-child(5){animation-delay:.2s}
+.home.lg.qb-enter .homein>*:nth-child(n+6){animation-delay:.24s}
+.qb-fade{animation:qbFade .4s ease both}
+.home .btn,.home .linkb,.home .ibtn,.akt .btn,.akt .back,.rbar .btn,.rbar .ibtn,.modal .btn,.vctl button,.vtile,.akttile,.kpi,.vchs button,.lrow>summary{transition:transform .22s cubic-bezier(.2,.8,.2,1),background-color .2s,box-shadow .3s,border-color .2s,color .2s,opacity .2s}
+.home .btn:active,.home .ibtn:active,.akt .btn:active,.akt .back:active,.rbar .btn:active,.modal .btn:active,.vctl button:active{transform:scale(.95)}
+.vtile:hover,.akttile:hover{transform:translateY(-3px)}
+.vtile:active,.akttile:active{transform:translateY(-1px) scale(.98)}
+.kpi:hover{transform:translateY(-2px)}
+.scrim{animation:qbFade .22s ease both;-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}
+.scrim>.modal,.scrim>.pop,.scrim>div:first-child{animation:qbPop .42s cubic-bezier(.2,1.15,.3,1) both}
+.home .lrow[open] .topics,.home .lrow[open] .ltools{animation:qbRise .3s cubic-bezier(.2,.8,.2,1) both}
+.home .chev{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.vwrap{box-shadow:0 18px 50px -20px rgba(0,0,0,.6)}
+.vctl .sk{transition:none}
+@media (prefers-reduced-motion:reduce){.qb-enter *,.scrim,.scrim>*{animation:none!important}}
