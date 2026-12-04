@@ -877,3 +877,28 @@ body:has(.bar.bottom) .wm{bottom:68px}
   body.bauto.bshow:has(.bar.bottom) .wm,body.bauto.bshow:has(.bar.bottom) .ar{bottom:68px}
   }
 @media print{.wm{display:none}}
+
+/* video library (Ali, Dec 2026): every lecture's full explainer video, with chapters; place remembered per video in localStorage qb-vpos (separate from progress) */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:14px}
+.vtile{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--pane);cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;display:flex;flex-direction:column;min-width:0}
+.vtile:hover{border-color:#5b7cfa;box-shadow:0 4px 18px -6px rgba(60,90,200,.35)}
+.vtile.cur{outline:3px solid #5b7cfa;outline-offset:-3px}
+.vtile .th{position:relative;aspect-ratio:16/9;background:#0d1117 center/cover no-repeat}
+.vtile .th .du{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.78);color:#fff;font-size:11.5px;padding:2px 6px;border-radius:4px;font-variant-numeric:tabular-nums}
+.vtile .th .pg{position:absolute;left:0;bottom:0;height:4px;background:#e5484d}
+.vtile .tx{padding:9px 11px 11px;display:flex;flex-direction:column;gap:2px}
+.vtile .tx b{font-size:14px;line-height:1.3}
+.vtile .tx span{font-size:12px;color:var(--muted)}
+.vplay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:12px}
+.vplay video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px}
+.vchs{position:relative;max-height:min(62vh,520px);overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:var(--pane)}
+.vchs button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13px;padding:8px 11px;cursor:pointer}
+.vchs button:hover{background:var(--page)}
+.vchs button.on{background:#5b7cfa;color:#fff}
+.vchs button i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--muted);min-width:38px}
+.vchs button.on i{color:#e8ecff}
+.vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.vsearch{flex:1 1 220px;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--page);color:var(--ink)}
+.vbar .hint{color:inherit;opacity:.85}.vbar select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--page);color:var(--ink)}
+.vcont{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
+@media (max-width:860px){.vplay{grid-template-columns:1fr}.vchs{max-height:300px}}

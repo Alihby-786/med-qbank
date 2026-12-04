@@ -351,7 +351,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sview],[da
 
 function renderHome(){
   const keep=view==='home'?(document.querySelector('.home')||{}).scrollTop||0:0;   // re-rendering must not jump back to the top
-  clearInterval(tick);view='home';B=null;
+  if(VP.v){VP.v.pause();VP.v=null}clearInterval(tick);view='home';B=null;
   if(OWNER&&FBON)setTimeout(rptBadge,0);   // keep the Feedback badge after a re-render
   const P=S.prefs;
   const o=overall();
@@ -378,6 +378,7 @@ function renderHome(){
    </div>
    ${searchCard()}
    ${aktCard()}
+   ${vidCard()}
    ${susp.length?`<div class="card"><h2>Suspended test</h2><p class="sub">Pick up where you left off.</p>${testsTable(susp)}</div>`:''}
    <div class="card">
     <h2>Create test</h2><p class="sub">Single best answer, five options. Questions are drawn only from your lecture slides, speaker notes and recordings.</p>
@@ -394,7 +395,7 @@ function renderHome(){
       const on=lectSel(l),tOn=tp.filter(t=>topicOn(l,t)).length,nOn=on?qs.filter(q=>topicOn(l,q.t)).length:0;
       return `<details class="lrow ${on?'':'off'}" data-l="${l}" data-s="${esc((L.code+' '+L.short+' '+L.title).toLowerCase())}" ${openL.has(l)?'open':''}><summary><label class="ck" onclick="event.stopPropagation()"><input type="checkbox" data-lect="${l}" ${on&&tOn?'checked':''} ${on&&tOn&&tOn<tp.length?'data-part="1"':''}></label>
        <span class="lcode">${L.code}</span><span class="lname">${esc(L.short)}${on&&tOn<tp.length?` <span class="pill">${tOn}/${tp.length} topics</span>`:''}</span><span class="lmeta">${on?`${nOn} selected · `:''}${u?`${Math.round(c/u*100)}% · `:''}${u}/${qs.length} used</span><span class="chev" aria-hidden="true">›</span></summary>
-       <div class="ltools"><button class="linkb" data-act="lall" data-l="${l}">All topics</button><button class="linkb" data-act="lnone" data-l="${l}">No topics</button><button class="linkb" data-act="lonly" data-l="${l}">Only this lecture</button></div>
+       <div class="ltools"><button class="linkb" data-act="lall" data-l="${l}">All topics</button><button class="linkb" data-act="lnone" data-l="${l}">No topics</button><button class="linkb" data-act="lonly" data-l="${l}">Only this lecture</button>${VLK[l]?`<button class="linkb" data-vplay="${l}">▶ Watch the lecture video</button>`:''}</div>
        <div class="topics">${tp.map(t=>`<label class="ck" data-t="${esc(t.toLowerCase())}"><input type="checkbox" data-topic="${l}|${esc(t)}" ${on&&topicOn(l,t)?'checked':''}> ${esc(t)} <span class="n">${qs.filter(q=>q.t===t).length}</span></label>`).join('')}</div></details>`}).join('')}</div>
     <div class="gen"><label class="ck" for="nq">Number of questions</label><input id="nq" type="number" min="1" max="${Math.max(1,avail)}" value="${Math.min(P.n,Math.max(1,avail))}">
      <span class="hint">${avail} available with these settings</span><div class="spacer"></div>
@@ -614,6 +615,74 @@ function aktCard(){
      let st='Not started',gr='';if(cur)st=`In progress · ${cur.qs.filter(x=>x.sel!=null).length}/${cur.qs.length} answered · ${fmt(cur.limit-cur.elapsed).slice(0,5)} left`;else if(last){const pc=scoreOf(last)/last.qs.length*100,g=aktGrade(pc);st=`${Math.round(pc)}% · ${new Date(last.created).toLocaleDateString(undefined,{day:'numeric',month:'short'})}`;gr=`<span class="gr" style="color:${g[1]}">${g[0]}</span>`}
      return `<div class="akttile"><b>${aktName(n)}</b><span class="st">${st}</span>${gr}<div class="acts">${cur?`<button class="btn pri" data-aktgo="${n}">Resume</button>`:last?`<button class="btn pri" data-aktres="${last.no}">Feedback</button><button class="btn" data-aktgo="${n}">Retake</button>`:`<button class="btn pri" data-aktgo="${n}">Start</button>`}</div></div>`}).join('')}</div>`).join('')}</div>`;
 }
+/* ---------- Video library (Ali, Dec 2026) ---------- */
+const VL=((QB.vids&&QB.vids.list)||[]).filter(x=>x.k.some(k=>LECT[k])).sort((a,b)=>ORDER.indexOf(a.k[0])-ORDER.indexOf(b.k[0])), VLK={};VL.forEach(x=>x.k.forEach(k=>{if(LECT[k])VLK[k]=x}));
+const VP={v:null,f:null,data:null,q:''};
+const vposAll=()=>{try{return JSON.parse(localStorage.getItem('qb-vpos')||'{}')}catch(e){return{}}};
+const vposSet=(f,o)=>{try{const a=vposAll();a[f]=Object.assign(a[f]||{},o);localStorage.setItem('qb-vpos',JSON.stringify(a));localStorage.setItem('qb-vlast',f)}catch(e){}};
+const vlast=()=>{try{return localStorage.getItem('qb-vlast')}catch(e){return null}};
+const vTitle=x=>x.k.filter(k=>LECT[k]).map(k=>LECT[k].short).filter((t,i,a)=>a.indexOf(t)===i).join(' + ');
+const vCode=x=>x.k.filter(k=>LECT[k]).map(k=>LECT[k].code).join(' + ');
+const vBy=x=>[...new Set(x.k.filter(k=>LECT[k]).map(k=>LECT[k].by).filter(Boolean))].join(', ');
+const vPct=x=>{const p=vposAll()[x.f];return p?Math.min(100,Math.round((p.m||p.t||0)/x.d*100)):0};
+function loadVidData(cb){if(VP.data)return cb();const s=document.createElement('script');s.src='data/VIDS.js?v='+QB.vids.v;s.charset='utf-8';
+  s.onload=()=>{VP.data={};(QB.vidData||[]).forEach(x=>VP.data[x.f]=x);cb()};s.onerror=()=>{VP.data={};cb()};document.head.appendChild(s)}
+function vidCard(){
+  if(!VL.length)return '';
+  const lf=vlast(),lx=VL.find(x=>x.f===lf),p=lx&&vposAll()[lf];
+  return `<div class="card"><h2>Lecture videos</h2><p class="sub">${VL.length} explainer videos covering every lecture, with chapters you can jump between. Each video remembers where you stopped.</p>
+   <div class="vcont"><button class="btn pri" data-vlib="1">Open video library</button>${lx&&p&&p.t>5?`<button class="btn" data-vopen="${esc(lx.f)}">▶ Continue: ${esc(vTitle(lx))} (${mmss(p.t)} of ${mmss(lx.d)})</button>`:''}</div></div>`}
+function vTiles(){
+  const q=VP.q.toLowerCase(),show=x=>!q||(vCode(x)+' '+vTitle(x)+' '+vBy(x)).toLowerCase().includes(q);
+  const groups=[...new Set(VL.map(x=>modOf(x.k[0])))].reverse();
+  return groups.map(m=>{const xs=VL.filter(x=>modOf(x.k[0])===m&&show(x));if(!xs.length)return '';
+    return `${groups.length>1?`<div class="mhead"><b>${esc(m)}</b><span class="lmeta">${xs.length} videos</span></div>`:''}<div class="vgrid">${xs.map(x=>{const d=VP.data&&VP.data[x.f],pc=vPct(x);
+      return `<button class="vtile ${VP.f===x.f?'cur':''}" data-vopen="${esc(x.f)}"><div class="th" style="${d&&d.p?`background-image:url(${d.p})`:''}"><span class="du">${mmss(x.d)}</span>${pc?`<span class="pg" style="width:${pc}%"></span>`:''}</div>
+       <div class="tx"><b>${esc(vTitle(x))}</b><span>${esc(vCode(x))}${vBy(x)?' · '+esc(vBy(x)):''}</span>${pc?`<span>${pc>=95?'Watched':pc+'% watched'}</span>`:''}</div></button>`}).join('')}</div>`}).join('')||'<p class="sub" style="margin-top:14px">No videos match.</p>'}
+function renderVideos(f,at){
+  if(VC.v)VC.v.pause();if(VP.v)VP.v.pause();
+  clearInterval(tick);view='videos';B=null;VP.f=f||null;VP.v=null;
+  loadVidData(()=>{
+    const x=VL.find(y=>y.f===VP.f),d=x&&VP.data[x.f];
+    app.innerHTML=`<div class="bar top lgbar"><div class="brand">Med QBank<small>Lecture videos · ${VL.length} videos</small></div><div class="spacer"></div>
+     <button class="ibtn" data-act="theme" aria-label="Dark mode" title="Dark mode">${I.theme()}</button><button class="btn" data-act="home">‹ Dashboard</button></div>
+     <div class="home lg"><div class="homein">
+     ${x?`<div class="card"><h2>${esc(vTitle(x))}</h2><p class="sub">${esc(vCode(x))}${vBy(x)?' · '+esc(vBy(x)):''} · ${mmss(x.d)}</p>
+       <div class="vplay"><div><video id="vplayer" controls playsinline preload="metadata" allowfullscreen></video>
+        <div class="vbar"><button class="btn" data-vstep="-10">↺ 10 s</button><button class="btn" data-vstep="10">10 s ↻</button>
+         <label class="hint">Speed <select id="vrate">${[0.75,1,1.25,1.5,1.75,2].map(r=>`<option value="${r}">${r}×</option>`).join('')}</select></label>
+         <div class="spacer"></div>${(()=>{const i=VL.indexOf(x);return (i>0?`<button class="btn" data-vopen="${esc(VL[i-1].f)}">‹ Previous video</button>`:'')+(i<VL.length-1?`<button class="btn" data-vopen="${esc(VL[i+1].f)}">Next video ›</button>`:'')})()}</div></div>
+        <div class="vchs" id="vchs">${d&&d.ch.length?d.ch.map(([t,c])=>`<button data-vch="${t}"><i>${mmss(t)}</i><span>${esc(c)}</span></button>`).join(''):'<p class="sub" style="padding:10px">No chapters.</p>'}</div></div></div>`:''}
+     <div class="card"><h2>${x?'All videos':'Lecture videos'}</h2><p class="sub">Pick a lecture to watch its explainer video. The red bar shows how much you have watched.</p>
+      <div class="vbar"><input class="vsearch" id="vsearch" type="search" placeholder="Search videos…" value="${esc(VP.q)}" autocomplete="off" aria-label="Search videos"></div>
+      <div id="vtiles">${vTiles()}</div></div></div></div>`;
+    const h=document.querySelector('.home');if(h)h.scrollTop=0;
+    if(!x)return;
+    const v=$('#vplayer');VP.v=v;
+    let r=1;try{r=+localStorage.getItem('qb-vrate')||1}catch(e){}v.playbackRate=r;$('#vrate').value=String(r);
+    $('#vrate').onchange=e=>{v.playbackRate=+e.target.value;try{localStorage.setItem('qb-vrate',e.target.value)}catch(_){}};
+    const p=vposAll()[x.f]||{},start=at!=null?at:(p.t&&p.t<x.d-15?p.t:0);
+    v.src=vsrc(x.f)+(start?'#t='+start:'');
+    v.addEventListener('loadedmetadata',()=>{v.playbackRate=+$('#vrate').value;if(start&&Math.abs(v.currentTime-start)>1)v.currentTime=start});
+    v.addEventListener('error',()=>{v.replaceWith(Object.assign(document.createElement('div'),{className:'verr',textContent:OWNER?'This video file is missing.':'This video needs an internet connection. It will play when you are online.'}))});
+    let last=0,curCh=-1;const chs=[...document.querySelectorAll('#vchs [data-vch]')];
+    v.addEventListener('timeupdate',()=>{const t=v.currentTime;
+      let i=-1;chs.forEach((b,j)=>{if(+b.dataset.vch<=t+0.5)i=j});
+      if(i!==curCh){curCh=i;chs.forEach((b,j)=>b.classList.toggle('on',j===i));if(i>=0){const c=$('#vchs'),b=chs[i];if(b.offsetTop<c.scrollTop||b.offsetTop>c.scrollTop+c.clientHeight-b.offsetHeight)c.scrollTop=b.offsetTop-c.clientHeight/3}}
+      if(Math.abs(t-last)>4){last=t;const o=vposAll()[x.f]||{};vposSet(x.f,{t:Math.round(t),m:Math.max(o.m||0,Math.round(t))})}});
+    v.addEventListener('pause',()=>vposSet(x.f,{t:Math.round(v.currentTime)}));
+    v.addEventListener('ended',()=>vposSet(x.f,{t:0,m:x.d}));
+    if(at!=null||p.t)v.play().catch(()=>{});
+  })}
+app.addEventListener('click',e=>{
+  const t=e.target.closest('[data-vlib],[data-vopen],[data-vplay],[data-vch],[data-vstep]');if(!t)return;const d=t.dataset;
+  if(d.vlib)return renderVideos(null);
+  if(d.vopen)return renderVideos(d.vopen);
+  if(d.vplay){e.preventDefault();const x=VLK[+d.vplay];return x&&renderVideos(x.f)}
+  if(d.vch!=null&&VP.v){VP.v.currentTime=+d.vch;VP.v.play().catch(()=>{});return}
+  if(d.vstep&&VP.v){VP.v.currentTime=Math.max(0,VP.v.currentTime+ +d.vstep)}
+});
+app.addEventListener('input',e=>{if(e.target.id!=='vsearch')return;VP.q=e.target.value;$('#vtiles').innerHTML=vTiles()});
 function startAKT(n){
   const cur=aktBlocks(n).find(b=>!b.done);if(cur)return openTest(cur);
   modal(aktName(n),`${AKT.exams[n-1].length} questions · ${(t=>Math.floor(t/60)+' h'+(t%60?' '+t%60+' min':''))(Math.round(AKT.exams[n-1].length*1.5))} (90 seconds per question) · timed.<br><br>Single best answer and very short answer items across all your lectures. Explanations are hidden until you end the exam. You can suspend and resume it from the dashboard.`,[{label:'Cancel'},{label:'Start exam',cls:'pri',fn:()=>{
