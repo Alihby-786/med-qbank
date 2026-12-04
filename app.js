@@ -97,6 +97,17 @@ function fbSave(tok,uid,fields){   // write ONLY these fields of users/<uid> (so
 }
 const fbTok=rt=>fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)}).then(r=>r.json());
 const fbDoc=(tok,path,opt)=>fetch(`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/${path}`,Object.assign({headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}},opt||{})).then(r=>r.json());
+/* Ali's own copy (owner) never ran the "still here" ping, so his account looked stuck on the old version (4 Dec 2026).
+   Once he has signed in to Users (qb-admin), his copy reports lastSeen for his account once a minute while on screen. */
+(function(){
+  if(window.QB_SHARED||!FBON)return;
+  let tok=null,exp=0;
+  async function tick(){let a=null;try{a=JSON.parse(localStorage.getItem('qb-admin')||'null')}catch(e){}
+    if(!a||!a.rt||!a.uid||document.hidden)return;
+    try{if(!tok||Date.now()>exp){const t=await fbTok(a.rt);if(!t.id_token)return;tok=t.id_token;exp=Date.now()+(+t.expires_in||3600)*1000-120000}
+      fbSave(tok,a.uid,{lastSeen:new Date()})}catch(e){}}
+  setTimeout(tick,3000);setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+})();
 /* Every time a shared copy opens it signs in again in the background (saved sign-in token, no typing), then once a
    minute while it is on screen it tells Firebase "still here" (users/<uid>.lastSeen) and reads control/<uid>, which
    only Ali can write: {kicked, maint}. Kicked or maintenance = a full-screen block until Ali turns it off; it lifts by
@@ -948,10 +959,10 @@ async function usersView(){
     rows.sort((a,b)=>(on(b)-on(a))||(b.seen||b.last||'').localeCompare(a.seen||a.last||''));
     const n=rows.filter(on).length,nNew=rows.filter(r=>r.seen).length,wk=Date.now()-7*864e5,act=rows.filter(r=>(r.seen||r.last)&&new Date(r.seen||r.last)>wk).length;
     const sc=mb.querySelector('.uvs'),top=sc?sc.scrollTop:0;
-    mb.innerHTML=`<p style="margin:0 0 10px"><b style="color:#1f8a3b">● ${n} online now</b> · <b>${rows.length}</b> signed up · <b>${act}</b> active in the last 7 days · <b>${nNew}</b> of ${rows.length} on the new version <span class="hint">(updates every 20 s)</span></p>
+    mb.innerHTML=`<p style="margin:0 0 10px"><b style="color:#1f8a3b">● ${n} online now</b> · <b>${rows.length}</b> signed up · <b>${act}</b> active in the last 7 days · <b>${nNew}</b> of ${rows.length} have opened the new version <span class="hint">(updates every 20 s)</span></p>
      <div class="uvs" style="max-height:60vh;overflow:auto"><table class="reftab uvt"><tr><th>Username</th><th>Status</th><th>Signed up</th><th>Last sign-in</th><th>Access</th></tr>
      ${rows.map(r=>`<tr${r.c.kicked?' class="kicked"':''}><td><b>${esc(r.name)}</b></td>
-       <td>${r.c.kicked?'<span class="ust off">Kicked</span>':on(r)?'<span class="ust on">● Online</span>':(r.seen?`<span class="ust">Seen ${ago(r.seen)}</span>`:'<span class="ust old" title="Has not opened the new version yet, so Kick and Maintenance cannot reach them until they do">Old version: not reachable yet</span>')}${r.c.maint?' <span class="ust mt">Maintenance</span>':''}</td>
+       <td>${r.c.kicked?'<span class="ust off">Kicked</span>':on(r)?'<span class="ust on">● Online</span>':(r.seen?`<span class="ust">Seen ${ago(r.seen)}</span>`:'<span class="ust old" title="They have not opened Med QBank since the update that added online status, so Kick and Maintenance reach them the next time they open it">Not opened since the update</span>')}${r.c.maint?' <span class="ust mt">Maintenance</span>':''}</td>
        <td>${when(r.up)}</td><td>${when(r.last)}</td>
        <td class="uact"><button class="pillbtn${r.c.maint?' sel':''}" data-ctl="maint" data-uid="${r.uid}" title="Show SITE DOWN FOR MAINTENANCE on their app until you turn it off">${r.c.maint?'Maintenance: ON':'Maintenance'}</button>
          <button class="pillbtn ${r.c.kicked?'sel':'dng'}" data-ctl="kicked" data-uid="${r.uid}">${r.c.kicked?'Let back in':'Kick'}</button></td></tr>`).join('')||'<tr><td colspan="5">Nobody yet.</td></tr>'}</table></div>
