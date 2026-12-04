@@ -637,12 +637,15 @@ const IC={play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg>',pa
   mute:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zm16.6.4-1.4-1.4L17 10.2 14.8 8l-1.4 1.4 2.2 2.2-2.2 2.2 1.4 1.4 2.2-2.2 2.2 2.2 1.4-1.4-2.2-2.2z"/></svg>',
   fs:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM6 15v3h3v2H4v-5zm12 3v-3h2v5h-5v-2z"/></svg>'};
 const natMedia=()=>window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.media;
+// Spotify paused itself whenever a video started (logs 4 Dec 2026): the page's sound took over the Mac's audio. "ambient" =
+// the web Audio Session API's mix-with-others mode, so lecture videos play on top of your music instead of stopping it.
+try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
 let MEDIA_V=null,MEDIA_T='',mediaLast=0;
 function mediaReport(v,title){
   if(v){MEDIA_V=v;MEDIA_T=title||MEDIA_T}
   const cur=MEDIA_V&&MEDIA_V.isConnected?MEDIA_V:null;if(!cur)MEDIA_V=null;
   const st=!cur?'none':cur.paused?'paused':'playing';
-  try{const n=natMedia();if(n)n.postMessage(JSON.stringify({s:st,t:MEDIA_T,d:cur&&isFinite(cur.duration)?cur.duration:0,p:cur?cur.currentTime:0,r:cur?cur.playbackRate:1}))}catch(e){}
+  try{const n=natMedia();if(n)n.postMessage(JSON.stringify({s:st,t:MEDIA_T,d:cur&&isFinite(cur.duration)?cur.duration:0,p:cur?cur.currentTime:0,r:cur?cur.playbackRate:1,as:navigator.audioSession?navigator.audioSession.type:'none'}))}catch(e){}
   if(!natMedia()&&'mediaSession' in navigator){const ms=navigator.mediaSession;
     try{ms.playbackState=st;if(cur)ms.metadata=new MediaMetadata({title:MEDIA_T,artist:'Med QBank'})}catch(e){}}
 }
