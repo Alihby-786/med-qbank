@@ -598,14 +598,14 @@ const aktBlocks=n=>S.blocks.filter(b=>b.akt===n);
 function aktGrade(pc){return pc>=DIST?['Distinction','#30d158']:pc>=MERIT?['Merit','#64d2ff']:pc>=PASS?['Pass','#30d158']:['Fail','#ff453a']}
 function aktCard(){
   if(!AKT.exams.length)return '';
-  return `<div class="card"><h2>AKT</h2><p class="sub">Eleven full mock Applied Knowledge Tests: 120 new, harder questions each (single best answer and very short answer), 3 hours, exam conditions. These questions never appear in normal tests. Feedback by fundamental track, pass mark and every question when you finish.</p>
+  return `<div class="card"><h2>AKT</h2><p class="sub">Eleven full mock Applied Knowledge Tests: 120 to 128 new, harder questions each (single best answer and very short answer), about 3 hours (90 seconds per question), exam conditions. These questions never appear in normal tests. Feedback by fundamental track, pass mark and every question when you finish.</p>
    <div class="aktgrid">${AKT.exams.map((ids,i)=>{const n=i+1,bl=aktBlocks(n),cur=bl.find(b=>!b.done),last=bl.filter(b=>b.done).pop();
      let st='Not started',gr='';if(cur)st=`In progress · ${cur.qs.filter(x=>x.sel!=null).length}/${cur.qs.length} answered · ${fmt(cur.limit-cur.elapsed).slice(0,5)} left`;else if(last){const pc=scoreOf(last)/last.qs.length*100,g=aktGrade(pc);st=`${Math.round(pc)}% · ${new Date(last.created).toLocaleDateString(undefined,{day:'numeric',month:'short'})}`;gr=`<span class="gr" style="color:${g[1]}">${g[0]}</span>`}
      return `<div class="akttile"><b>AKT ${n}</b><span class="st">${st}</span>${gr}<div class="acts">${cur?`<button class="btn pri" data-aktgo="${n}">Resume</button>`:last?`<button class="btn pri" data-aktres="${last.no}">Feedback</button><button class="btn" data-aktgo="${n}">Retake</button>`:`<button class="btn pri" data-aktgo="${n}">Start</button>`}</div></div>`}).join('')}</div></div>`;
 }
 function startAKT(n){
   const cur=aktBlocks(n).find(b=>!b.done);if(cur)return openTest(cur);
-  modal(`AKT ${n}`,`120 questions · 3 hours (90 seconds per question) · timed.<br><br>Single best answer and very short answer items across all your lectures. Explanations are hidden until you end the exam. You can suspend and resume it from the dashboard.`,[{label:'Cancel'},{label:'Start exam',cls:'pri',fn:()=>{
+  modal(`AKT ${n}`,`${AKT.exams[n-1].length} questions · ${(t=>Math.floor(t/60)+' h'+(t%60?' '+t%60+' min':''))(Math.round(AKT.exams[n-1].length*1.5))} (90 seconds per question) · timed.<br><br>Single best answer and very short answer items across all your lectures. Explanations are hidden until you end the exam. You can suspend and resume it from the dashboard.`,[{label:'Cancel'},{label:'Start exam',cls:'pri',fn:()=>{
     S.seq=(S.seq||0)+1;const ids=AKT.exams[n-1];
     const b={no:S.seq,akt:n,created:Date.now(),mode:'timed',limit:ids.length*90,elapsed:0,idx:0,done:false,qs:ids.map(id=>({id,order:shuffle([0,1,2,3,4]),sel:null,sub:false,t:0,strike:[],hl:null}))};
     S.blocks.push(b);save();openTest(b)}}]);
