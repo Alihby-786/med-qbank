@@ -4509,7 +4509,7 @@ QB.reg([
 "short": "Antimicrobial Therapy",
 "by": "Dr Soban Sadiq",
 "n": 130,
-"v": "7e16ed2e",
+"v": "e4f73495",
 "file": "data/L41.js",
 "fig": "fig/44_antimicrobial_therapy",
 "ref": [],
