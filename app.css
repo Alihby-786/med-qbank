@@ -867,6 +867,9 @@ table.tests td.num{font-variant-numeric:tabular-nums}
 .qblock{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;background:#07090f;color:#fff;text-align:center}
 .qblock h1{margin:0;font-size:clamp(34px,8vw,84px);font-weight:900;letter-spacing:.02em;line-height:1.05}
 .qblock p{margin:0;max-width:520px;color:#b9c0cf;font-size:16px;line-height:1.5}
+.qgame{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.qgame canvas{display:block;border-top:1px solid #2a3040;border-bottom:1px solid #2a3040;touch-action:manipulation;cursor:pointer;outline:none}
+.qgame small{color:#7d8597;font-size:12.5px}
 .updnote{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:300;max-width:min(560px,92vw);background:rgba(20,28,40,.95);color:#fff;font-size:13.5px;line-height:1.4;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 /* watermark */
 .wm{position:fixed;right:10px;bottom:6px;z-index:40;font:500 10.5px/1 var(--font);letter-spacing:.02em;color:var(--muted);opacity:.4;text-decoration:none;white-space:nowrap}

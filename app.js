@@ -182,6 +182,67 @@ const PS=(function(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&synced&&tok)PS.push(tok,JSON.parse(localStorage.getItem('qb-admin')||'{}').uid).catch(()=>{})});
   setTimeout(tick,3000);setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 })();
+/* ---------- Germ Dash: a little offline game on the "not available" screen (Ali, 5 Dec 2026) ----------
+   A white blood cell runs along a blood vessel and jumps the viruses. Space / ↑ / tap to jump. Best score kept per device. */
+function qbGame(box){
+  if(!box)return;
+  const cv=document.createElement('canvas'),hint=document.createElement('small');cv.tabIndex=0;
+  hint.textContent='Germ Dash: press Space or ↑ (or tap) to jump';box.append(cv,hint);
+  const W=Math.min(640,innerWidth-48),H=170,dpr=window.devicePixelRatio||1,G=H-26,R0=15;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+  const x=cv.getContext('2d');x.scale(dpr,dpr);
+  let hi=0;try{hi=+localStorage.getItem('qb-game-hi')||0}catch(e){}
+  let st,last=0,raf=0;
+  const reset=()=>{st={y:G-R0,vy:0,on:true,obs:[],cells:[],spd:330,t:0,next:1.1,score:0,state:'ready',blink:0};
+    for(let i=0;i<6;i++)st.cells.push({x:Math.random()*W,y:12+Math.random()*(G-60),r:6+Math.random()*6,s:.25+Math.random()*.35})};
+  reset();
+  const jump=()=>{if(st.state==='over'){if(st.t>0.5){reset();st.state='run'}return}
+    if(st.state==='ready')st.state='run';if(st.on){st.vy=-720;st.on=false}};
+  const key=e=>{if(!cv.isConnected){off();return}
+    if(e.key===' '||e.key==='ArrowUp'||e.key==='w'||e.key==='W'){e.preventDefault();e.stopPropagation();if(!e.repeat)jump()}};
+  const tap=e=>{e.preventDefault();jump()};
+  const off=()=>{removeEventListener('keydown',key,true);cancelAnimationFrame(raf)};
+  addEventListener('keydown',key,true);cv.addEventListener('pointerdown',tap);
+  function virus(o){x.save();x.translate(o.x,o.y);x.rotate(o.a);x.strokeStyle='#7ee08a';x.fillStyle='#2f8f45';x.lineWidth=2;
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;x.beginPath();x.moveTo(Math.cos(a)*o.r,Math.sin(a)*o.r);x.lineTo(Math.cos(a)*(o.r+5),Math.sin(a)*(o.r+5));x.stroke();
+      x.beginPath();x.arc(Math.cos(a)*(o.r+6),Math.sin(a)*(o.r+6),2,0,7);x.fillStyle='#7ee08a';x.fill()}
+    x.beginPath();x.arc(0,0,o.r,0,7);x.fillStyle='#2f8f45';x.fill();x.stroke();x.restore()}
+  function cell(){const y=st.y,sq=st.on?0:Math.max(-.12,Math.min(.12,st.vy/4000));
+    x.save();x.translate(56,y);x.scale(1-sq,1+sq);
+    x.beginPath();for(let i=0;i<=24;i++){const a=i/24*Math.PI*2,r=R0+Math.sin(a*5+st.t*8)*1.2;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}
+    x.fillStyle='#eef1f7';x.fill();x.beginPath();x.arc(-3,3,6,0,7);x.fillStyle='#8f7bd6';x.fill();
+    const shut=st.state==='over';x.fillStyle='#11151c';
+    if(shut){x.font='bold 9px system-ui';x.fillText('x x',-1,-2)}else if(st.blink<0.12){x.fillRect(2,-6,3,2);x.fillRect(8,-6,3,2)}else{x.fillRect(2,-8,3,5);x.fillRect(8,-8,3,5)}
+    x.restore()}
+  function draw(){x.clearRect(0,0,W,H);
+    st.cells.forEach(c=>{x.beginPath();x.ellipse(c.x,c.y,c.r,c.r*.7,0,0,7);x.fillStyle='rgba(200,60,70,.28)';x.fill();
+      x.beginPath();x.ellipse(c.x,c.y,c.r*.45,c.r*.3,0,0,7);x.fillStyle='rgba(120,30,40,.3)';x.fill()});
+    x.fillStyle='#5a2430';x.fillRect(0,G,W,2);x.fillStyle='rgba(90,36,48,.35)';
+    for(let i=0;i<W/24+1;i++)x.fillRect(((i*24-st.t*st.spd)%W+W)%W,G+8,10,2);
+    st.obs.forEach(virus);cell();
+    x.fillStyle='#b9c0cf';x.font='600 13px ui-monospace,Menlo,monospace';x.textAlign='right';
+    x.fillText((hi?'BEST '+String(hi).padStart(5,'0')+'   ':'')+String(Math.floor(st.score)).padStart(5,'0'),W-8,18);x.textAlign='center';
+    if(st.state==='ready'){x.fillStyle='#fff';x.font='600 15px system-ui';x.fillText('Press Space or tap to start',W/2,H/2-6)}
+    if(st.state==='over'){x.fillStyle='#fff';x.font='800 20px system-ui';x.fillText('INFECTED',W/2,H/2-14);x.font='500 13px system-ui';x.fillStyle='#b9c0cf';x.fillText('Space or tap to try again',W/2,H/2+6)}
+    x.textAlign='left'}
+  function step(now){if(!cv.isConnected){off();return}
+    const dt=Math.min(.05,last?(now-last)/1000:0);last=now;raf=requestAnimationFrame(step);
+    st.blink=(st.blink+dt)%3.2;st.t+=dt;
+    st.cells.forEach(c=>{if(st.state==='run')c.x-=st.spd*c.s*dt;if(c.x<-20){c.x=W+20;c.y=12+Math.random()*(G-60)}});
+    if(st.state==='run'){
+      st.spd=Math.min(760,st.spd+9*dt);st.score+=dt*st.spd/30;
+      st.vy+=2300*dt;st.y+=st.vy*dt;if(st.y>=G-R0){st.y=G-R0;st.vy=0;st.on=true}
+      st.next-=dt;if(st.next<=0){const r=9+Math.random()*7;st.obs.push({x:W+30,y:G-r-5,r,a:0});
+        if(Math.random()<.22&&st.spd>420){const r2=9+Math.random()*4;st.obs.push({x:W+30+r+r2+12,y:G-r2-5,r:r2,a:1})}
+        st.next=(0.75+Math.random()*0.9)*Math.max(.55,380/st.spd)+0.25}
+      st.obs.forEach(o=>{o.x-=st.spd*dt;o.a-=dt*3});st.obs=st.obs.filter(o=>o.x>-40);
+      for(const o of st.obs){const dx=o.x-56,dy=o.y-st.y;if(dx*dx+dy*dy<(o.r+R0-3)*(o.r+R0-3)){st.state='over';st.t=0;
+        const sc=Math.floor(st.score);if(sc>hi){hi=sc;try{localStorage.setItem('qb-game-hi',String(hi))}catch(e){}}break}}
+    }
+    draw()}
+  raf=requestAnimationFrame(step);
+}
+window.qbGame=qbGame;   // (so it can be tried from the console)
 /* Every time a shared copy opens it signs in again in the background (saved sign-in token, no typing), then once a
    minute while it is on screen it tells Firebase "still here" (users/<uid>.lastSeen) and reads control/<uid>, which
    only Ali can write: {kicked, maint}. Kicked or maintenance = a full-screen block until Ali turns it off; it lifts by
@@ -205,7 +266,8 @@ const PS=(function(){
     if(!o){o=document.createElement('div');o.className='qblock';o.setAttribute('role','alert');document.body.appendChild(o)}
     o.dataset.k=kind;
     o.innerHTML=kind==='maint'?'<h1>SITE DOWN FOR MAINTENANCE</h1>'
-      :'<h1>MED QBANK IS NOT AVAILABLE RIGHT NOW</h1><p>Please try again later.</p><p>Your answers are still saved on this device.</p>';   // kicked: kept vague on purpose (Ali, 5 Dec 2026)
+      :'<h1>MED QBANK IS NOT AVAILABLE RIGHT NOW</h1><p>Please try again later.</p><p>Your answers are still saved on this device.</p><div class="qgame"></div>';   // kicked: kept vague on purpose (Ali, 5 Dec 2026)
+    if(kind==='kick')qbGame(o.querySelector('.qgame'));
     document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   }
   function cached(){let c={};try{c=JSON.parse(localStorage.getItem('qb-ctl')||'{}')}catch(e){}return c}
