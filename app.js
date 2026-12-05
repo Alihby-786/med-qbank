@@ -1213,7 +1213,27 @@ async function rptPoll(quiet){   // Ali's dashboard: badge + pop-up when someone
 function rptBadge(){const n=(RPTS||[]).filter(r=>r.status==='new').length,red=(RPTS||[]).some(r=>r.status==='new'&&r.sev==='red');
   document.querySelectorAll('.fbbadge').forEach(b=>{b.textContent=n;b.hidden=!n;b.classList.toggle('red',red)})}
 if(!window.QB_SHARED&&FBON){setTimeout(()=>rptPoll(true),2500);setInterval(()=>rptPoll(false),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rptPoll(false)})}
-else if(FBON){setTimeout(rptFlush,8000);addEventListener('online',()=>setTimeout(rptFlush,3000))}
+else if(FBON){setTimeout(rptFlush,8000);addEventListener('online',()=>setTimeout(rptFlush,3000));
+  setTimeout(rptReplies,12000);setInterval(rptReplies,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(rptReplies,1500)})}
+/* Ali's replies to your reports (5 Dec 2026): each shared copy checks its own reports (Firestore lets a person read only
+   the reports they sent) and shows any new reply from Ali once, then marks it seen (replySeen, the only field they may change). */
+let rplyBusy=false;
+async function rptReplies(){
+  if(!window.QB_SHARED||!FBON||rplyBusy||document.hidden||document.querySelector('.auth,.scrim,.qblock')||(typeof view!=='undefined'&&view==='test'))return;
+  rplyBusy=true;
+  try{const a=window.qbAuth?await window.qbAuth():null;if(!a)return;
+    const res=await fetch(`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents:runQuery`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.tok},
+      body:JSON.stringify({structuredQuery:{from:[{collectionId:'reports'}],where:{fieldFilter:{field:{fieldPath:'byUid'},op:'EQUAL',value:{stringValue:a.uid}}}}})}).then(r=>r.json());
+    const seen=JSON.parse(localStorage.getItem('qb-rply-seen')||'{}');
+    const rs=(Array.isArray(res)?res:[]).filter(x=>x.document).map(x=>{const o={id:x.document.name.split('/').pop()};for(const k in x.document.fields||{})o[k]=fsGet(x.document.fields[k]);return o})
+      .filter(o=>o.reply&&o.replyAt&&seen[o.id]!==o.replyAt&&!(o.replySeen&&o.replySeen>=o.replyAt)).sort((x,y)=>String(x.replyAt).localeCompare(String(y.replyAt)));
+    if(!rs.length||document.querySelector('.scrim'))return;
+    const day=x=>new Date(x).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+    modal(rs.length>1?'Ali replied to your reports':'Ali replied to your report',rs.map(o=>`<div class="rply"><p class="hint" style="margin:0">Your report ${o.qid?`on question ${o.qid}${o.lname?' · '+esc(o.lname):''}${o.akt?' · AKT '+o.akt:''}`:'about the app'} · ${day(o.at)}</p>${o.note?`<blockquote>${esc(o.note)}</blockquote>`:''}<div class="rplytxt">${esc(o.reply)}</div></div>`).join(''),[{label:'Got it',cls:'pri'}]);
+    const now=new Date();
+    rs.forEach(o=>{seen[o.id]=o.replyAt;fbDoc(a.tok,`reports/${o.id}?updateMask.fieldPaths=replySeen`,{method:'PATCH',body:JSON.stringify({fields:{replySeen:{timestampValue:now.toISOString()}}})}).catch(()=>{})});
+    localStorage.setItem('qb-rply-seen',JSON.stringify(seen));
+  }catch(e){}finally{rplyBusy=false}}
 function rptText(r){   // what to paste to Claude
   const q=r.qid?BY[r.qid]:null,L=q?LECT[q.l]:null,cat=c=>((r.kind==='app'?RPT_A:RPT_Q).find(x=>x[0]===c)||[c,c])[1];
   const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -1230,7 +1250,7 @@ async function feedbackView(){
    <div class="mf"><span class="hint fbupd" style="margin-right:auto"></span><button class="btn fbcopyall">Copy open reports for Claude</button><button class="btn" data-x>Close</button></div></div>`;
   document.body.appendChild(s);const mb=s.querySelector('.mb');
   const F=JSON.parse(sessionStorage.getItem('qb-fbf')||'null')||{st:'open',sev:'all'};
-  const open=new Set();
+  const open=new Set(),drafts={};
   const when=x=>new Date(x).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   const ago=x=>{const m=Math.round((Date.now()-new Date(x))/60e3);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
   const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -1261,6 +1281,8 @@ async function feedbackView(){
          <span class="fbl2">Status</span>${Object.keys(RST).map(k=>`<button class="stb${r.status===k?' on':''}" data-set="status" data-v="${k}">${RST[k]}</button>`).join('')}
          <span class="fbsp"></span>${q?`<button class="lnk" data-qv>${open.has(r.id)?'Hide question':'Show question'}</button>`:''}<button class="lnk" data-cl>Copy for Claude</button><button class="lnk dng" data-del>Delete</button></div>
         <input class="fbfix" data-fix placeholder="Your note (what you changed, or why not)" value="${esc(r.fix||'')}" maxlength="500">
+        ${r.src==='owner'||!r.byUid?'':`<div class="fbrep"><textarea class="fbreply" data-reply rows="2" maxlength="2000" placeholder="Reply to ${esc(r.by||'them')}: they see it in their Med QBank">${esc(drafts[r.id]!=null?drafts[r.id]:(r.reply||''))}</textarea>
+         <div class="fbrepb"><button class="btn pri" data-sendreply>${r.replyAt?'Update reply':'Send reply'}</button><span class="hint">${r.replyAt?`Reply sent ${when(r.replyAt)}${r.replySeen&&r.replySeen>=r.replyAt?' · seen ✓':' · not seen yet'}`:''}</span></div></div>`}
         ${open.has(r.id)?qHTML(r):''}
        </article>`}).join('')||`<p class="fbempty">${all.length?'Nothing here with these filters.':'No reports yet. When someone presses <b>Report</b> on a question, it appears here.'}</p>`}</div>`;
     const sc2=mb.querySelector('.fbl');if(sc2)sc2.scrollTop=top;
@@ -1278,6 +1300,9 @@ async function feedbackView(){
     const card=e.target.closest('.fbr');if(!card)return;const r=RPTS.find(x=>x.id===card.dataset.id);if(!r)return;
     const b=e.target.closest('[data-set]');
     if(b){if(r[b.dataset.set]===b.dataset.v)return;b.disabled=true;try{await patch(r,{[b.dataset.set]:b.dataset.v});draw();rptBadge()}catch(x){b.disabled=false;fail(x)}return}
+    if(e.target.closest('[data-sendreply]')){const t=card.querySelector('[data-reply]').value.trim();if(!t)return toast('Type a reply first.');
+      const sb=e.target.closest('[data-sendreply]');sb.disabled=true;
+      try{await patch(r,{reply:t,replyAt:new Date()});delete drafts[r.id];draw();toast('Reply sent to '+esc(r.by||'them')+'. They see it next time Med QBank checks (within 5 minutes).')}catch(x){sb.disabled=false;fail(x)}return}
     if(e.target.closest('[data-qv]')){open.has(r.id)?open.delete(r.id):open.add(r.id);return draw()}
     if(e.target.closest('[data-cl]'))return copy(rptText(r));
     if(e.target.closest('[data-del]'))return modal('Delete this report?','It is removed for good. To keep a record, set it to <b>Fixed</b> or <b>Dismissed</b> instead.',[{label:'Cancel'},{label:'Delete',cls:'danger',fn:async()=>{
@@ -1285,6 +1310,7 @@ async function feedbackView(){
   });
   mb.addEventListener('change',async e=>{const i=e.target.closest('[data-fix]');if(!i)return;const r=RPTS.find(x=>x.id===i.closest('.fbr').dataset.id);
     if(r&&i.value.trim()!==(r.fix||''))try{await patch(r,{fix:i.value.trim()})}catch(x){fail(x)}});
+  mb.addEventListener('input',e=>{const i=e.target.closest('[data-reply]');if(i)drafts[i.closest('.fbr').dataset.id]=i.value});
   mb.addEventListener('keydown',e=>e.stopPropagation());
   s.querySelector('.fbcopyall').onclick=()=>{const o=(RPTS||[]).filter(isOpen).sort((a,b)=>SO[a.sev]-SO[b.sev]);copy(o.length?o.map(rptText).join('\n---\n'):'No open reports.')};
   s.addEventListener('click',e=>{if(e.target===s||e.target.hasAttribute('data-x'))s.remove()});
@@ -1292,7 +1318,7 @@ async function feedbackView(){
     if(!document.body.contains(s))return;
     try{await rptFlush();await rptLoad();
       if(first){const seen=new Set(JSON.parse(localStorage.getItem('qb-rseen')||'[]'));RPTS.forEach(r=>seen.add(r.id));localStorage.setItem('qb-rseen',JSON.stringify([...seen]))}
-      if(!mb.querySelector('.fbfix:focus'))draw();rptBadge()}
+      if(!mb.querySelector('.fbfix:focus,.fbreply:focus'))draw();rptBadge()}
     catch(x){if(x.message==='NOSIGN'){s.remove();return modal('Sign in first','Press <b>Users</b> and sign in with your Med QBank account once. The inbox uses the same sign-in.',[{label:'Open Users',cls:'pri',fn:usersView},{label:'Close'}])}
       if(first)mb.innerHTML=`<p>Could not load reports (${esc(x.message||x)}). Check your internet and try again.</p>`}}
   await load(true);

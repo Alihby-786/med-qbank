@@ -170,6 +170,10 @@ button{font:inherit;color:inherit}
 .fbctl .stb.on{background:var(--bar);border-color:var(--bar);color:#fff}
 .fbctl .lnk{font:inherit;font-size:12.5px;background:none;border:0;color:var(--bar);cursor:pointer;text-decoration:underline;padding:3px 4px}.fbctl .lnk.dng{color:var(--bad)}
 :root[data-theme=dark] .fbctl .lnk:not(.dng){color:#9db4ff}
+.fbrep{margin-top:8px}.fbreply{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.45;padding:8px 10px;border:1px solid rgba(80,140,255,.45);border-radius:8px;background:rgba(80,140,255,.06);color:inherit;resize:vertical;min-height:44px}
+.fbrepb{display:flex;align-items:center;gap:10px;margin-top:6px}.fbrepb .btn{padding:5px 12px;font-size:13px}
+.rply{margin:0 0 14px}.rply blockquote{margin:6px 0 8px;padding:6px 10px;border-left:3px solid rgba(127,127,127,.5);font-size:13.5px;white-space:pre-wrap;opacity:.85}
+.rplytxt{white-space:pre-wrap;line-height:1.5;padding:10px 12px;border-radius:10px;background:rgba(80,140,255,.1);border:1px solid rgba(80,140,255,.3)}
 .fbfix{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:13px;padding:6px 8px;border:1px dashed rgba(127,127,127,.45);border-radius:6px;background:transparent;color:inherit}
 .fbq{margin-top:10px;padding:10px 12px;border-radius:6px;background:rgba(127,127,127,.08);font-size:13.5px}.fbq ol{margin:8px 0;padding-left:22px}.fbq li.ok{color:var(--ok);font-weight:600}
 .fbq img{max-width:100%;height:auto}.fbq summary{cursor:pointer;font-weight:700}
