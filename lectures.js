@@ -2459,7 +2459,7 @@ QB.reg([
 "short": "Gene Expression",
 "by": "Dr Athina Mylona",
 "n": 125,
-"v": "86f73418",
+"v": "dd7552ae",
 "file": "data/L25.js",
 "fig": "fig/28_gene_expression",
 "ref": [
