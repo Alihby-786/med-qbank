@@ -205,7 +205,7 @@ const PS=(function(){
     if(!o){o=document.createElement('div');o.className='qblock';o.setAttribute('role','alert');document.body.appendChild(o)}
     o.dataset.k=kind;
     o.innerHTML=kind==='maint'?'<h1>SITE DOWN FOR MAINTENANCE</h1>'
-      :'<h1>ACCESS REMOVED</h1><p>Your access to Med QBank has been turned off. Message Ali on Instagram <b>@alihby_786</b>.</p><p>Your answers are still saved on this device.</p>';
+      :'<h1>MED QBANK IS NOT AVAILABLE RIGHT NOW</h1><p>Please try again later.</p><p>Your answers are still saved on this device.</p>';   // kicked: kept vague on purpose (Ali, 5 Dec 2026)
     document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
   }
   function cached(){let c={};try{c=JSON.parse(localStorage.getItem('qb-ctl')||'{}')}catch(e){}return c}
@@ -1096,7 +1096,7 @@ async function usersView(){
   mb.addEventListener('click',e=>{const b=e.target.closest('[data-ctl]');if(!b)return;
     const r=rows.find(x=>x.uid===b.dataset.uid),k=b.dataset.ctl,v=!(r&&r.c[k]);if(!r)return;
     const go=()=>{b.disabled=true;setCtl(r.uid,k,v).catch(x=>{b.disabled=false;modal('Could not change it',esc(x.message||x)+'<br><br>Check your internet and try again.',[{label:'OK',cls:'pri'}])})};
-    if(k==='kicked'&&v)modal(`Kick ${esc(r.name)}?`,`Their app is locked with "Access removed" within a minute, until you press <b>Let back in</b>. Their answers stay saved on their device.`,[{label:'Cancel'},{label:'Kick',cls:'danger',fn:go}]);
+    if(k==='kicked'&&v)modal(`Kick ${esc(r.name)}?`,`Their app is locked within a minute with a vague "Med QBank is not available right now, please try again later" screen (it doesn't say they were kicked), until you press <b>Let back in</b>. Their answers stay saved on their device.`,[{label:'Cancel'},{label:'Kick',cls:'danger',fn:go}]);
     else go()});
   await load();
   const iv=setInterval(()=>{if(!document.body.contains(s))return clearInterval(iv);load()},20000);

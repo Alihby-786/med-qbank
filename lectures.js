@@ -1477,7 +1477,7 @@ QB.reg([
 "short": "Skin",
 "by": "Charles Adewole",
 "n": 153,
-"v": "791e40b3",
+"v": "d3451dcb",
 "file": "data/L16.js",
 "fig": "fig/19b_principles_of_skin",
 "ref": [
