@@ -916,6 +916,9 @@ body:has(.bar.bottom) .wm{bottom:68px}
 .vctl svg{width:18px;height:18px;fill:currentColor}
 .vctl .sk{flex:1;min-width:60px;accent-color:#e5484d;cursor:pointer}
 .vctl .tm{white-space:nowrap;opacity:.9}
+.vctl .vvol{display:inline-flex;align-items:center;gap:2px}
+.vctl .vl{width:80px;accent-color:#e8ecf3;cursor:pointer;transition:none}
+@media (max-width:560px){.vctl .vl{width:56px}}
 .vctl select{background:#1d2330;color:#e8ecf3;border:1px solid #39404f;border-radius:5px;font:inherit;padding:2px 4px}
 .vwrap:fullscreen,.vwrap:-webkit-full-screen{display:flex;flex-direction:column;justify-content:center;border-radius:0;width:100%;height:100%}
 .vwrap:fullscreen video,.vwrap:-webkit-full-screen video{flex:1;min-height:0;height:auto;aspect-ratio:auto;object-fit:contain}

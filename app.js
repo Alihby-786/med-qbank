@@ -754,7 +754,7 @@ function nativeAudio(v){
   Object.defineProperty(v,'muted',{configurable:true,get(){return want},set(x){x=!!x;if(x===want)return;want=x;v.dispatchEvent(new Event('volumechange'));send()}});
   const src=()=>{try{const u=new URL(v.currentSrc||v.src,location.href);u.hash='';return u.href}catch(e){return ''}};
   const send=()=>{try{n.postMessage(JSON.stringify({op:'sync',id:v._na,src:src(),t:v.currentTime,playing:!v.paused&&!v.ended&&v.readyState>=3,rate:v.playbackRate,muted:want,vol:v.volume}))}catch(e){}};
-  ['play','playing','pause','seeked','seeking','ratechange','ended','waiting','canplay'].forEach(e=>v.addEventListener(e,send));
+  ['play','playing','pause','seeked','seeking','ratechange','ended','waiting','canplay','volumechange'].forEach(e=>v.addEventListener(e,send));
   let last=0;v.addEventListener('timeupdate',()=>{const t=Date.now();if(t-last>1000){last=t;send()}});
 }
 function vSeek(v,d){if(!v)return;v.currentTime=Math.max(0,Math.min((v.duration||1e9)-0.2,v.currentTime+d))}
@@ -774,7 +774,7 @@ function vctl(v,title,o={}){
   const bar=document.createElement('div');bar.className='vctl';
   bar.innerHTML=`<button data-c="play" title="Play / pause (Space or K)">${IC.play}</button><button data-c="back" title="Back 10 seconds (← or J)">−10</button><button data-c="fwd" title="Forward 10 seconds (→ or L)">+10</button>
    <span class="tm">0:00 / 0:00</span><input type="range" class="sk" min="0" max="1000" step="1" value="0" aria-label="Position in the video">
-   <button data-c="mute" title="Mute (M)">${v.muted?IC.mute:IC.vol}</button>${o.speed?`<select data-c="rate" title="Speed" aria-label="Speed">${[0.75,1,1.25,1.5,1.75,2].map(r=>`<option value="${r}">${r}×</option>`).join('')}</select>`:''}
+   <span class="vvol"><button data-c="mute" title="Mute (M)">${v.muted?IC.mute:IC.vol}</button><input type="range" class="vl" min="0" max="100" step="1" value="100" title="Volume" aria-label="Volume"></span>${o.speed?`<select data-c="rate" title="Speed" aria-label="Speed">${[0.75,1,1.25,1.5,1.75,2].map(r=>`<option value="${r}">${r}×</option>`).join('')}</select>`:''}
    <button data-c="fs" title="Full screen (F)">${IC.fs}</button>`;
   w.appendChild(bar);
   const sk=bar.querySelector('.sk'),tm=bar.querySelector('.tm'),pb=bar.querySelector('[data-c=play]'),mb=bar.querySelector('[data-c=mute]');let drag=false;
@@ -782,12 +782,18 @@ function vctl(v,title,o={}){
   v.addEventListener('timeupdate',upd);v.addEventListener('loadedmetadata',upd);v.addEventListener('durationchange',upd);
   const st=()=>{pb.innerHTML=v.paused?IC.play:IC.pause;mediaReport(v,title)};
   ['play','pause','ended','ratechange','seeked'].forEach(e=>v.addEventListener(e,st));
-  v.addEventListener('volumechange',()=>{mb.innerHTML=v.muted?IC.mute:IC.vol});
+  // volume slider (Ali, 5 Dec 2026): drag to set the loudness; the level is remembered on this device for every video
+  const vl=bar.querySelector('.vl');
+  {let sv=null;try{sv=localStorage.getItem('qb-vvol')}catch(e){}if(sv!=null&&isFinite(+sv))v.volume=Math.max(0,Math.min(1,+sv))}
+  const vupd=()=>{const off=v.muted||v.volume===0;mb.innerHTML=off?IC.mute:IC.vol;vl.value=off?0:Math.round(v.volume*100);vl.style.setProperty('--p',vl.value+'%')};
+  v.addEventListener('volumechange',vupd);vupd();
+  vl.addEventListener('input',()=>{const x=+vl.value/100;if(x>0){v.volume=x;if(v.muted)v.muted=false;try{localStorage.setItem('qb-vvol',String(x))}catch(e){}}else v.muted=true;vupd()});
+  vl.addEventListener('change',()=>vl.blur());
   sk.addEventListener('input',()=>{drag=true;const d=v.duration;if(d){v.currentTime=sk.value/1000*d;tm.textContent=mmss(v.currentTime)+' / '+mmss(d)}});
   sk.addEventListener('change',()=>{drag=false});
   v.addEventListener('click',()=>vToggle(v));v.addEventListener('dblclick',()=>vFull(w));
   bar.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;e.stopPropagation();const c=b.dataset.c;
-    if(c==='play')vToggle(v);else if(c==='back')vSeek(v,-10);else if(c==='fwd')vSeek(v,10);else if(c==='mute')v.muted=!v.muted;else if(c==='fs')vFull(w);b.blur()});
+    if(c==='play')vToggle(v);else if(c==='back')vSeek(v,-10);else if(c==='fwd')vSeek(v,10);else if(c==='mute'){if(v.muted||v.volume===0){if(v.volume<0.05)v.volume=0.5;v.muted=false}else v.muted=true}else if(c==='fs')vFull(w);b.blur()});
   const rs=bar.querySelector('[data-c=rate]');if(rs){rs.value=String(v.playbackRate||1);rs.addEventListener('change',()=>{v.playbackRate=+rs.value;o.onRate&&o.onRate(+rs.value);rs.blur()})}
   let idle=null;const wake=()=>{w.classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>{if(!v.paused)w.classList.add('idle')},2000)};
   w.addEventListener('mousemove',wake);v.addEventListener('pause',()=>w.classList.remove('idle'));v.addEventListener('play',wake);
@@ -800,9 +806,10 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();let v=null,lib=false;
   if(view==='videos'&&VP.v&&VP.v.isConnected){v=VP.v;lib=true}else if(view==='test'&&VC.v&&VC.v.isConnected&&document.getElementById('vclip'))v=VC.v;
   if(!v)return;
-  const act=lib?{' ':'t','k':'t','arrowleft':'b','j':'b','arrowright':'f','l':'f','m':'m','f':'s'}[k]:{'k':'t','j':'b','l':'f'}[k];
+  const act=lib?{' ':'t','k':'t','arrowleft':'b','j':'b','arrowright':'f','l':'f','m':'m','f':'s','arrowup':'u','arrowdown':'d'}[k]:{'k':'t','j':'b','l':'f'}[k];
   if(!act)return;e.preventDefault();e.stopPropagation();
   if(act==='t')vToggle(v);else if(act==='b')vSeek(v,-10);else if(act==='f')vSeek(v,10);else if(act==='m')v.muted=!v.muted;else if(act==='s')vFull(v.closest('.vwrap')||v);
+  else if(act==='u'||act==='d'){const x=Math.max(0,Math.min(1,Math.round((v.muted?0:v.volume)*10+(act==='u'?1:-1))/10));if(x>0){v.volume=x;v.muted=false;try{localStorage.setItem('qb-vvol',String(x))}catch(_){}}else v.muted=true}
 },true);
 /* ---------- Video library (Ali, Dec 2026) ---------- */
 const VL=((QB.vids&&QB.vids.list)||[]).filter(x=>x.k.some(k=>LECT[k])).sort((a,b)=>ORDER.indexOf(a.k[0])-ORDER.indexOf(b.k[0])), VLK={};VL.forEach(x=>x.k.forEach(k=>{if(LECT[k])VLK[k]=x}));
@@ -838,7 +845,7 @@ function renderVideos(f,at){
      <div class="home lg"><div class="homein">
      ${x?`<div class="card"><h2>${esc(vTitle(x))}</h2><p class="sub">${esc(vCode(x))}${vBy(x)?' · '+esc(vBy(x)):''} · ${mmss(x.d)}</p>
        <div class="vplay"><div><video id="vplayer" playsinline preload="metadata"></video>
-        <div class="vkeys">Keys: <kbd>Space</kbd> or <kbd>K</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> or <kbd>J</kbd> <kbd>L</kbd> 10 seconds · <kbd>M</kbd> mute · <kbd>F</kbd> full screen · your Mac's ⏯ key works too</div>
+        <div class="vkeys">Keys: <kbd>Space</kbd> or <kbd>K</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> or <kbd>J</kbd> <kbd>L</kbd> 10 seconds · <kbd>↑</kbd> <kbd>↓</kbd> volume · <kbd>M</kbd> mute · <kbd>F</kbd> full screen · your Mac's ⏯ key works too</div>
         <div class="vbar"><div class="spacer"></div>${(()=>{const i=VL.indexOf(x);return (i>0?`<button class="btn" data-vopen="${esc(VL[i-1].f)}">‹ Previous video</button>`:'')+(i<VL.length-1?`<button class="btn" data-vopen="${esc(VL[i+1].f)}">Next video ›</button>`:'')})()}</div></div>
         <div class="vchs" id="vchs">${d&&d.ch.length?d.ch.map(([t,c])=>`<button data-vch="${t}"><i>${mmss(t)}</i><span>${esc(c)}</span></button>`).join(''):'<p class="sub" style="padding:10px">No chapters.</p>'}</div></div></div>`:''}
      <div class="card"><h2>${x?'All videos':'Lecture videos'}</h2><p class="sub">Pick a lecture to watch its explainer video. The red bar shows how much you have watched.</p>
