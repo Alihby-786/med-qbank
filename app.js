@@ -97,6 +97,72 @@ function fbSave(tok,uid,fields){   // write ONLY these fields of users/<uid> (so
 }
 const fbTok=rt=>fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)}).then(r=>r.json());
 const fbDoc=(tok,path,opt)=>fetch(`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/${path}`,Object.assign({headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}},opt||{})).then(r=>r.json());
+/* ---- Progress follows the ACCOUNT, not the laptop (Ali, 5 Dec 2026). Before, answers lived only in this device's
+   storage, so signing in on a friend's laptop still showed the friend's progress. Now:
+   - each account's progress is also kept online in Firestore progress/<uid> (only that account can read or write it),
+     and is uploaded once a minute while the app is open;
+   - qb-prog-owner says whose progress is on this device. Signing in as someone else first keeps the previous
+     person's answers on this device (qb-prog-<their uid>) and then loads yours; signing back in brings theirs back;
+   - device and online copies are MERGED (every answer, test, flag and note from both), never one written over
+     the other. Nothing is ever deleted; if the online copy can't be reached, this device's answers are left alone. ---- */
+const PS=(function(){
+  const PK='neuro-qbank-v1',OWN='qb-prog-owner',UNK='qb-prog-unknown',LS=localStorage;
+  const get=k=>{try{return JSON.parse(LS.getItem(k)||'null')}catch(e){return null}};
+  const valid=s=>!!(s&&typeof s==='object'&&s.hist&&typeof s.hist==='object'&&Array.isArray(s.blocks));
+  const size=s=>valid(s)?Object.values(s.hist).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0)+s.blocks.length+Object.keys(s.flags||{}).length+Object.keys(s.notes||{}).length:0;
+  const sig=s=>valid(s)?size(s)+'|'+s.blocks.map(b=>b.no+(b.done?'d':'')+(b.qs||[]).filter(x=>x.sel!=null||x.sub).length).join(','):'-';
+  function merge(a,b){
+    if(!valid(a))return valid(b)?b:null; if(!valid(b))return a;
+    const nw=(a.ts||0)>=(b.ts||0)?a:b,od=nw===a?b:a,o=JSON.parse(JSON.stringify(nw));
+    for(const q in od.hist){const m=new Map();(o.hist[q]||[]).concat(od.hist[q]||[]).forEach(x=>{if(!x)return;const k=(x.ts||0)+'|'+(x.b||0)+'|'+(x.t||0);if(!m.has(k))m.set(k,x)});
+      o.hist[q]=[...m.values()].sort((x,y)=>(x.ts||0)-(y.ts||0))}
+    o.flags=Object.assign({},od.flags||{},o.flags||{});o.notes=Object.assign({},od.notes||{},o.notes||{});
+    const key=b=>b.created+'|'+(b.akt||0),idx=new Map();o.blocks.forEach((b,i)=>idx.set(key(b),i));
+    const done=b=>(b.done?1e6:0)+(b.qs||[]).filter(x=>x.sel!=null||x.sub).length;
+    let seq=Math.max(o.seq||0,od.seq||0,...o.blocks.map(b=>+b.no||0),...od.blocks.map(b=>+b.no||0));
+    const nos=new Set(o.blocks.map(b=>b.no));
+    od.blocks.forEach(b=>{const i=idx.get(key(b));
+      if(i==null){const c=JSON.parse(JSON.stringify(b));if(nos.has(c.no))c.no=++seq;nos.add(c.no);o.blocks.push(c)}
+      else if(done(b)>done(o.blocks[i]))o.blocks[i]=Object.assign(JSON.parse(JSON.stringify(b)),{no:o.blocks[i].no})});
+    o.blocks.sort((x,y)=>(x.created||0)-(y.created||0));o.seq=seq;o.ts=Math.max(a.ts||0,b.ts||0);return o}
+  const url=uid=>`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/progress/${uid}`;
+  async function pack(s){const j=JSON.stringify(s);
+    if(window.CompressionStream){try{const u=new Uint8Array(await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+      let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return {enc:'gz',data:btoa(t)}}catch(e){}}
+    return {enc:'json',data:j}}
+  async function unpack(enc,data){if(enc==='gz'){const b=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+      return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+    return JSON.parse(data)}
+  async function pull(tok,uid){   // undefined = no online copy yet; throws when it can't be read (offline etc.)
+    const r=await fetch(url(uid),{headers:{Authorization:'Bearer '+tok}});
+    if(r.status===404)return undefined; if(!r.ok)throw new Error('pull '+r.status);
+    const f=(await r.json()).fields||{};if(!f.data)return undefined;
+    const s=await unpack(f.enc&&f.enc.stringValue,f.data.stringValue);if(!valid(s))throw new Error('bad online copy');return s}
+  let last='';
+  async function push(tok,uid,s){s=s||get(PK);if(!valid(s))return false;const g=uid+sig(s)+(s.ts||0);if(g===last)return true;
+    const p=await pack(s),body={fields:{enc:{stringValue:p.enc},data:{stringValue:p.data},ts:{integerValue:String(s.ts||0)},n:{integerValue:String(size(s))},at:{timestampValue:new Date().toISOString()}}};
+    const r=await fetch(url(uid),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)});
+    if(r.ok)last=g;return r.ok}
+  function put(s){window.QB_HOLD=true;const j=JSON.stringify(s);LS.setItem(PK,j);try{sessionStorage.setItem(PK+'-live',j)}catch(e){}}
+  const blank=()=>({hist:{},flags:{},notes:{},blocks:[],seq:0,prefs:{mode:'tutor',pool:'unused',n:20},ts:Date.now()});
+  /* uid has just signed in (prev = who was signed in on this device before). Returns true when the page must reload. */
+  async function adopt(tok,uid,prev){
+    const cur=get(PK);let owner=LS.getItem(OWN);
+    let cloud;try{cloud=await pull(tok,uid)}catch(e){if(owner&&owner!==uid)return 'offline';cloud=null}
+    if(!owner){   // first sign-in since this update: whose answers are these?
+      if(cloud===undefined||!size(cur)||(prev&&prev===uid&&cloud===null))owner=uid;            // nobody else has claimed them: yours
+      else if(cloud===null)return false;                                                        // can't check online: leave everything
+      else{if(size(cur))LS.setItem(UNK,JSON.stringify(cur));owner='?'}                          // you already have online progress: keep these aside
+    }
+    if(owner===uid){LS.setItem(OWN,uid);if(cloud===null)return false;
+      const m=merge(cur,cloud);if(!m){await push(tok,uid,blank());return false}
+      await push(tok,uid,m).catch(()=>{});if(sig(m)!==sig(cur)){put(m);return true}return false}
+    if(size(cur))LS.setItem(owner==='?'?UNK:'qb-prog-'+owner,JSON.stringify(cur));             // the previous person's answers stay on this device
+    let m=merge(get('qb-prog-'+uid),cloud||undefined);
+    if(!m&&get(UNK)){m=get(UNK);LS.removeItem(UNK)}                                            // answers from before the update, never claimed: yours
+    m=m||blank();put(m);LS.setItem(OWN,uid);await push(tok,uid,m).catch(()=>{});return true}
+  return {adopt,push,pull,merge,sig,size,get,PK};
+})();
 /* Ali's own copy (owner) never ran the "still here" ping, so his account looked stuck on the old version (4 Dec 2026).
    Once he has signed in to Users (qb-admin), his copy reports lastSeen for his account once a minute while on screen. */
 (function(){
@@ -105,7 +171,15 @@ const fbDoc=(tok,path,opt)=>fetch(`https://firestore.googleapis.com/v1/projects/
   async function tick(){let a=null;try{a=JSON.parse(localStorage.getItem('qb-admin')||'null')}catch(e){}
     if(!a||!a.rt||!a.uid||document.hidden)return;
     try{if(!tok||Date.now()>exp){const t=await fbTok(a.rt);if(!t.id_token)return;tok=t.id_token;exp=Date.now()+(+t.expires_in||3600)*1000-120000}
-      fbSave(tok,a.uid,{lastSeen:new Date()})}catch(e){}}
+      fbSave(tok,a.uid,{lastSeen:new Date()})
+      /* Ali's progress also goes online (progress/<his uid>) so he can sign in on any laptop and carry on. First pull and
+         MERGE whatever he answered elsewhere (never overwrite), then upload once a minute. */
+      if(!synced){const cur=PS.get(PS.PK),cloud=await PS.pull(tok,a.uid);const m=PS.merge(cur,cloud);
+        if(m){await PS.push(tok,a.uid,m);localStorage.setItem('qb-prog-owner',a.uid);synced=true;
+          if(PS.sig(m)!==PS.sig(cur)){localStorage.setItem('qb-owner-premerge',JSON.stringify(cur));window.QB_HOLD=true;localStorage.setItem(PS.PK,JSON.stringify(m));try{sessionStorage.setItem(PS.PK+'-live',JSON.stringify(m))}catch(e){}location.reload()}}}
+      else await PS.push(tok,a.uid)}catch(e){}}
+  let synced=false;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&synced&&tok)PS.push(tok,JSON.parse(localStorage.getItem('qb-admin')||'{}').uid).catch(()=>{})});
   setTimeout(tick,3000);setInterval(tick,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 })();
 /* Every time a shared copy opens it signs in again in the background (saved sign-in token, no typing), then once a
@@ -119,7 +193,8 @@ const fbDoc=(tok,path,opt)=>fetch(`https://firestore.googleapis.com/v1/projects/
      an update reload, gone when the app/tab is closed). qb-auth keeps just the username for the next sign-in. */
   let ss=null;try{ss=JSON.parse(sessionStorage.getItem('qb-sess')||'null')}catch(e){}
   if(me){delete me.rt;if(ss&&ss.uid===me.uid)me.rt=ss.rt}
-  let tok=null,tokExp=0,timer=null;
+  let tok=null,tokExp=0,timer=null,synced=false;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&synced&&tok&&me)PS.push(tok,me.uid).catch(()=>{})});
   const stop=e=>{if(document.querySelector('.qblock')){e.stopPropagation();e.preventDefault()}};
   document.addEventListener('keydown',stop,true);
   function blockUI(c){
@@ -145,6 +220,8 @@ const fbDoc=(tok,path,opt)=>fetch(`https://firestore.googleapis.com/v1/projects/
       const c={kicked:!!(f.kicked&&f.kicked.booleanValue),maint:!!(f.maint&&f.maint.booleanValue)};
       localStorage.setItem('qb-ctl',JSON.stringify(c));blockUI(c);
       if(!c.kicked)fbSave(tok,me.uid,{lastSeen:new Date()});
+      if(!synced){const rl=await PS.adopt(tok,me.uid,me.uid);if(rl===true){location.reload();return}if(rl!=='offline'&&localStorage.getItem('qb-prog-owner')===me.uid)synced=true}
+      else await PS.push(tok,me.uid);
     }catch(e){}                                            // offline: keep the last known state
   }
   function start(){tick();clearInterval(timer);timer=setInterval(tick,60000)}
@@ -186,10 +263,16 @@ const fbDoc=(tok,path,opt)=>fetch(`https://firestore.googleapis.com/v1/projects/
       if(mode==='up'){await fbApi('update',{idToken:r.idToken,displayName:name,returnSecureToken:false});await fbSave(r.idToken,r.localId,{name,signedUp:now,lastSignIn:now})}
       else await fbSave(r.idToken,r.localId,{name:shown,lastSignIn:now});
       fbSave(r.idToken,r.localId,{lastSeen:now});
+      /* your own progress: load it on this device (keeping the previous person's answers safe here) before opening */
+      say('Loading your progress…',true);
+      const rl=await PS.adopt(r.idToken,r.localId,me&&me.uid).catch(()=>false);
+      if(rl==='offline'){go.disabled=false;return say('Could not load your progress. Check your internet and sign in again.')}
+      if(localStorage.getItem('qb-prog-owner')===r.localId)synced=true;
       me={uid:r.localId,name:shown,rt:r.refreshToken,t:Date.now()};
       localStorage.setItem('qb-auth',JSON.stringify({uid:me.uid,name:shown,t:me.t}));   // separate key: progress untouched
       try{sessionStorage.setItem('qb-sess',JSON.stringify({uid:me.uid,rt:me.rt}))}catch(e){}
       tok=r.idToken;tokExp=Date.now()+(+r.expiresIn||3600)*1000-120000;
+      if(rl===true){location.reload();return}
       w.style.transition='opacity .3s';w.style.opacity='0';setTimeout(()=>w.remove(),300);start();
     }catch(x){x instanceof TypeError?say('No internet connection. You need internet to sign in.'):say(err(x))}
     go.disabled=false};
@@ -223,7 +306,7 @@ function load(){let s=null,m=null;try{s=JSON.parse(localStorage.getItem(KEY)||'n
   const stale={};for(const k in P.topicOff){const i=k.indexOf('|'),l=+k.slice(0,i),t=k.slice(i+1);if(LECT[l]&&!topicsOf(l).includes(t)){(stale[l]=stale[l]||new Set).add(t);delete P.topicOff[k]}}
   for(const l in stale){const m=LECT[l].mig||{};topicsOf(+l).forEach(t=>{const o=m[t]||{};let off=0,n=0;for(const x in o){n+=o[x];if(stale[l].has(x)||(x!==t&&P.topicOff[l+'|'+x]))off+=o[x]}if(n&&off*2>=n)P.topicOff[l+'|'+t]=true})}
   s.blocks=s.blocks.filter(b=>b.qs.every(x=>BY[x.id]));return s}
-function save(){S.ts=Date.now();const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}try{sessionStorage.setItem(KEY+'-live',j)}catch(e){}}
+function save(){if(window.QB_HOLD)return;S.ts=Date.now();const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}try{sessionStorage.setItem(KEY+'-live',j)}catch(e){}}
 /* several windows at once (Mac app: File > New Window, or browser tabs): when another window saves, take its
    progress so this window never writes an old copy back over it; the test open HERE stays as this window has it */
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;
