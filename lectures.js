@@ -3020,7 +3020,7 @@ QB.reg([
 "short": "Pharmacology",
 "by": "Dr Soban Sadiq",
 "n": 109,
-"v": "958e3cb7",
+"v": "d1704548",
 "file": "data/L29.js",
 "fig": "fig/32_fundamentals_pharmacology",
 "ref": [
