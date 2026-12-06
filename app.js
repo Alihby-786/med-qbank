@@ -90,6 +90,21 @@ const FB={key:'AIzaSyA8QCm36lz6hM-T_uT8yYA835MhuNF06eM',project:'med-qbank'};   
 const FBON=true;
 const fbApi=(m,b)=>fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${m}?key=${FB.key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 const fbLogin=u=>u.toLowerCase().replace(/\s+/g,'.')+'@users.medqbank.app';
+/* AKT scores for Ali (6 Dec 2026): each copy sends ONLY its own AKT results (latest finished attempt per AKT:
+   %, correct, total, date, attempts) to users/<uid>.akt, which Ali's Users dashboard reads. Students are told:
+   on the sign-in screen and once in a notice before anything is sent. Nothing else from their progress is sent. */
+function aktSum(){try{if(typeof S==='undefined'||!S||!S.blocks)return null;const o={};
+  S.blocks.filter(b=>b.akt&&b.done).forEach(b=>{const n=b.qs.length,c=scoreOf(b),k=String(b.akt),e=o[k];
+    if(!e||b.created>e.at)o[k]={p:Math.round(c/n*1000)/10,c,n,at:b.created,a:(e?e.a:0)+1};else e.a++});return o}catch(e){return null}}
+function aktShare(tok,uid){
+  if(localStorage.getItem('qb-akt-notice')!=='1'){
+    if(document.querySelector('.aktnote'))return;
+    const s=document.createElement('div');s.className='scrim aktnote';
+    s.innerHTML='<div class="modal" role="dialog" aria-modal="true"><header>AKT scores</header><div class="mb"><p style="margin:0">From now on Ali can see your AKT mock exam scores (your mark for each AKT and when you took it). He cannot see your other answers, notes or flags.</p></div><div class="mf"><button class="btn pri" data-x>OK</button></div></div>';
+    document.body.appendChild(s);s.querySelector('[data-x]').onclick=()=>{localStorage.setItem('qb-akt-notice','1');s.remove()};return}
+  const a=aktSum();if(!a)return;const j=JSON.stringify(a);if(localStorage.getItem('qb-akt-sent')===uid+'|'+j)return;
+  fbSave(tok,uid,{akt:j}).then(r=>{if(r&&r.ok)localStorage.setItem('qb-akt-sent',uid+'|'+j)});
+}
 function fbSave(tok,uid,fields){   // write ONLY these fields of users/<uid> (so "signed up" is never overwritten)
   const v=x=>x instanceof Date?{timestampValue:x.toISOString()}:{stringValue:String(x)};
   const f={},q=Object.keys(fields).map(k=>{f[k]=v(fields[k]);return 'updateMask.fieldPaths='+k}).join('&');
@@ -282,6 +297,7 @@ window.qbGame=qbGame;   // (so it can be tried from the console)
       const c={kicked:!!(f.kicked&&f.kicked.booleanValue),maint:!!(f.maint&&f.maint.booleanValue)};
       localStorage.setItem('qb-ctl',JSON.stringify(c));blockUI(c);
       if(!c.kicked)fbSave(tok,me.uid,{lastSeen:new Date()});
+      if(!c.kicked)aktShare(tok,me.uid);
       if(!synced){const rl=await PS.adopt(tok,me.uid,me.uid);if(rl===true){location.reload();return}if(rl!=='offline'&&localStorage.getItem('qb-prog-owner')===me.uid)synced=true}
       else await PS.push(tok,me.uid);
     }catch(e){}                                            // offline: keep the last known state
@@ -306,7 +322,7 @@ window.qbGame=qbGame;   // (so it can be tried from the console)
    <form novalidate><label for="au">Username</label><input id="au" autocomplete="username" maxlength="30" autocapitalize="off" spellcheck="false" placeholder="e.g. your name" value="${me&&me.name?aesc(me.name):''}">
    <label for="ap">Password</label><input id="ap" type="password" autocomplete="${note?'current':'new'}-password" maxlength="100" placeholder="At least 6 characters">
    <button class="ago" type="submit">${note?'Sign in':'Create account'}</button><p class="amsg" aria-live="polite"></p></form>
-   <p class="afoot">Ali can see your username and when you are online. Forgot your password? Message Ali on Instagram <b>@alihby_786</b>.</p></div>`;
+   <p class="afoot">Ali can see your username, when you are online and your AKT scores. Forgot your password? Message Ali on Instagram <b>@alihby_786</b>.</p></div>`;
   document.body.appendChild(w);
   const $a=s=>w.querySelector(s),msg=$a('.amsg'),go=$a('.ago'),un=$a('#au'),pw=$a('#ap');
   let mode=note?'in':'up';
@@ -1129,22 +1145,34 @@ async function usersView(){
       const [us,cs]=await Promise.all([list('users'),list('control').catch(()=>[])]);
       const C={};cs.forEach(c=>C[c.id]={kicked:!!(c.f.kicked&&c.f.kicked.booleanValue),maint:!!(c.f.maint&&c.f.maint.booleanValue)});
       const g=(f,k)=>f[k]?(f[k].stringValue||f[k].timestampValue||f[k].integerValue||''):'';
-      rows=us.map(u=>({uid:u.id,name:g(u.f,'name'),up:g(u.f,'signedUp'),last:g(u.f,'lastSignIn'),seen:g(u.f,'lastSeen'),c:C[u.id]||{}}));
+      rows=us.map(u=>{let akt={};try{akt=JSON.parse(g(u.f,'akt')||'{}')}catch(e){}return {uid:u.id,name:g(u.f,'name'),up:g(u.f,'signedUp'),last:g(u.f,'lastSignIn'),seen:g(u.f,'lastSeen'),akt,c:C[u.id]||{}}});
       draw();
     }catch(e){mb.innerHTML=`<p>Could not load the list (${esc(e.message||e)}). Check your internet and try again.</p>`}
     busy=false}
+  const aktCol=p=>p>=DIST?'#1f8a3b':p>=MERIT?'#2f7d32':p>=PASS?'#b26b00':'#c0362c';
+  const aktCell=r=>{const ks=Object.keys(r.akt||{}).sort((a,b)=>a-b);if(!ks.length)return '<span class="hint">None yet</span>';
+    return `<button class="linkb" data-aktone="${r.uid}">${ks.length} AKT${ks.length>1?'s':''}</button> <span class="hint">avg ${Math.round(ks.reduce((t,k)=>t+r.akt[k].p,0)/ks.length)}%</span>`};
+  const aktPc=x=>x?`<b style="color:${aktCol(x.p)}">${Math.round(x.p)}%</b>`:'<span class="hint">–</span>';
+  function aktOne(r){const ks=Object.keys(r.akt||{}).sort((a,b)=>a-b);
+    modal(`AKT scores: ${esc(r.name)}`,`<table class="reftab"><tr><th>AKT</th><th>Score</th><th>Correct</th><th>Taken</th><th>Attempts</th></tr>${ks.map(k=>{const x=r.akt[k];return `<tr><td>${esc(aktName(+k))}</td><td>${aktPc(x)}</td><td>${x.c} / ${x.n}</td><td>${when(x.at)}</td><td>${x.a}</td></tr>`}).join('')}</table>
+      <p class="hint" style="margin:8px 0 0">Latest finished attempt of each AKT. Pass ${PASS.toFixed(1)}%, merit ${MERIT}%, distinction ${DIST}%.</p>`,[{label:'Close',cls:'pri'}])}
+  function aktAll(){const N=AKT.exams.length,rs=rows.filter(r=>Object.keys(r.akt||{}).length).sort((a,b)=>a.name.localeCompare(b.name));
+    const used=[...Array(N)].map((_,i)=>i+1).filter(k=>rs.some(r=>r.akt[k]));
+    modal('AKT scores (everyone)',rs.length?`<div style="max-height:65vh;overflow:auto"><table class="reftab"><tr><th>Username</th>${used.map(k=>`<th>${esc(aktName(k))}</th>`).join('')}</tr>
+      ${rs.map(r=>`<tr><td><b>${esc(r.name)}</b></td>${used.map(k=>`<td>${aktPc(r.akt[k])}</td>`).join('')}</tr>`).join('')}</table></div>
+      <p class="hint" style="margin:8px 0 0">Latest finished attempt. Green = merit or above, amber = pass, red = below pass (${PASS.toFixed(1)}%). Scores arrive within a minute of a student finishing an AKT, once they are on the new version.</p>`:'<p>No AKT results yet. Scores arrive once students open the new version and finish an AKT.</p>',[{label:'Close',cls:'pri'}])}
   function draw(){
     const on=r=>r.seen&&Date.now()-new Date(r.seen)<ONLINE&&!r.c.kicked;
     rows.sort((a,b)=>(on(b)-on(a))||(b.seen||b.last||'').localeCompare(a.seen||a.last||''));
     const n=rows.filter(on).length,nNew=rows.filter(r=>r.seen).length,wk=Date.now()-7*864e5,act=rows.filter(r=>(r.seen||r.last)&&new Date(r.seen||r.last)>wk).length;
     const sc=mb.querySelector('.uvs'),top=sc?sc.scrollTop:0;
-    mb.innerHTML=`<p style="margin:0 0 10px"><b style="color:#1f8a3b">● ${n} online now</b> · <b>${rows.length}</b> signed up · <b>${act}</b> active in the last 7 days · <b>${nNew}</b> of ${rows.length} have opened the new version <span class="hint">(updates every 20 s)</span></p>
-     <div class="uvs" style="max-height:60vh;overflow:auto"><table class="reftab uvt"><tr><th>Username</th><th>Status</th><th>Signed up</th><th>Last sign-in</th><th>Access</th></tr>
+    mb.innerHTML=`<p style="margin:0 0 10px"><b style="color:#1f8a3b">● ${n} online now</b> · <b>${rows.length}</b> signed up · <b>${act}</b> active in the last 7 days · <b>${nNew}</b> of ${rows.length} have opened the new version <span class="hint">(updates every 20 s)</span> <button class="pillbtn" data-aktall="1">AKT scores table</button></p>
+     <div class="uvs" style="max-height:60vh;overflow:auto"><table class="reftab uvt"><tr><th>Username</th><th>Status</th><th>AKT scores</th><th>Signed up</th><th>Last sign-in</th><th>Access</th></tr>
      ${rows.map(r=>`<tr${r.c.kicked?' class="kicked"':''}><td><b>${esc(r.name)}</b></td>
        <td>${r.c.kicked?'<span class="ust off">Kicked</span>':on(r)?'<span class="ust on">● Online</span>':(r.seen?`<span class="ust">Seen ${ago(r.seen)}</span>`:'<span class="ust old" title="They have not opened Med QBank since the update that added online status, so Kick and Maintenance reach them the next time they open it">Not opened since the update</span>')}${r.c.maint?' <span class="ust mt">Maintenance</span>':''}</td>
-       <td>${when(r.up)}</td><td>${when(r.last)}</td>
+       <td>${aktCell(r)}</td><td>${when(r.up)}</td><td>${when(r.last)}</td>
        <td class="uact"><button class="pillbtn${r.c.maint?' sel':''}" data-ctl="maint" data-uid="${r.uid}" title="Show SITE DOWN FOR MAINTENANCE on their app until you turn it off">${r.c.maint?'Maintenance: ON':'Maintenance'}</button>
-         <button class="pillbtn ${r.c.kicked?'sel':'dng'}" data-ctl="kicked" data-uid="${r.uid}">${r.c.kicked?'Let back in':'Kick'}</button></td></tr>`).join('')||'<tr><td colspan="5">Nobody yet.</td></tr>'}</table></div>
+         <button class="pillbtn ${r.c.kicked?'sel':'dng'}" data-ctl="kicked" data-uid="${r.uid}">${r.c.kicked?'Let back in':'Kick'}</button></td></tr>`).join('')||'<tr><td colspan="6">Nobody yet.</td></tr>'}</table></div>
      <p class="hint" style="margin:8px 0 0">Online = the app is open on their screen (checked once a minute). Kick and Maintenance work for everyone: they reach a person's app within a minute once they are on the new version (everyone moves to it the next time they open Med QBank), and lift by themselves when you turn them off. If you switch them on for someone still on the old version, it waits and applies as soon as they open the new one. Their answers are never touched.</p>`;
     const sc2=mb.querySelector('.uvs');if(sc2)sc2.scrollTop=top;
   }
@@ -1155,7 +1183,9 @@ async function usersView(){
     if(d.error)throw new Error(d.error.message);
     r.c[k]=v;draw();
   }
-  mb.addEventListener('click',e=>{const b=e.target.closest('[data-ctl]');if(!b)return;
+  mb.addEventListener('click',e=>{const t1=e.target.closest('[data-aktone]');if(t1){const r=rows.find(x=>x.uid===t1.dataset.aktone);if(r)aktOne(r);return}
+    if(e.target.closest('[data-aktall]'))return aktAll();
+    const b=e.target.closest('[data-ctl]');if(!b)return;
     const r=rows.find(x=>x.uid===b.dataset.uid),k=b.dataset.ctl,v=!(r&&r.c[k]);if(!r)return;
     const go=()=>{b.disabled=true;setCtl(r.uid,k,v).catch(x=>{b.disabled=false;modal('Could not change it',esc(x.message||x)+'<br><br>Check your internet and try again.',[{label:'OK',cls:'pri'}])})};
     if(k==='kicked'&&v)modal(`Kick ${esc(r.name)}?`,`Their app is locked within a minute with a vague "Med QBank is not available right now, please try again later" screen (it doesn't say they were kicked), until you press <b>Let back in</b>. Their answers stay saved on their device.`,[{label:'Cancel'},{label:'Kick',cls:'danger',fn:go}]);
