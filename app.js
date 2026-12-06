@@ -100,7 +100,7 @@ function aktShare(tok,uid){
   if(localStorage.getItem('qb-akt-notice')!=='1'){
     if(document.querySelector('.aktnote'))return;
     const s=document.createElement('div');s.className='scrim aktnote';
-    s.innerHTML='<div class="modal" role="dialog" aria-modal="true"><header>AKT scores</header><div class="mb"><p style="margin:0">From now on Ali can see your AKT mock exam scores (your mark for each AKT and when you took it). He cannot see your other answers, notes or flags.</p></div><div class="mf"><button class="btn pri" data-x>OK</button></div></div>';
+    s.innerHTML='<div class="modal" role="dialog" aria-modal="true"><header>AKT scores</header><div class="mb"><p style="margin:0">Your app can see your AKT scores. That includes the Med QBank admin, who can see your mark for each AKT and when you took it, but not your other answers, notes or flags.</p></div><div class="mf"><button class="btn pri" data-x>OK</button></div></div>';
     document.body.appendChild(s);s.querySelector('[data-x]').onclick=()=>{localStorage.setItem('qb-akt-notice','1');s.remove()};return}
   const a=aktSum();if(!a)return;const j=JSON.stringify(a);if(localStorage.getItem('qb-akt-sent')===uid+'|'+j)return;
   fbSave(tok,uid,{akt:j}).then(r=>{if(r&&r.ok)localStorage.setItem('qb-akt-sent',uid+'|'+j)});
@@ -322,7 +322,7 @@ window.qbGame=qbGame;   // (so it can be tried from the console)
    <form novalidate><label for="au">Username</label><input id="au" autocomplete="username" maxlength="30" autocapitalize="off" spellcheck="false" placeholder="e.g. your name" value="${me&&me.name?aesc(me.name):''}">
    <label for="ap">Password</label><input id="ap" type="password" autocomplete="${note?'current':'new'}-password" maxlength="100" placeholder="At least 6 characters">
    <button class="ago" type="submit">${note?'Sign in':'Create account'}</button><p class="amsg" aria-live="polite"></p></form>
-   <p class="afoot">Ali can see your username, when you are online and your AKT scores. Forgot your password? Message Ali on Instagram <b>@alihby_786</b>.</p></div>`;
+   <p class="afoot">Your app can see your AKT scores: the Med QBank admin can see your username, when you are online and your AKT scores. Forgot your password? Message Ali on Instagram <b>@alihby_786</b>.</p></div>`;
   document.body.appendChild(w);
   const $a=s=>w.querySelector(s),msg=$a('.amsg'),go=$a('.ago'),un=$a('#au'),pw=$a('#ap');
   let mode=note?'in':'up';
