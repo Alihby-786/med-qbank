@@ -124,14 +124,14 @@ const PS=(function(){
   const PK='neuro-qbank-v1',OWN='qb-prog-owner',UNK='qb-prog-unknown',LS=localStorage;
   const get=k=>{try{return JSON.parse(LS.getItem(k)||'null')}catch(e){return null}};
   const valid=s=>!!(s&&typeof s==='object'&&s.hist&&typeof s.hist==='object'&&Array.isArray(s.blocks));
-  const size=s=>valid(s)?Object.values(s.hist).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0)+s.blocks.length+Object.keys(s.flags||{}).length+Object.keys(s.notes||{}).length:0;
+  const size=s=>valid(s)?Object.values(s.hist).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0)+s.blocks.length+Object.keys(s.flags||{}).length+Object.keys(s.ex||{}).length+Object.keys(s.notes||{}).length:0;
   const sig=s=>valid(s)?size(s)+'|'+s.blocks.map(b=>b.no+(b.done?'d':'')+(b.qs||[]).filter(x=>x.sel!=null||x.sub).length).join(','):'-';
   function merge(a,b){
     if(!valid(a))return valid(b)?b:null; if(!valid(b))return a;
     const nw=(a.ts||0)>=(b.ts||0)?a:b,od=nw===a?b:a,o=JSON.parse(JSON.stringify(nw));
     for(const q in od.hist){const m=new Map();(o.hist[q]||[]).concat(od.hist[q]||[]).forEach(x=>{if(!x)return;const k=(x.ts||0)+'|'+(x.b||0)+'|'+(x.t||0);if(!m.has(k))m.set(k,x)});
       o.hist[q]=[...m.values()].sort((x,y)=>(x.ts||0)-(y.ts||0))}
-    o.flags=Object.assign({},od.flags||{},o.flags||{});o.notes=Object.assign({},od.notes||{},o.notes||{});
+    o.flags=Object.assign({},od.flags||{},o.flags||{});o.ex=Object.assign({},od.ex||{},o.ex||{});o.notes=Object.assign({},od.notes||{},o.notes||{});
     const key=b=>b.created+'|'+(b.akt||0),idx=new Map();o.blocks.forEach((b,i)=>idx.set(key(b),i));
     const done=b=>(b.done?1e6:0)+(b.qs||[]).filter(x=>x.sel!=null||x.sub).length;
     let seq=Math.max(o.seq||0,od.seq||0,...o.blocks.map(b=>+b.no||0),...od.blocks.map(b=>+b.no||0));
@@ -159,7 +159,7 @@ const PS=(function(){
     const r=await fetch(url(uid),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)});
     if(r.ok)last=g;return r.ok}
   function put(s){window.QB_HOLD=true;const j=JSON.stringify(s);LS.setItem(PK,j);try{sessionStorage.setItem(PK+'-live',j)}catch(e){}}
-  const blank=()=>({hist:{},flags:{},notes:{},blocks:[],seq:0,prefs:{mode:'tutor',pool:'unused',n:20},ts:Date.now()});
+  const blank=()=>({hist:{},flags:{},ex:{},notes:{},blocks:[],seq:0,prefs:{mode:'tutor',pool:'unused',n:20},ts:Date.now()});
   /* uid has just signed in (prev = who was signed in on this device before). Returns true when the page must reload. */
   async function adopt(tok,uid,prev){
     const cur=get(PK);let owner=LS.getItem(OWN);
@@ -378,8 +378,8 @@ function load(){let s=null,m=null;try{s=JSON.parse(localStorage.getItem(KEY)||'n
      OLDER progress in localStorage (e.g. an old Mac app putting back its launch-time copy), the newer one wins. */
   try{m=JSON.parse(sessionStorage.getItem(KEY+'-live')||'null')}catch(e){}
   if(m&&m.hist&&Array.isArray(m.blocks)&&(m.ts||0)>((s&&s.ts)||0))s=m;
-  if(!s||!s.hist)s={hist:{},flags:{},notes:{},blocks:[],seq:0,prefs:{mode:'tutor',pool:'unused',n:20}};
-  const P=s.prefs;P.lectOff=P.lectOff||{};P.topicOff=P.topicOff||{};delete P.lects;delete P.topics;
+  if(!s||!s.hist)s={hist:{},flags:{},ex:{},notes:{},blocks:[],seq:0,prefs:{mode:'tutor',pool:'unused',n:20}};
+  s.ex=s.ex||{};const P=s.prefs;P.lectOff=P.lectOff||{};P.topicOff=P.topicOff||{};delete P.lects;delete P.topics;
   /* topics were renamed to the RemNote sections: a new topic stays switched off if at least half its questions came from topics that were off */
   const stale={};for(const k in P.topicOff){const i=k.indexOf('|'),l=+k.slice(0,i),t=k.slice(i+1);if(LECT[l]&&!topicsOf(l).includes(t)){(stale[l]=stale[l]||new Set).add(t);delete P.topicOff[k]}}
   for(const l in stale){const m=LECT[l].mig||{};topicsOf(+l).forEach(t=>{const o=m[t]||{};let off=0,n=0;for(const x in o){n+=o[x];if(stale[l].has(x)||(x!==t&&P.topicOff[l+'|'+x]))off+=o[x]}if(n&&off*2>=n)P.topicOff[l+'|'+t]=true})}
@@ -389,7 +389,7 @@ function save(){if(window.QB_HOLD)return;S.ts=Date.now();const j=JSON.stringify(
    progress so this window never writes an old copy back over it; the test open HERE stays as this window has it */
 window.addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;
   const n=load();if(B&&B.no!=null){const i=n.blocks.findIndex(x=>x.no===B.no);if(i>-1)n.blocks[i]=B;else n.blocks.push(B)}
-  const sig=o=>Object.keys(o.hist).length+'|'+Object.keys(o.flags).length+'|'+o.blocks.map(b=>b.no+(b.done?'d':'')+b.qs.filter(x=>x.sel!=null).length).join(',');
+  const sig=o=>Object.keys(o.hist).length+'|'+Object.keys(o.flags).length+'|'+Object.values(o.ex||{}).filter(Boolean).length+'|'+o.blocks.map(b=>b.no+(b.done?'d':'')+b.qs.filter(x=>x.sel!=null).length).join(',');
   const changed=sig(n)!==sig(S);S=n;const a=document.activeElement;
   /* redraw the dashboard only when something you'd see changed (an answer, a flag, a test started or finished):
      a test running in another window saves every few seconds (its timer) and must not keep redrawing this one */
@@ -443,7 +443,12 @@ const I={
 function lastAttempt(id){const h=S.hist[id];return h&&h.length?h[h.length-1]:null}
 function poolOf(id){const a=lastAttempt(id);if(!a)return'unused';return a.c?'correct':'incorrect'}
 function topicsOf(l){const t=(LECT[l].topics||[]).slice();ALL.forEach(q=>{if(q.l===l&&!t.includes(q.t))t.push(q.t)});return t}   // RemNote section order
-function overall(){let used=0,cor=0,att=0,ok=0;ALL.forEach(q=>{const h=S.hist[q.id];if(h&&h.length){used++;const a=h[h.length-1];if(a.c)cor++;h.forEach(x=>{att++;if(x.c)ok++})}});return{used,cor,att,ok}}
+/* Excluded from score (Andrea's suggestion, 7 Dec 2026): S.ex[id]=true leaves that question out of your practice-test
+   scores and overall stats. It is kept (false, not deleted) when switched back on so synced copies agree. AKT mocks always
+   count every question, like the real exam. */
+function EXQ(id){return !!(S.ex&&S.ex[id])}
+function scQs(b){return b.akt?b.qs:b.qs.filter(x=>!EXQ(x.id))}
+function overall(){let used=0,cor=0,att=0,ok=0;ALL.forEach(q=>{const h=S.hist[q.id];if(h&&h.length){used++;if(EXQ(q.id))return;const a=h[h.length-1];if(a.c)cor++;h.forEach(x=>{att++;if(x.c)ok++})}});return{used,cor,att,ok}}
 
 /* ================= HOME ================= */
 /* ================= SEARCH (lecture, fundamental track, question id, topic, words) ================= */
@@ -608,16 +613,16 @@ function filtered(){
   const P=S.prefs;
   return ALL.filter(q=>!P.lectOff[q.l]&&!P.topicOff[q.l+'|'+q.t]&&(P.pool==='all'||(P.pool==='marked'?S.flags[q.id]:poolOf(q.id)===P.pool)));
 }
-function scoreOf(b){let c=0;b.qs.forEach(x=>{if(isOk(x))c++});return c}
+function scoreOf(b){let c=0;scQs(b).forEach(x=>{if(isOk(x))c++});return c}
 function testsTable(list){
   return `<div class="tblwrap"><table class="tests"><thead><tr><th>Test</th><th>Date</th><th>Mode</th><th>Questions</th><th>Score</th><th></th></tr></thead><tbody>${list.map(b=>{
-    const sc=scoreOf(b),n=b.qs.length,pc=Math.round(sc/n*100);
+    const sc=scoreOf(b),n=b.qs.length,ns=scQs(b).length,pc=ns?Math.round(sc/ns*100):0;
     return `<tr><td class="num">#${b.no}</td><td>${new Date(b.created).toLocaleDateString(undefined,{day:'numeric',month:'short'})} ${new Date(b.created).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</td><td><span class="pill ${b.done?'':'sus'}">${b.done?(b.mode==='tutor'?'Tutor':'Timed'):'Suspended'}</span></td><td class="num">${n}</td>
     <td>${b.done?`<div style="display:flex;align-items:center;gap:8px"><div class="bar-meter"><i style="width:${pc}%"></i></div><span class="num">${pc}%</span></div>`:`<span class="hint">${b.qs.filter(x=>x.sel!=null).length} answered</span>`}</td>
     <td>${b.done?`<button class="linkb" data-review="${b.no}">Review</button><button class="linkb" data-results="${b.no}">Results</button>`:`<button class="linkb" data-resume="${b.no}">Resume</button>`}<button class="linkb rm" data-remove="${b.no}" title="Remove this test">Remove</button></td></tr>`}).join('')}</tbody></table></div>`;
 }
 function topicPerf(){
-  const rows=[];ORDER.forEach(l=>topicsOf(l).forEach(t=>{const qs=ALL.filter(q=>q.l===l&&q.t===t);let used=0,cor=0;qs.forEach(q=>{const a=lastAttempt(q.id);if(a){used++;if(a.c)cor++}});rows.push({l,t,n:qs.length,used,cor})}));
+  const rows=[];ORDER.forEach(l=>topicsOf(l).forEach(t=>{const qs=ALL.filter(q=>q.l===l&&q.t===t);let used=0,cor=0;qs.forEach(q=>{const a=lastAttempt(q.id);if(a&&!EXQ(q.id)){used++;if(a.c)cor++}});rows.push({l,t,n:qs.length,used,cor})}));
   const any=rows.some(r=>r.used);
   if(!any)return '<p class="sub">Answer some questions to see which topics need work.</p>';
   return `<div class="tblwrap"><table class="tests"><thead><tr><th>Lecture</th><th>Topic</th><th>Used</th><th>Correct (latest attempt)</th></tr></thead><tbody>${rows.filter(r=>r.used).sort((a,b)=>a.cor/a.used-b.cor/b.used).map(r=>{const pc=Math.round(r.cor/r.used*100);return `<tr><td>${LECT[r.l].short}</td><td>${esc(r.t)}</td><td class="num">${r.used}/${r.n}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar-meter"><i style="width:${pc}%;background:${pc<60?'var(--bad)':pc<80?'#e0a100':'var(--ok)'}"></i></div><span class="num">${pc}%</span></div></td></tr>`}).join('')}</tbody></table></div>`;
@@ -738,6 +743,7 @@ function _render(){
    <div class="markbox ${S.flags[q.id]?'on':''}" data-act="flag" role="checkbox" aria-checked="${!!S.flags[q.id]}" tabindex="0" title="Mark (M)"><span class="chk"></span>${I.flag(!!S.flags[q.id])}<small class="hide-sm" style="font-size:11px">Mark</small></div>
    <div class="navarrows"><button class="ibtn" data-act="prev" aria-label="Previous" ${B.idx===0?'disabled style="opacity:.4"':''}>${I.prev}<small>Previous</small></button><button class="ibtn" data-act="next" aria-label="Next" ${B.idx===n-1?'disabled style="opacity:.4"':''}>${I.next}<small>Next</small></button></div>
    ${B.done?`<button class="ibtn ${S.prefs.hideAns?'on':''}" data-act="hideans" aria-pressed="${!!S.prefs.hideAns}" title="Hide the correct answers while reviewing">${S.prefs.hideAns?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><small>Show answers</small>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.6-.6 5-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg><small>Hide answers</small>'}</button>`:''}
+   ${B.akt?'':`<button class="ibtn ${EXQ(q.id)?'on':''}" data-act="exq" aria-pressed="${EXQ(q.id)}" title="${EXQ(q.id)?'This question is left out of your scores. Press to count it again':'Leave this question out of your scores (it stays in your tests and review)'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/>${EXQ(q.id)?'<path d="M8 12h8"/>':'<path d="M5.6 5.6l12.8 12.8"/>'}</svg><small class="hide-sm">${EXQ(q.id)?'Count in score':'Exclude from score'}</small></button>`}
    <button class="ibtn" data-act="report" aria-label="Report a problem with this question" title="Report a problem with this question">${I.report}<small class="hide-sm">Report</small></button>
    <button class="ibtn hide-sm" data-act="help" aria-label="Help">${I.help}<small>Tutorial</small></button>
    <button class="ibtn" data-act="ref" aria-label="Reference values">${I.lab}<small class="hide-sm">Lab Values</small></button>
@@ -1041,18 +1047,18 @@ function savePage(){const el=document.querySelector('.home,.akt');if(el&&B&&(vie
 function restorePage(){const el=document.querySelector('.home,.akt');if(el&&B&&pageScroll[view+B.no])el.scrollTop=pageScroll[view+B.no]}
 function renderResults(b,auto){
   clearInterval(tick);view='results';B=b;
-  const n=b.qs.length,c=scoreOf(b),om=b.qs.filter(x=>x.sel==null).length,pc=Math.round(c/n*100);
+  const n=b.qs.length,QS=scQs(b),ns=QS.length,nx=n-ns,c=scoreOf(b),om=QS.filter(x=>x.sel==null).length,pc=ns?Math.round(c/ns*100):0;
   const r=46,C=2*Math.PI*r;
   app.innerHTML=`<div class="bar top rbar"><div class="brand">Med QBank<small>Test #${b.no} results</small></div><div class="spacer"></div><button class="ibtn" data-act="theme" aria-label="Dark mode" title="Dark mode">${I.theme()}</button><button class="btn" style="background:#fff" data-act="home">Back to dashboard</button></div>
   <div class="home ap"><div class="homein">
    ${auto?'<div class="card" style="border-color:#f1c40f"><b>Time is up.</b> The block ended automatically and unanswered questions were marked as omitted.</div>':''}
    <div class="card"><div class="score">
      <svg class="ring" viewBox="0 0 110 110" role="img" aria-label="${pc}% correct"><circle cx="55" cy="55" r="${r}" class="track" fill="none" stroke="#e6e9f0" stroke-width="12"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="${pc<60?'#d23a2f':pc<80?'#e0a100':'#2e9b3e'}" stroke-width="12" stroke-dasharray="${C*pc/100} ${C}" transform="rotate(-90 55 55)" stroke-linecap="round"/><text x="55" y="61" text-anchor="middle" font-size="22" font-weight="700" fill="#1d1f24">${pc}%</text></svg>
-     <div class="kpis" style="flex:1;min-width:260px"><div class="kpi"><b style="color:var(--ok)">${c}</b><span>Correct</span></div><div class="kpi"><b style="color:var(--bad)">${n-c-om}</b><span>Incorrect</span></div><div class="kpi"><b>${om}</b><span>Omitted</span></div><div class="kpi"><b>${fmtMS(b.elapsed/n).replace(' mins,','m').replace(' secs','s')}</b><span>Average time per question</span></div></div>
+     <div class="kpis" style="flex:1;min-width:260px"><div class="kpi"><b style="color:var(--ok)">${c}</b><span>Correct</span></div><div class="kpi"><b style="color:var(--bad)">${ns-c-om}</b><span>Incorrect</span></div><div class="kpi"><b>${om}</b><span>Omitted</span></div>${nx?`<div class="kpi"><b>${nx}</b><span>Excluded from score</span></div>`:''}<div class="kpi"><b>${fmtMS(b.elapsed/n).replace(' mins,','m').replace(' secs','s')}</b><span>Average time per question</span></div></div>
    </div>
    <div class="gen" style="margin-top:14px"><button class="btn pri" data-review="${b.no}">Review all questions</button>${n-c?`<button class="btn" data-reviewbad="${b.no}">Review incorrect and omitted</button>`:''}</div></div>
    <div class="card"><h2>Question breakdown</h2><div class="tblwrap"><table class="tests reslist"><thead><tr><th>#</th><th>Question Id</th><th>Lecture</th><th>Flashcard section</th><th>Result</th><th>Time</th><th></th></tr></thead><tbody>
-   ${b.qs.map((x,i)=>{const q=BY[x.id];const res=x.sel==null?'om':isOk(x)?'ok':'bad';return `<tr><td class="num">${i+1}</td><td class="num">${q.id}</td><td>${LECT[q.l].short}</td><td>${esc(q.sec||q.t)}</td><td class="r-${res}">${{ok:'Correct',bad:'Incorrect',om:'Omitted'}[res]}</td><td class="num">${fmt(x.t).slice(3)}</td><td><button class="linkb" data-open="${i}">Open</button></td></tr>`}).join('')}
+   ${b.qs.map((x,i)=>{const q=BY[x.id];const res=x.sel==null?'om':isOk(x)?'ok':'bad';return `<tr><td class="num">${i+1}</td><td class="num">${q.id}</td><td>${LECT[q.l].short}</td><td>${esc(q.sec||q.t)}</td><td class="r-${res}">${{ok:'Correct',bad:'Incorrect',om:'Omitted'}[res]}${EXQ(x.id)?' <span class="hint">(excluded)</span>':''}</td><td class="num">${fmt(x.t).slice(3)}</td><td><button class="linkb" data-open="${i}">Open</button></td></tr>`}).join('')}
    </tbody></table></div></div>
    <div class="card revcard">${reviseHTML(b)}</div>
   </div></div>`;
@@ -1435,6 +1441,7 @@ function mergeProgress(o){
     S.seq=Math.max(S.seq||0,...S.blocks.map(x=>x.no),0)+1;b.no=S.seq;S.blocks.push(b);nb++});
   S.blocks.sort((a,b)=>a.created-b.created);
   for(const id in o.flags||{})if(o.flags[id])S.flags[id]=true;
+  for(const id in o.ex||{})if(o.ex[id]&&!(id in S.ex))S.ex[id]=true;
   for(const id in o.notes||{})if(o.notes[id]&&!S.notes[id])S.notes[id]=o.notes[id];
   if(wasEmpty&&o.prefs)S.prefs=Object.assign(S.prefs,o.prefs);   // a fresh copy takes on your lecture/topic selections
   save();return {added,nb};
@@ -1482,6 +1489,7 @@ app.addEventListener('click',e=>{
     case 'nav':navOpen=!navOpen;return render();
     case 'prev':return go(B.idx-1);
     case 'next':return go(B.idx+1);
+    case 'exq':{const id=B.qs[B.idx].id;S.ex[id]=!EXQ(id);save();return render()}
     case 'flag':{const id=B.qs[B.idx].id;S.flags[id]=!S.flags[id];if(!S.flags[id])delete S.flags[id];save();return render()}
     case 'submit':return submit();
     case 'hideans':S.prefs.hideAns=!S.prefs.hideAns;SHOWN.clear();save();return render();
