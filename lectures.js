@@ -9,7 +9,7 @@ QB.reg([
 "short": "Intro to Anatomy",
 "by": "Anatomy team (Hosam Eldeen Mohammed et al.)",
 "n": 130,
-"v": "103e8cec",
+"v": "2217c4f7",
 "file": "data/L03.js",
 "fig": "fig/00_intro_anatomy",
 "ref": [],
@@ -69,8 +69,7 @@ QB.reg([
 "Anatomy in Clinical Practice": {
 "Clinical anatomy": 3
 }
-},
-"pics": "data/P03.js"
+}
 },
 {
 "k": 4,
@@ -81,7 +80,7 @@ QB.reg([
 "short": "Embryology",
 "by": "Olivia France",
 "n": 130,
-"v": "51a6ffb7",
+"v": "f8253e16",
 "file": "data/L04.js",
 "fig": "fig/01_embryology",
 "ref": [],
@@ -444,7 +443,7 @@ QB.reg([
 "short": "Learning",
 "by": "Dr Michael Wilde",
 "n": 129,
-"v": "8018000f",
+"v": "862e6e9d",
 "file": "data/L08.js",
 "fig": "fig/08_learning_v2",
 "ref": [
@@ -638,7 +637,7 @@ QB.reg([
 "short": "Skeletal System",
 "by": "Vanessa Nhara",
 "n": 139,
-"v": "7748d641",
+"v": "790a8791",
 "file": "data/L10.js",
 "fig": "fig/11a_skeletal_system",
 "ref": [],
@@ -1161,7 +1160,7 @@ QB.reg([
 "short": "Nervous System I",
 "by": "Joel Petch",
 "n": 132,
-"v": "88d62ea2",
+"v": "1cb63414",
 "file": "data/L01.js",
 "fig": "fig",
 "ref": [
@@ -1275,7 +1274,7 @@ QB.reg([
 "short": "Cell Types and Tissues",
 "by": "Athina Mylona",
 "n": 109,
-"v": "43c5aa9b",
+"v": "9b496454",
 "file": "data/L15.js",
 "fig": "fig/18b_cell_types_tissues",
 "ref": [
@@ -1396,7 +1395,7 @@ QB.reg([
 "short": "Nervous System II",
 "by": "Joel Petch",
 "n": 126,
-"v": "ea424915",
+"v": "7250d9bd",
 "file": "data/L02.js",
 "fig": "fig",
 "ref": [
@@ -1854,7 +1853,7 @@ QB.reg([
 "short": "Physiology and Ions",
 "by": "K. Leslie",
 "n": 118,
-"v": "7f0f27a5",
+"v": "8a80b5fc",
 "file": "data/L19.js",
 "fig": "fig/22_physiology_cell_ions",
 "ref": [
@@ -2106,7 +2105,7 @@ QB.reg([
 "short": "Health Psychology",
 "by": "Dr Katie Cartledge",
 "n": 118,
-"v": "8182cfb1",
+"v": "0c0b2e24",
 "file": "data/L22.js",
 "fig": "fig/24b_health_psychology",
 "ref": [
@@ -2242,7 +2241,7 @@ QB.reg([
 "short": "Human Genome",
 "by": "Dr Athina Mylona",
 "n": 126,
-"v": "2ecb5f55",
+"v": "dc064b1a",
 "file": "data/L23.js",
 "fig": "fig/25_human_genome",
 "ref": [
@@ -2345,7 +2344,7 @@ QB.reg([
 "short": "DNA and Inheritance",
 "by": "Dr Athina Mylona",
 "n": 123,
-"v": "c8101921",
+"v": "c7730cc7",
 "file": "data/L24.js",
 "fig": "fig/27_dna_inheritance",
 "ref": [
@@ -2459,7 +2458,7 @@ QB.reg([
 "short": "Gene Expression",
 "by": "Dr Athina Mylona",
 "n": 125,
-"v": "dd7552ae",
+"v": "b000653c",
 "file": "data/L25.js",
 "fig": "fig/28_gene_expression",
 "ref": [
@@ -2629,7 +2628,7 @@ QB.reg([
 "short": "Protein Structure",
 "by": "Dr Kris Leslie",
 "n": 126,
-"v": "825dc522",
+"v": "26ed76e6",
 "file": "data/L26.js",
 "fig": "fig/29_protein_structure",
 "ref": [
@@ -2795,7 +2794,7 @@ QB.reg([
 "short": "Cell Signalling I",
 "by": "Dr Ana Correia de Oliveira",
 "n": 122,
-"v": "1732dc25",
+"v": "52726be6",
 "file": "data/L27.js",
 "fig": "fig/30_cell_signalling_1",
 "ref": [
@@ -2905,7 +2904,7 @@ QB.reg([
 "short": "Cell Signalling II",
 "by": "Dr Ana Correia de Oliveira",
 "n": 125,
-"v": "3bd95f7b",
+"v": "75739d65",
 "file": "data/L28.js",
 "fig": "fig/31_cell_signalling_2",
 "ref": [
@@ -3020,7 +3019,7 @@ QB.reg([
 "short": "Pharmacology",
 "by": "Dr Soban Sadiq",
 "n": 109,
-"v": "d1704548",
+"v": "c99c5983",
 "file": "data/L29.js",
 "fig": "fig/32_fundamentals_pharmacology",
 "ref": [
@@ -3137,7 +3136,7 @@ QB.reg([
 "short": "Drug Action",
 "by": "Dr Ana Correia de Oliveira",
 "n": 130,
-"v": "e84246cc",
+"v": "0c464a29",
 "file": "data/L30.js",
 "fig": "fig/33_mechanisms_drug_action",
 "ref": [
@@ -3276,7 +3275,7 @@ QB.reg([
 "short": "Neurotransmitters",
 "by": "Dr Ana Correia de Oliveira",
 "n": 130,
-"v": "e0a66888",
+"v": "a420bbe7",
 "file": "data/L31.js",
 "fig": "fig/34_neurotransmitters",
 "ref": [
@@ -3396,7 +3395,7 @@ QB.reg([
 "short": "Neuronal Signalling",
 "by": "Dr Kris Leslie",
 "n": 129,
-"v": "f2f62606",
+"v": "2b12aa18",
 "file": "data/L32.js",
 "fig": "fig/35_neuronal_signalling",
 "ref": [
@@ -3498,7 +3497,7 @@ QB.reg([
 "short": "NMJ to Myocyte",
 "by": "Dr Kris Leslie",
 "n": 138,
-"v": "588568c1",
+"v": "6101bf44",
 "file": "data/L33.js",
 "fig": "fig/36_nmj_to_myocyte",
 "ref": [
@@ -3962,7 +3961,7 @@ QB.reg([
 "short": "Intro to Immunity",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "05a59fe0",
+"v": "7db36ec0",
 "file": "data/L36.js",
 "fig": "fig/39_intro_immunity",
 "ref": [
@@ -4109,7 +4108,7 @@ QB.reg([
 "short": "B Cells and Antibodies",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "30213c6a",
+"v": "565238e6",
 "file": "data/L37.js",
 "fig": "fig/40_b_cells_antibodies",
 "ref": [],
@@ -4207,7 +4206,7 @@ QB.reg([
 "short": "T Cells",
 "by": "Dr Alice Tirnoveanu",
 "n": 127,
-"v": "95cc00c1",
+"v": "dc9f4024",
 "file": "data/L38.js",
 "fig": "fig/41_t_cells_acquired_immunity",
 "ref": [],
@@ -4294,7 +4293,7 @@ QB.reg([
 "short": "Commensalism",
 "by": "Dr Kris Leslie",
 "n": 130,
-"v": "0d35bafa",
+"v": "77513ce1",
 "file": "data/L39.js",
 "fig": "fig/43_commensalism_pathogenesis",
 "ref": [],
@@ -4608,7 +4607,7 @@ QB.reg([
 "short": "Clinical Pathology",
 "by": "Dr Athina Mylona",
 "n": 129,
-"v": "50dce846",
+"v": "aac6e9dc",
 "file": "data/L42.js",
 "fig": "fig/45_clinical_pathology",
 "ref": [],
@@ -4963,7 +4962,7 @@ QB.reg([
 "short": "Screening",
 "by": "Jinelle Ramlackhansingh",
 "n": 130,
-"v": "a4871bb9",
+"v": "b8eeb042",
 "file": "data/L46.js",
 "fig": "fig/49_screening",
 "ref": [],
@@ -5156,7 +5155,7 @@ QB.reg([
 "short": "Molecular Biology of Cancer",
 "by": "Dr Carol M. Trim",
 "n": 130,
-"v": "359495ec",
+"v": "5c91537e",
 "file": "data/L48.js",
 "fig": "fig/51_molecular_biology_cancer",
 "ref": [],
@@ -5234,7 +5233,162 @@ QB.reg([
 "Multistep carcinogenesis": 1
 }
 }
+},
+{
+"k": 101,
+"mod": "HLB",
+"slug": "hlb03_thorax_pleura_lungs",
+"code": "HLB Lecture 3",
+"title": "The Thorax, Pleura and Lungs",
+"short": "Thorax, Pleura and Lungs",
+"by": "Dr Hosam Eldeen Mohammed",
+"n": 176,
+"v": "8aac1df1",
+"file": "data/L101.js",
+"fig": "fig/hlb03_thorax_pleura_lungs",
+"ref": [],
+"topics": [
+"Layers of the Thoracic Wall",
+"Intercostal Muscles and Neurovascular Bundle",
+"Intercostal Vessels and Nerves",
+"Muscles of Respiration",
+"The Diaphragm",
+"Mechanics of Inspiration",
+"Accessory Muscles of Inspiration",
+"Winged Scapula",
+"Pleura and Pleural Cavity",
+"Trachea and Left Main Bronchus",
+"Lobes, Root and Impressions of the Lungs",
+"Auscultation and Surface Anatomy",
+"Bronchial Tree",
+"Blood Supply of the Lungs",
+"Nerve Supply of the Pleura and Lungs"
+],
+"mig": {
+"Layers of the Thoracic Wall": {
+"Thoracic wall layers": 2,
+"Diaphragm": 1,
+"Thoracic wall bones": 1,
+"Thoracic wall fascia": 1,
+"Pleura": 3,
+"Layers of the thoracic wall": 1
+},
+"Intercostal Muscles and Neurovascular Bundle": {
+"Neurovascular bundle": 3,
+"Intercostal muscle actions": 2,
+"Intercostal muscles": 1,
+"Chest drain safety": 1,
+"Intercostal neurovascular bundle": 1
+},
+"Intercostal Vessels and Nerves": {
+"Intercostal veins": 3,
+"Azygos system": 1,
+"Intercostal arteries": 3,
+"Intercostal nerves": 4,
+"Scalenes": 1,
+"Pleura innervation": 1,
+"Venous drainage of the chest wall": 1,
+"Arterial supply of the chest wall": 1,
+"Intercostal and subcostal nerves": 1,
+"Innervation of the pleura": 1
+},
+"Muscles of Respiration": {
+"Muscles of respiration": 5,
+"Accessory muscles of respiration": 1
+},
+"Auscultation and Surface Anatomy": {
+"Costodiaphragmatic recess": 1,
+"Lung lobes": 1,
+"Auscultation": 3,
+"Surface anatomy": 3,
+"Fissure surface anatomy": 3,
+"Auscultation and lobes": 1,
+"Auscultation of the lungs": 1,
+"Surface anatomy of lung fissures": 1
+},
+"The Diaphragm": {
+"Costodiaphragmatic recess": 2,
+"Costophrenic angle": 1,
+"Diaphragm innervation": 1,
+"Diaphragm openings": 2,
+"Diaphragm attachments": 2,
+"Diaphragm blood supply": 1,
+"Pleural effusion": 2,
+"Surface anatomy": 1,
+"Openings of the diaphragm": 1,
+"Chest X-ray costophrenic angles": 1
+},
+"Pleura and Pleural Cavity": {
+"Costophrenic angle": 1,
+"Thoracic compartments": 2,
+"Pleural collections": 5,
+"Pleural effusion": 1,
+"Parts of the parietal pleura": 2,
+"Pleural reflections": 2,
+"Pleural recesses": 2,
+"Pleura embryology": 1,
+"Pleural fluid": 1,
+"Pleural sleeve": 1
+},
+"Mechanics of Inspiration": {
+"Mechanics of inspiration": 4,
+"Phrenic nerve injury": 1,
+"Intercostal muscle actions": 1,
+"Phrenic nerve and diaphragm": 1
+},
+"Accessory Muscles of Inspiration": {
+"Scalenes": 5,
+"Accessory muscles": 5,
+"Long thoracic nerve": 1,
+"Scalene muscles and relations": 1,
+"Sternocleidomastoid innervation": 1
+},
+"Winged Scapula": {
+"Winged scapula": 6,
+"Long thoracic nerve": 1,
+"Axillary surgery": 1,
+"Long thoracic nerve injury": 1
+},
+"Trachea and Left Main Bronchus": {
+"Trachea": 2,
+"Trachea relations": 6,
+"Left main bronchus": 4,
+"Main bronchi": 1,
+"Thyroid surgery": 1,
+"Left atrial enlargement": 1,
+"Relations of the trachea": 1,
+"Relations of the left main bronchus": 1,
+"Inhaled foreign body": 1
+},
+"Lobes, Root and Impressions of the Lungs": {
+"Lung lobes": 2,
+"Root of the lung": 5,
+"Left hilum": 1,
+"Right lung impressions": 3,
+"Left lung impressions": 5,
+"Lung surfaces": 1,
+"Hilum of the left lung": 1,
+"Left lung: cardiac notch and lingula": 1,
+"Lung surfaces and borders": 1
+},
+"Bronchial Tree": {
+"Bronchial tree": 4,
+"Bronchopulmonary segments": 4,
+"Segmentectomy": 1,
+"Bronchial tree numbers": 1
+},
+"Blood Supply of the Lungs": {
+"Lung circulation": 6,
+"Pulmonary vs bronchial circulation": 1,
+"Bronchial circulation": 2,
+"Bronchial veins": 1
+},
+"Nerve Supply of the Pleura and Lungs": {
+"Pleura innervation": 2,
+"Lung innervation": 1
+}
+}
 }
 ]);
 QB.vids={"v": "e24be1bf", "list": [{"f": "vid/nervous_system.mp4", "k": [1, 2], "d": 1396}, {"f": "vid/embryology.mp4", "k": [4], "d": 991}, {"f": "vid/perspectives_on_health.mp4", "k": [5], "d": 1050}, {"f": "vid/language_development.mp4", "k": [7], "d": 888}, {"f": "vid/learning.mp4", "k": [8], "d": 911}, {"f": "vid/circulatory_system.mp4", "k": [9], "d": 1231}, {"f": "vid/skeletal_system.mp4", "k": [10], "d": 1235}, {"f": "vid/muscular_system.mp4", "k": [11], "d": 1181}, {"f": "vid/intellectual_development.mp4", "k": [12], "d": 1205}, {"f": "vid/imaging.mp4", "k": [13], "d": 1148}, {"f": "vid/microscopic_anatomy.mp4", "k": [14], "d": 1084}, {"f": "vid/cell_types_tissues.mp4", "k": [15], "d": 1182}, {"f": "vid/principles_of_skin.mp4", "k": [16], "d": 1229}, {"f": "vid/body_cavities.mp4", "k": [17], "d": 908}, {"f": "vid/molecular_cell_biology.mp4", "k": [18], "d": 945}, {"f": "vid/physiology_cell_ions.mp4", "k": [19], "d": 1216}, {"f": "vid/cells_organelles.mp4", "k": [20], "d": 1099}, {"f": "vid/health_psychology.mp4", "k": [22], "d": 1256}, {"f": "vid/human_genome.mp4", "k": [23], "d": 1109}, {"f": "vid/dna_inheritance.mp4", "k": [24], "d": 1016}, {"f": "vid/gene_expression.mp4", "k": [25], "d": 1080}, {"f": "vid/protein_structure.mp4", "k": [26], "d": 1076}, {"f": "vid/cell_signalling.mp4", "k": [27, 28], "d": 1248}, {"f": "vid/fundamentals_pharmacology.mp4", "k": [29], "d": 1036}, {"f": "vid/mechanisms_drug_action.mp4", "k": [30], "d": 1094}, {"f": "vid/neurotransmitters.mp4", "k": [31], "d": 1246}, {"f": "vid/neuronal_signalling.mp4", "k": [32], "d": 1013}, {"f": "vid/nmj_to_myocyte.mp4", "k": [33], "d": 1085}, {"f": "vid/infection_bacteria.mp4", "k": [34], "d": 1369}, {"f": "vid/viruses.mp4", "k": [35], "d": 1216}, {"f": "vid/intro_immunity.mp4", "k": [36], "d": 1071}, {"f": "vid/b_cells_antibodies.mp4", "k": [37], "d": 1138}, {"f": "vid/t_cells_acquired_immunity.mp4", "k": [38], "d": 1016}, {"f": "vid/commensalism_pathogenesis.mp4", "k": [39], "d": 1237}, {"f": "vid/lab_microbiology.mp4", "k": [40], "d": 1267}, {"f": "vid/antimicrobial_therapy.mp4", "k": [41], "d": 1276}, {"f": "vid/clinical_pathology.mp4", "k": [42], "d": 762}, {"f": "vid/cell_injury.mp4", "k": [43], "d": 1126}, {"f": "vid/body_response_injury.mp4", "k": [44], "d": 1365}, {"f": "vid/body_recovery_injury.mp4", "k": [45], "d": 1380}, {"f": "vid/screening.mp4", "k": [46], "d": 1215}, {"f": "vid/neoplasia.mp4", "k": [47], "d": 1256}, {"f": "vid/molecular_biology_cancer.mp4", "k": [48], "d": 1182}]};
-QB.aktV="152e0735";
+QB.aktV="96f8d172";
