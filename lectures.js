@@ -2458,7 +2458,7 @@ QB.reg([
 "short": "Gene Expression",
 "by": "Dr Athina Mylona",
 "n": 125,
-"v": "b000653c",
+"v": "bb8a1751",
 "file": "data/L25.js",
 "fig": "fig/28_gene_expression",
 "ref": [
@@ -3136,7 +3136,7 @@ QB.reg([
 "short": "Drug Action",
 "by": "Dr Ana Correia de Oliveira",
 "n": 130,
-"v": "0c464a29",
+"v": "47d1673e",
 "file": "data/L30.js",
 "fig": "fig/33_mechanisms_drug_action",
 "ref": [
@@ -5243,7 +5243,7 @@ QB.reg([
 "short": "Thorax, Pleura and Lungs",
 "by": "Dr Hosam Eldeen Mohammed",
 "n": 176,
-"v": "8aac1df1",
+"v": "677b5f33",
 "file": "data/L101.js",
 "fig": "fig/hlb03_thorax_pleura_lungs",
 "ref": [],
@@ -5390,5 +5390,5 @@ QB.reg([
 }
 }
 ]);
-QB.vids={"v": "e24be1bf", "list": [{"f": "vid/nervous_system.mp4", "k": [1, 2], "d": 1396}, {"f": "vid/embryology.mp4", "k": [4], "d": 991}, {"f": "vid/perspectives_on_health.mp4", "k": [5], "d": 1050}, {"f": "vid/language_development.mp4", "k": [7], "d": 888}, {"f": "vid/learning.mp4", "k": [8], "d": 911}, {"f": "vid/circulatory_system.mp4", "k": [9], "d": 1231}, {"f": "vid/skeletal_system.mp4", "k": [10], "d": 1235}, {"f": "vid/muscular_system.mp4", "k": [11], "d": 1181}, {"f": "vid/intellectual_development.mp4", "k": [12], "d": 1205}, {"f": "vid/imaging.mp4", "k": [13], "d": 1148}, {"f": "vid/microscopic_anatomy.mp4", "k": [14], "d": 1084}, {"f": "vid/cell_types_tissues.mp4", "k": [15], "d": 1182}, {"f": "vid/principles_of_skin.mp4", "k": [16], "d": 1229}, {"f": "vid/body_cavities.mp4", "k": [17], "d": 908}, {"f": "vid/molecular_cell_biology.mp4", "k": [18], "d": 945}, {"f": "vid/physiology_cell_ions.mp4", "k": [19], "d": 1216}, {"f": "vid/cells_organelles.mp4", "k": [20], "d": 1099}, {"f": "vid/health_psychology.mp4", "k": [22], "d": 1256}, {"f": "vid/human_genome.mp4", "k": [23], "d": 1109}, {"f": "vid/dna_inheritance.mp4", "k": [24], "d": 1016}, {"f": "vid/gene_expression.mp4", "k": [25], "d": 1080}, {"f": "vid/protein_structure.mp4", "k": [26], "d": 1076}, {"f": "vid/cell_signalling.mp4", "k": [27, 28], "d": 1248}, {"f": "vid/fundamentals_pharmacology.mp4", "k": [29], "d": 1036}, {"f": "vid/mechanisms_drug_action.mp4", "k": [30], "d": 1094}, {"f": "vid/neurotransmitters.mp4", "k": [31], "d": 1246}, {"f": "vid/neuronal_signalling.mp4", "k": [32], "d": 1013}, {"f": "vid/nmj_to_myocyte.mp4", "k": [33], "d": 1085}, {"f": "vid/infection_bacteria.mp4", "k": [34], "d": 1369}, {"f": "vid/viruses.mp4", "k": [35], "d": 1216}, {"f": "vid/intro_immunity.mp4", "k": [36], "d": 1071}, {"f": "vid/b_cells_antibodies.mp4", "k": [37], "d": 1138}, {"f": "vid/t_cells_acquired_immunity.mp4", "k": [38], "d": 1016}, {"f": "vid/commensalism_pathogenesis.mp4", "k": [39], "d": 1237}, {"f": "vid/lab_microbiology.mp4", "k": [40], "d": 1267}, {"f": "vid/antimicrobial_therapy.mp4", "k": [41], "d": 1276}, {"f": "vid/clinical_pathology.mp4", "k": [42], "d": 762}, {"f": "vid/cell_injury.mp4", "k": [43], "d": 1126}, {"f": "vid/body_response_injury.mp4", "k": [44], "d": 1365}, {"f": "vid/body_recovery_injury.mp4", "k": [45], "d": 1380}, {"f": "vid/screening.mp4", "k": [46], "d": 1215}, {"f": "vid/neoplasia.mp4", "k": [47], "d": 1256}, {"f": "vid/molecular_biology_cancer.mp4", "k": [48], "d": 1182}]};
+QB.vids={"v": "0ca50457", "list": [{"f": "vid/nervous_system.mp4", "k": [1, 2], "d": 1396}, {"f": "vid/embryology.mp4", "k": [4], "d": 991}, {"f": "vid/perspectives_on_health.mp4", "k": [5], "d": 1050}, {"f": "vid/language_development.mp4", "k": [7], "d": 888}, {"f": "vid/learning.mp4", "k": [8], "d": 911}, {"f": "vid/circulatory_system.mp4", "k": [9], "d": 1231}, {"f": "vid/skeletal_system.mp4", "k": [10], "d": 1235}, {"f": "vid/muscular_system.mp4", "k": [11], "d": 1181}, {"f": "vid/intellectual_development.mp4", "k": [12], "d": 1205}, {"f": "vid/imaging.mp4", "k": [13], "d": 1148}, {"f": "vid/microscopic_anatomy.mp4", "k": [14], "d": 1084}, {"f": "vid/cell_types_tissues.mp4", "k": [15], "d": 1182}, {"f": "vid/principles_of_skin.mp4", "k": [16], "d": 1229}, {"f": "vid/body_cavities.mp4", "k": [17], "d": 908}, {"f": "vid/molecular_cell_biology.mp4", "k": [18], "d": 945}, {"f": "vid/physiology_cell_ions.mp4", "k": [19], "d": 1216}, {"f": "vid/cells_organelles.mp4", "k": [20], "d": 1099}, {"f": "vid/health_psychology.mp4", "k": [22], "d": 1256}, {"f": "vid/human_genome.mp4", "k": [23], "d": 1109}, {"f": "vid/dna_inheritance.mp4", "k": [24], "d": 1016}, {"f": "vid/gene_expression.mp4", "k": [25], "d": 1080}, {"f": "vid/protein_structure.mp4", "k": [26], "d": 1076}, {"f": "vid/cell_signalling.mp4", "k": [27, 28], "d": 1248}, {"f": "vid/fundamentals_pharmacology.mp4", "k": [29], "d": 1036}, {"f": "vid/mechanisms_drug_action.mp4", "k": [30], "d": 1094}, {"f": "vid/neurotransmitters.mp4", "k": [31], "d": 1246}, {"f": "vid/neuronal_signalling.mp4", "k": [32], "d": 1013}, {"f": "vid/nmj_to_myocyte.mp4", "k": [33], "d": 1085}, {"f": "vid/infection_bacteria.mp4", "k": [34], "d": 1369}, {"f": "vid/viruses.mp4", "k": [35], "d": 1216}, {"f": "vid/intro_immunity.mp4", "k": [36], "d": 1071}, {"f": "vid/b_cells_antibodies.mp4", "k": [37], "d": 1138}, {"f": "vid/t_cells_acquired_immunity.mp4", "k": [38], "d": 1016}, {"f": "vid/commensalism_pathogenesis.mp4", "k": [39], "d": 1237}, {"f": "vid/lab_microbiology.mp4", "k": [40], "d": 1267}, {"f": "vid/antimicrobial_therapy.mp4", "k": [41], "d": 1276}, {"f": "vid/clinical_pathology.mp4", "k": [42], "d": 762}, {"f": "vid/cell_injury.mp4", "k": [43], "d": 1126}, {"f": "vid/body_response_injury.mp4", "k": [44], "d": 1365}, {"f": "vid/body_recovery_injury.mp4", "k": [45], "d": 1380}, {"f": "vid/screening.mp4", "k": [46], "d": 1215}, {"f": "vid/neoplasia.mp4", "k": [47], "d": 1256}, {"f": "vid/molecular_biology_cancer.mp4", "k": [48], "d": 1182}, {"f": "vid/hlb_thorax_pleura_lungs.mp4", "k": [101], "d": 1123}]};
 QB.aktV="96f8d172";
