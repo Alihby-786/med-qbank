@@ -153,7 +153,7 @@ const PS=(function(){
     od.blocks.forEach(b=>{const i=idx.get(key(b));
       if(i==null){const c=JSON.parse(JSON.stringify(b));if(nos.has(c.no))c.no=++seq;nos.add(c.no);o.blocks.push(c)}
       else if(done(b)>done(o.blocks[i]))o.blocks[i]=Object.assign(JSON.parse(JSON.stringify(b)),{no:o.blocks[i].no})});
-    o.blocks.sort((x,y)=>(x.created||0)-(y.created||0));o.seq=seq;o.ts=Math.max(a.ts||0,b.ts||0);return o}
+    o.blocks.sort((x,y)=>(x.created||0)-(y.created||0));o.seq=seq;o.ts=Math.max(a.ts||0,b.ts||0);return dropJunk(o)}
   const url=uid=>`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/progress/${uid}`;
   async function pack(s){const j=JSON.stringify(s);
     if(window.CompressionStream){try{const u=new Uint8Array(await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
@@ -386,7 +386,11 @@ async function copyText(t){try{await navigator.clipboard.writeText(t);return tru
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;e.preventDefault();e.stopPropagation();const ok=await copyText(b.dataset.copy);const o=b.dataset.lab||b.textContent;b.dataset.lab=o;b.textContent=ok?'Copied ✓':'Select and copy';setTimeout(()=>{b.textContent=o},1400)},true);
 const LET='ABCDE', RNKB='';  // Ali's RemNote knowledge base
 const KEY='neuro-qbank-v1';
-let S=load();
+/* Attempts that never happened (Ali, 13 Dec 2026): a 120-question HLB test started and ended unanswered at 13:18 made 120 HLB questions
+   look used. Its attempts (block 1797167907458) are dropped at every load and after every cloud merge, so the union merge cannot bring them back. */
+const DROP_B={1797167907458:1};
+function dropJunk(s){if(!s||!s.hist)return s;for(const q in s.hist){const h=s.hist[q];if(!Array.isArray(h)||!h.some(x=>x&&DROP_B[x.b]))continue;const k=h.filter(x=>!(x&&DROP_B[x.b]));if(k.length)s.hist[q]=k;else delete s.hist[q]}return s}
+let S=dropJunk(load());
 function load(){let s=null,m=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   /* safety net: every save is also kept in this window's sessionStorage (survives a reload). If a reload ever finds
      OLDER progress in localStorage (e.g. an old Mac app putting back its launch-time copy), the newer one wins. */
@@ -576,7 +580,7 @@ function renderHome(){
     <div class="kpi"><b>${o.used}<span style="font-size:15px;color:var(--muted)"> / ${ALL.length}</span></b><span>Questions used</span></div>
     <div class="kpi"><b>${o.att?Math.round(o.ok/o.att*100):0}%</b><span>Correct across all attempts</span></div>
     <div class="kpi"><b>${ALL.length-o.used}</b><span>Unused questions left</span></div>
-    <div class="kpi"><b>${Object.values(S.flags).filter(Boolean).length}</b><span>Marked for review</span></div>
+    <div class="kpi"><b>${Object.keys(S.flags).filter(id=>S.flags[id]&&BY[id]&&modOf(BY[id].l)===MOD).length}</b><span>Marked for review</span></div>
    </div>
    ${learnCard()}
    ${trkCard()}
@@ -1671,17 +1675,58 @@ function guidesCard(){
    <div class="gdgrid">${LX.data[MOD].lects.map(L=>{const p=pos[L.slug];return `<button class="gdtile" data-gd="${esc(L.slug)}"><span class="gdth" style="background-image:url(learn/${L.slug}/g01.jpg)"></span>
      <span class="tx"><b>${esc(L.title)}</b><span>${esc(L.code)} · ${L.pages.length} pages${p&&p>1?' · page '+p:''}</span></span></button>`}).join('')}</div></div>`}
 
-function trkNumbers(){
+/* Card counts match RemNote (Ali, 13 Dec 2026): a row is one rem's text cards or its image-occlusion boxes;
+   c[8] = cards in the row, c[9] = cards remembered at least once, c[10] = 1 for image occlusion. */
+const cN=cs=>cs.reduce((a,c)=>a+(c[8]||1),0),cL=cs=>cs.reduce((a,c)=>a+(c[9]!=null?c[9]:c[4]?1:0),0);
+const cSplit=cs=>{const o=cs.filter(c=>c[10]),t=cs.filter(c=>!c[10]);return o.length?` (${cN(t)} flashcards + ${cN(o)} image occlusion)`:''};
+/* Resets (Ali, 13 Dec 2026): My progress can start again for everything, a lecture or one section, for flashcards, questions or both.
+   A reset only moves the point My progress counts from (qb-trk-reset = {'*'|lectId|lectId+'|'+secId: {fc: s, qs: s}}, plus T.reset for every copy);
+   RemNote reviews and Med QBank answers are kept, so nothing else changes and a reset can be undone. */
+const trkR=()=>lxGet('qb-trk-reset',{});
+function trkSince(lid,sid,kind){const R=trkR(),T=LX.trk&&LX.trk[MOD],f=k=>(R[k]&&R[k][kind])||0;return Math.max(T&&T.reset||0,f('*'),lid?f(lid):0,sid?f(lid+'|'+sid):0)}
+function cSt(c,t){if(!t||!c[11])return{g:c[3],l:c[9]!=null?c[9]:c[4]?1:0,last:c[5]};
+  const rv=c[11].filter(r=>r[0]>=t),ok=new Set(rv.filter(r=>r[1]!=null&&r[1]>=1).map(r=>r[2]));return{g:rv.length,l:ok.size,last:rv.length?rv[rv.length-1][0]:0}}
+function qSt(list){let u=0,c=0,rep=0;list.forEach(([id,t])=>{const h=(S.hist[id]||[]).filter(a=>(a.ts||0)>=t*1000);if(h.length){u++;if(h[h.length-1].c)c++;if(h.length>1)rep++}});return{n:list.length,u,c,rep}}
+function trkCalc(){
   const T=LX.trk&&LX.trk[MOD];if(!T)return null;
-  let cards=0,learnt=0,goes=0;T.lects.forEach(l=>l.secs.forEach(s=>s.cards.forEach(c=>{cards++;goes+=c[3];if(c[4])learnt++})));
-  const ids=ALL.filter(q=>modOf(q.l)===MOD).map(q=>q.id),qs=qStat(ids);
-  return{T,cards,learnt,goes,qs}}
+  const qByT={};ALL.filter(q=>modOf(q.l)===MOD).forEach(q=>{(qByT[q.l+'|'+q.t]=qByT[q.l+'|'+q.t]||[]).push(q.id)});
+  let cards=0,learnt=0,goes=0;const allQ=[],seen=new Set(),all=[];
+  const lects=T.lects.map(l=>{const inSec=new Set();
+    const secs=l.secs.map(s=>{const t=trkSince(l.id,s.id,'fc'),st=s.cards.map(c=>cSt(c,t)),tq=trkSince(l.id,s.id,'qs');
+      const ids=l.keys.flatMap(k=>qByT[k+'|'+s.name.replace(/​/g,'').trim()]||[]);ids.forEach(id=>inSec.add(id));
+      const ql=ids.map(id=>[id,tq]);
+      return{s,st,n:cN(s.cards),l:st.reduce((a,x)=>a+x.l,0),g:st.reduce((a,x)=>a+x.g,0),last:Math.max(0,...st.map(x=>x.last)),ql,q:qSt(ql)}});
+    const tl=trkSince(l.id,null,'qs'),ql=secs.flatMap(x=>x.ql).concat(ALL.filter(q=>l.keys.includes(q.l)&&!inSec.has(q.id)).map(q=>[q.id,tl]));
+    ql.forEach(x=>{seen.add(x[0]);allQ.push(x)});all.push(...l.secs.flatMap(s=>s.cards));
+    const L={l,secs,n:secs.reduce((a,x)=>a+x.n,0),lt:secs.reduce((a,x)=>a+x.l,0),g:secs.reduce((a,x)=>a+x.g,0),ql,q:qSt(ql)};
+    cards+=L.n;learnt+=L.lt;goes+=L.g;return L});
+  const tg=trkSince(null,null,'qs');ALL.filter(q=>modOf(q.l)===MOD&&!seen.has(q.id)).forEach(q=>allQ.push([q.id,tg]));
+  return{T,lects,cards,learnt,goes,qs:qSt(allQ),split:cSplit(all)}}
+const trkNumbers=trkCalc;
+function trkReset(key,kinds){
+  const R=trkR(),prev=JSON.stringify(R),conf=lxGet('qb-trk-conf',{}),pconf=JSON.stringify(conf),now=Math.floor(Date.now()/1000);
+  Object.keys(R).forEach(k=>{if(key==='*'||k.startsWith(key+'|'))kinds.forEach(x=>delete R[k][x])});
+  R[key]=R[key]||{};kinds.forEach(x=>R[key][x]=now);lxSet('qb-trk-reset',R);
+  if(kinds.includes('fc')){Object.keys(conf).forEach(k=>{if(key==='*'||k===key||k.startsWith(key+'|'))delete conf[k]});lxSet('qb-trk-conf',conf)}
+  renderTracker();toast('Progress reset','Undo',()=>{localStorage.setItem('qb-trk-reset',prev);localStorage.setItem('qb-trk-conf',pconf);renderTracker()})}
+function trkResetDlg(pre){
+  const T=LX.trk[MOD],nm=k=>{if(k==='*')return 'everything in '+MOD;const[a,b]=k.split('|'),l=T.lects.find(x=>x.id===a);return b?(l.secs.find(x=>x.id===b)||{}).name+' ('+l.title+')':l.title};
+  let key=pre||'*',kind='both';
+  modal('Reset my progress',`<div class="trs"><label class="trsl" for="trsk">What to reset</label>
+    <select id="trsk" class="trsel"><option value="*">Everything in ${esc(MOD)}</option>${T.lects.filter(l=>l.secs.length||l.keys.length).map(l=>`<optgroup label="${esc(l.doc+'. '+l.title)}"><option value="${l.id}">Whole lecture: ${esc(l.title)}</option>${l.secs.map(s=>`<option value="${l.id}|${s.id}">${esc(s.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+    <div class="trsl">Which part</div><div class="trseg" role="radiogroup">${[['both','Both'],['fc','Flashcards'],['qs','Questions']].map(([v,t],i)=>`<label><input type="radio" name="trsw" value="${v}" ${i?'':'checked'}><span>${t}</span></label>`).join('')}</div>
+    <p class="trsn">Your counts start again from zero. Your RemNote reviews and your answers in the question bank are kept, and you can undo straight after.</p></div>`,
+    [{label:'Cancel'},{label:'Reset…',cls:'danger',fn:()=>{const what={both:'flashcards and questions',fc:'flashcards',qs:'questions'}[kind];
+      modal('Are you sure?',`Reset your <b>${what}</b> progress for <b>${esc(nm(key))}</b>? My progress will count from now.`,
+        [{label:'Cancel'},{label:'Yes, reset',cls:'danger',fn:()=>trkReset(key,kind==='both'?['fc','qs']:[kind])}])}}]);
+  const sc=[...document.querySelectorAll('.scrim')].pop(),sel=sc.querySelector('#trsk');sel.value=key;
+  sel.onchange=()=>key=sel.value;sc.querySelectorAll('[name=trsw]').forEach(r=>r.onchange=()=>kind=r.value)}
 function trkCard(){
   if(!lxOn())return '';const n=trkNumbers();if(!n)return '';
   const pc=(a,b)=>b?Math.round(a/b*100):0;
   return `<div class="card trkcard"><div class="trkhead"><div><h2>My progress</h2><p class="sub">Private to you. Flashcards come from your RemNote reviews (updated every minute); questions from this bank.</p></div><button class="btn pri" data-trk="1">Open tracker</button></div>
    <div class="trkrings">
-    ${ring(pc(n.learnt,n.cards),'Flashcards learnt',`${n.learnt} of ${n.cards}`)}
+    ${ring(pc(n.learnt,n.cards),'Flashcards learnt',`${n.learnt} of ${n.cards}${n.split}`)}
     ${ring(n.cards?Math.min(100,Math.round(n.goes/n.cards/3*100)):0,'Review goes',`${n.goes} goes · ${(n.cards?n.goes/n.cards:0).toFixed(1)} per card`)}
     ${ring(pc(n.qs.u,n.qs.n),'Questions done',`${n.qs.u} of ${n.qs.n}`)}
     ${ring(pc(n.qs.c,n.qs.u),'Correct (last go)',`${n.qs.c} of ${n.qs.u}`)}</div></div>`}
@@ -1818,36 +1863,36 @@ function fcBreak(L){const T=LX.trk&&LX.trk[MOD],tl=T&&T.lects.find(x=>x.keys.inc
    <div class="fcbreak">${rows||'<p class="gdnone">No flashcard sections found for this half.</p>'}</div>
    <div class="lxnext"><button class="btn pri" data-lxs="${mid+1}">Carry on: ${esc((L.secs[mid+1]||{}).t||'')} ›</button></div>`}
 
+
 /* ---------- MY PROGRESS (private tracker) ---------- */
 function renderTracker(){
   lxLeave();clearInterval(tick);view='tracker';B=null;
   const n=trkNumbers();if(!n)return renderHome();
+  if(n.T.reset&&n.T.reset>lxGet('qb-trk-sr',0)){lxSet('qb-trk-conf',{});lxSet('qb-trk-sr',n.T.reset)}
   const conf=lxGet('qb-trk-conf',{}),open=LX.trkOpen=LX.trkOpen||{};
   const ago=t=>{if(!t)return '–';const d=(Date.now()/1000-t)/86400;return d<1?'today':d<2?'yesterday':Math.floor(d)+' days ago'};
-  const qByT={};ALL.filter(q=>modOf(q.l)===MOD).forEach(q=>{(qByT[q.l+'|'+q.t]=qByT[q.l+'|'+q.t]||[]).push(q.id)});
-  const lects=n.T.lects.map(l=>{const cards=l.secs.flatMap(s=>s.cards),ln=cards.filter(c=>c[4]).length,goes=cards.reduce((a,c)=>a+c[3],0);
-    const qids=ALL.filter(q=>l.keys.includes(q.l)).map(q=>q.id),qs=qStat(qids);
-    const rep=qids.filter(id=>(S.hist[id]||[]).length>1).length;
-    const rows=l.secs.map(s=>{const ln=s.cards.filter(c=>c[4]).length,g=s.cards.reduce((a,c)=>a+c[3],0),last=Math.max(0,...s.cards.map(c=>c[5])),key=l.id+'|'+s.id;
-      const ids=l.keys.flatMap(k=>qByT[k+'|'+s.name.replace(/\u200b/g,'').trim()]||[]),q=qStat(ids);
+  const lects=n.lects.map(({l,secs,n:nn,lt:ln,g:goes,ql,q:qs})=>{const cards=l.secs.flatMap(s=>s.cards);
+    const rows=secs.map(({s,st,n:nn,l:ln,g,last,ql:ids,q})=>{const key=l.id+'|'+s.id;
       return `<details class="trow" ${open[key]?'open':''} data-tk="${key}"><summary><span class="tn">${esc(s.name)}</span>
-        <span class="tc"><span class="lxbar"><i style="width:${Math.round(ln/s.cards.length*100)}%"></i></span><em>${ln}/${s.cards.length}</em></span>
+        <span class="tc"><span class="lxbar"><i style="width:${Math.round(ln/nn*100)}%"></i></span><em>${ln}/${nn}</em></span>
         <span class="tg">${g}<small> goes</small></span><span class="tq">${ids.length?`${q.u}/${q.n}<small> · ${q.u?Math.round(q.c/q.u*100):0}%</small>`:'<small>–</small>'}</span>
         <span class="tl">${ago(last)}</span>
         <span class="tconf" onclick="event.preventDefault()">${[1,2,3,4,5].map(k=>`<button data-conf="${key}" data-cv="${k}" class="${(conf[key]||0)>=k?'on':''}" aria-label="Confidence ${k}"></button>`).join('')}</span></summary>
-        <div class="tcards">${s.cards.map(c=>`<div class="tcard ${c[4]?'ok':c[3]?'seen':''}"><span class="f">${esc(c[1])}</span><span class="b">${esc(c[2])}</span><span class="dots" title="${c[3]} goes, remembered ${c[4]}">${c[3]?'●'.repeat(Math.min(c[3],8))+(c[3]>8?' +'+(c[3]-8):''):'<small>not yet</small>'}</span><span class="w">${ago(c[5])}</span></div>`).join('')}</div></details>`}).join('');
-    return `<div class="card tlec"><div class="tlh"><span class="lxn sm">${esc(l.doc)}</span><div><h2>${esc(l.title)}</h2><p class="sub">${cards.length?`${ln} of ${cards.length} cards learnt · ${goes} review goes`:'No flashcards yet'}${qids.length?` · ${qs.u} of ${qs.n} questions done · ${qs.u?Math.round(qs.c/qs.u*100):0}% right · ${rep} repeated`:''}</p></div>
-      ${l.keys.length&&lxL((LX.data[MOD].lects.find(x=>l.keys.includes(x.k))||{}).slug)?`<button class="btn" data-lx="${esc(LX.data[MOD].lects.find(x=>l.keys.includes(x.k)).slug)}">Learn it</button>`:''}</div>
+        <div class="tcards">${s.cards.map((c,j)=>{const x=st[j];return `<div class="tcard ${x.l?'ok':x.g?'seen':''}"><span class="f">${esc(c[1])}</span><span class="b">${esc(c[2])}</span><span class="dots" title="${x.g} goes">${x.g?'●'.repeat(Math.min(x.g,8))+(x.g>8?' +'+(x.g-8):''):'<small>not yet</small>'}</span><span class="w">${ago(x.last)}</span></div>`}).join('')}</div>
+        <div class="trsrow"><button class="btn sm" data-trst="${key}">Reset this section…</button></div></details>`}).join('');
+    const lk=LX.data[MOD].lects.find(x=>l.keys.includes(x.k));
+    return `<div class="card tlec"><div class="tlh"><span class="lxn sm">${esc(l.doc)}</span><div><h2>${esc(l.title)}</h2><p class="sub">${nn?`${ln} of ${nn} cards learnt${cSplit(cards)} · ${goes} review goes`:'No flashcards yet'}${ql.length?` · ${qs.u} of ${qs.n} questions done · ${qs.u?Math.round(qs.c/qs.u*100):0}% right · ${qs.rep} repeated`:''}</p></div>
+      <span class="tlbtns">${l.secs.length||l.keys.length?`<button class="btn" data-trst="${l.id}">Reset…</button>`:''}${lk&&lxL(lk.slug)?`<button class="btn" data-lx="${esc(lk.slug)}">Learn it</button>`:''}</span></div>
       ${l.secs.length?`<div class="thead"><span>Section</span><span>Flashcards learnt</span><span>Goes</span><span>Questions</span><span>Last review</span><span>Confidence</span></div>${rows}`:''}</div>`}).join('');
   app.innerHTML=lxShell('My progress',`<div class="homein trk">
-    <div class="card trkcard"><div class="trkhead"><div><h2>My progress</h2><p class="sub">Private: only in your own copy. Flashcards: every review go from RemNote, updated ${ago(n.T.ts)==='today'?'at '+new Date(n.T.ts*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):ago(n.T.ts)}. A card counts as learnt once you score it remembered. Questions: your answers in this bank.</p></div><button class="btn" data-trkr="1">↻ Refresh</button></div>
-     <div class="trkrings">${ring(n.cards?Math.round(n.learnt/n.cards*100):0,'Flashcards learnt',`${n.learnt} of ${n.cards}`)}${ring(n.cards?Math.min(100,Math.round(n.goes/n.cards/3*100)):0,'Review goes',`${n.goes} goes · ${(n.cards?n.goes/n.cards:0).toFixed(1)} per card`)}${ring(n.qs.n?Math.round(n.qs.u/n.qs.n*100):0,'Questions done',`${n.qs.u} of ${n.qs.n}`)}${ring(n.qs.u?Math.round(n.qs.c/n.qs.u*100):0,'Correct (last go)',`${n.qs.c} of ${n.qs.u}`)}</div></div>
+    <div class="card trkcard"><div class="trkhead"><div><h2>My progress</h2><p class="sub">Private: only in your own copy. Flashcards: every review go from RemNote, updated ${ago(n.T.ts)==='today'?'at '+new Date(n.T.ts*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):ago(n.T.ts)}. Card counts match RemNote: every image-occlusion box and each side of a two-way card counts as its own card. A card counts as learnt once you score it remembered. Questions: your answers in this bank.${n.T.reset||Object.keys(trkR()).length?' Counting from your last reset.':''}</p></div><span class="tlbtns"><button class="btn" data-trst="*">Reset…</button><button class="btn" data-trkr="1">↻ Refresh</button></span></div>
+     <div class="trkrings">${ring(n.cards?Math.round(n.learnt/n.cards*100):0,'Flashcards learnt',`${n.learnt} of ${n.cards}${n.split}`)}${ring(n.cards?Math.min(100,Math.round(n.goes/n.cards/3*100)):0,'Review goes',`${n.goes} goes · ${(n.cards?n.goes/n.cards:0).toFixed(1)} per card`)}${ring(n.qs.n?Math.round(n.qs.u/n.qs.n*100):0,'Questions done',`${n.qs.u} of ${n.qs.n}`)}${ring(n.qs.u?Math.round(n.qs.c/n.qs.u*100):0,'Correct (last go)',`${n.qs.c} of ${n.qs.u}`)}</div></div>
     ${lects}</div>`,'trkv');
   $('.home').scrollTop=0}
 
 /* ---------- events ---------- */
 app.addEventListener('click',e=>{
-  const t=e.target.closest('[data-lx],[data-lxs],[data-lxstep],[data-lxfc],[data-lxsl],[data-lxq],[data-lxrep],[data-gd],[data-gtab],[data-gp],[data-ghlon],[data-ghc],[data-gz],[data-trk],[data-trkr],[data-conf],[data-lxret]');if(!t)return;const d=t.dataset;
+  const t=e.target.closest('[data-lx],[data-lxs],[data-lxstep],[data-lxfc],[data-lxsl],[data-lxq],[data-lxrep],[data-gd],[data-gtab],[data-gp],[data-ghlon],[data-ghc],[data-gz],[data-trk],[data-trkr],[data-trst],[data-conf],[data-lxret]');if(!t)return;const d=t.dataset;
   if(d.conf){e.preventDefault();e.stopPropagation();const c=lxGet('qb-trk-conf',{});c[d.conf]=c[d.conf]==+d.cv?+d.cv-1:+d.cv;lxSet('qb-trk-conf',c);t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.cv<=c[d.conf]));return}
   if(d.lxret){const b=S.blocks.find(x=>x.no==d.lxret);return b&&b.learn&&renderLearn(b.learn[0],b.learn[1],'qs')}
   if(d.lx)return renderLearn(d.lx);
@@ -1864,6 +1909,7 @@ app.addEventListener('click',e=>{
   if(d.ghlon){LX.hlOn=!LX.hlOn;document.querySelectorAll('[data-ghlon]').forEach(b=>b.classList.toggle('on',LX.hlOn));document.querySelectorAll('.gd,.lxgd').forEach(x=>x.classList.toggle('hlon',LX.hlOn));return}
   if(d.ghc!=null){LX.hlC=+d.ghc;LX.hlOn=true;document.querySelectorAll('[data-ghc]').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('[data-ghlon]').forEach(b=>b.classList.add('on'));$('.gd').classList.add('hlon');return}
   if(d.gz){const g=LX.g,box=g.box,f=box.scrollTop/box.scrollHeight;g.zoom=Math.max(.6,Math.min(1.8,Math.round((g.zoom+ +d.gz*.1)*100)/100));lxSet('qb-gzoom',g.zoom);$('.gd').style.setProperty('--gz',g.zoom);$('#gdzv').textContent=Math.round(g.zoom*100)+'%';box.scrollTop=f*box.scrollHeight;return}
+  if(d.trst){e.preventDefault();return trkResetDlg(d.trst)}
   if(d.trk)return renderTracker();
   if(d.trkr){lxTrkRefresh().then(()=>{renderTracker();toast('Up to date')});return}
 });
