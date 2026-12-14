@@ -287,7 +287,7 @@ QB.reg([
 "short": "Psychology of Pregnancy",
 "by": "Dr Ivana Pristicova",
 "n": 130,
-"v": "3a607b53",
+"v": "0746733c",
 "file": "data/L06.js",
 "fig": "fig/06_psych_pregnancy",
 "ref": [],
@@ -341,7 +341,6 @@ QB.reg([
 "Antenatal mental health": 3,
 "Postnatal mental health": 1,
 "Integrated": 4,
-"Perinatal mental health": 1,
 "Antenatal depression outcomes": 1
 },
 "Baby Blues and Postnatal Depression": {
@@ -349,6 +348,7 @@ QB.reg([
 "Baby blues": 3,
 "Postnatal depression": 3,
 "Integrated": 5,
+"Perinatal mental health": 1,
 "Baby blues vs PND": 1,
 "PND risk factors": 1,
 "PND and infant development": 1
@@ -451,7 +451,7 @@ QB.reg([
 "short": "Learning",
 "by": "Dr Michael Wilde",
 "n": 129,
-"v": "153de31b",
+"v": "ca19746e",
 "file": "data/L08.js",
 "fig": "fig/08_learning_v2",
 "ref": [
@@ -502,7 +502,7 @@ QB.reg([
 "Illness behaviour": 1
 },
 "Operant Conditioning": {
-"Clinical application": 2,
+"Clinical application": 3,
 "Operant conditioning": 3,
 "Reinforcement and punishment": 6,
 "Operant conditioning in medicine": 6,
@@ -530,7 +530,6 @@ QB.reg([
 "Integrated": 18,
 "Theory application": 7,
 "Role models": 1,
-"Clinical application": 1,
 "Requirements for observational learning": 1,
 "Role-models": 1
 }
@@ -646,7 +645,7 @@ QB.reg([
 "short": "Skeletal System",
 "by": "Vanessa Nhara",
 "n": 139,
-"v": "8e82202b",
+"v": "566e8016",
 "file": "data/L10.js",
 "fig": "fig/11a_skeletal_system",
 "ref": [],
@@ -685,7 +684,7 @@ QB.reg([
 "Bone marrow": 3,
 "Cartilage": 5,
 "Neurovasculature": 3,
-"Integrated": 10,
+"Integrated": 11,
 "Cartilage healing": 1,
 "Red marrow": 1
 },
@@ -693,7 +692,7 @@ QB.reg([
 "Bone microstructure": 3,
 "Bone cells": 4,
 "Remodelling": 4,
-"Integrated": 3,
+"Integrated": 2,
 "Wolff's Law": 1
 },
 "Bone Fractures": {
@@ -731,7 +730,7 @@ QB.reg([
 "short": "Muscular System",
 "by": "Vanessa Nhara",
 "n": 130,
-"v": "e64f93f7",
+"v": "66590d23",
 "file": "data/L11.js",
 "fig": "fig/11b_muscular_system",
 "ref": [],
@@ -757,6 +756,7 @@ QB.reg([
 },
 "Types of Muscle": {
 "Muscle types": 14,
+"Sarcomere": 1,
 "NMJ": 1,
 "Integrated": 13,
 "Identifying muscle types": 1,
@@ -764,7 +764,7 @@ QB.reg([
 "Smooth muscle": 1
 },
 "Skeletal Muscle Structure and Function": {
-"Sarcomere": 9,
+"Sarcomere": 8,
 "Attachments": 5,
 "Tendons": 3,
 "Innervation": 1,
@@ -904,7 +904,7 @@ QB.reg([
 "short": "Imaging",
 "by": "Lisa Pittock",
 "n": 136,
-"v": "b36493a4",
+"v": "f1ce040e",
 "file": "data/L13.js",
 "fig": "fig/13_imaging",
 "ref": [
@@ -975,7 +975,6 @@ QB.reg([
 "Modalities and Radiation": {
 "History": 1,
 "Radiation": 2,
-"Hybrid imaging": 1,
 "Integrated": 2
 },
 "History of Imaging": {
@@ -1033,6 +1032,7 @@ QB.reg([
 "Nuclear Medicine and PET": {
 "Nuclear medicine": 3,
 "PET": 2,
+"Hybrid imaging": 1,
 "Which modality": 1,
 "Integrated": 5,
 "PET-CT": 1
@@ -2635,7 +2635,7 @@ QB.reg([
 "short": "Protein Structure",
 "by": "Dr Kris Leslie",
 "n": 126,
-"v": "8c5eb83f",
+"v": "b0257096",
 "file": "data/L26.js",
 "fig": "fig/29_protein_structure",
 "ref": [
@@ -2733,7 +2733,7 @@ QB.reg([
 "R groups": 4,
 "Primary structure": 1,
 "Special amino acids": 1,
-"Integrated": 4,
+"Integrated": 5,
 "Amino acid chemistry": 1
 },
 "Bonds Maintaining Structure": {
@@ -2743,7 +2743,7 @@ QB.reg([
 "Bond strengths": 1,
 "Quaternary structure": 1,
 "Denaturation": 1,
-"Integrated": 15
+"Integrated": 14
 },
 "Levels of Protein Structure": {
 "Levels of structure": 2,
@@ -3142,7 +3142,7 @@ QB.reg([
 "short": "Drug Action",
 "by": "Dr Ana Correia de Oliveira",
 "n": 130,
-"v": "2ab3ce3f",
+"v": "80c197cd",
 "file": "data/L30.js",
 "fig": "fig/33_mechanisms_drug_action",
 "ref": [
@@ -3204,7 +3204,7 @@ QB.reg([
 "mig": {
 "Dose-Response and Therapeutic Window": {
 "Pharmacodynamics": 1,
-"Dose-response": 2,
+"Dose-response": 3,
 "Potency": 3,
 "Antagonist curves": 1,
 "PK terms": 3,
@@ -3255,7 +3255,6 @@ QB.reg([
 "Other antagonism": 2,
 "Constitutive activity": 1,
 "Inverse agonists": 5,
-"Dose-response": 1,
 "Antagonist curves": 1,
 "Classification": 2,
 "Integrated": 12,
@@ -3282,7 +3281,7 @@ QB.reg([
 "short": "Neurotransmitters",
 "by": "Dr Ana Correia de Oliveira",
 "n": 130,
-"v": "f66f82b3",
+"v": "a863fe22",
 "file": "data/L31.js",
 "fig": "fig/34_neurotransmitters",
 "ref": [
@@ -3345,22 +3344,34 @@ QB.reg([
 "ACh receptors": 1,
 "Applied": 6
 },
-"Adrenergic Transmission": {
+"Drugs and the autonomic nervous system (ANS)": {
 "Classification": 1,
+"Drug nomenclature": 3,
+"Learning outcomes": 1,
+"Hypertension": 9,
+"Asthma": 6,
+"Applied": 7,
+"Non-selective β-blocker": 1,
+"Salbutamol side effects": 1,
+"Signal termination": 1,
+"Parasympathomimetic ADRs": 1,
+"α-antagonists": 1
+},
+"Adrenergic Transmission": {
 "Life cycle": 1,
 "Adrenergic": 2,
 "Adrenoceptors": 14,
 "Termination": 7,
 "ANS functions": 2,
 "Asthma": 1,
-"Applied": 15,
+"Applied": 14,
 "Adrenoceptor second messengers": 1
 },
 "The autonomic nervous system (ANS) and Its Transmitter": {
 "Adrenergic": 1,
 "Pathways": 3,
 "Special cases": 3,
-"Applied": 3,
+"Applied": 4,
 "Sympathetic vs parasympathetic pathway": 1,
 "Exceptions: sweat glands and adrenal medulla": 1
 },
@@ -3382,18 +3393,6 @@ QB.reg([
 "Hypertension": 1,
 "Asthma": 1,
 "Applied": 4
-},
-"Drugs and the autonomic nervous system (ANS)": {
-"Drug nomenclature": 3,
-"Learning outcomes": 1,
-"Hypertension": 9,
-"Asthma": 6,
-"Applied": 7,
-"Non-selective β-blocker": 1,
-"Salbutamol side effects": 1,
-"Signal termination": 1,
-"Parasympathomimetic ADRs": 1,
-"α-antagonists": 1
 }
 },
 "pics": "data/P31.js"
@@ -3407,7 +3406,7 @@ QB.reg([
 "short": "Neuronal Signalling",
 "by": "Dr Kris Leslie",
 "n": 129,
-"v": "e2856c52",
+"v": "47aca97e",
 "file": "data/L32.js",
 "fig": "fig/35_neuronal_signalling",
 "ref": [
@@ -3466,7 +3465,7 @@ QB.reg([
 "Propagation": 3,
 "Conductance": 2,
 "Revision": 1,
-"Applied": 27,
+"Applied": 28,
 "Failed initiation vs action potential": 1,
 "Repolarisation": 1
 },
@@ -3477,7 +3476,7 @@ QB.reg([
 "Resting potential": 1,
 "Excitable cells": 2,
 "Key message": 1,
-"Applied": 7,
+"Applied": 6,
 "Resting membrane potential": 1
 },
 "Equilibrium and Resting Membrane Potential": {
@@ -3513,7 +3512,7 @@ QB.reg([
 "short": "NMJ to Myocyte",
 "by": "Dr Kris Leslie",
 "n": 138,
-"v": "ebbb98c3",
+"v": "2538ce17",
 "file": "data/L33.js",
 "fig": "fig/36_nmj_to_myocyte",
 "ref": [
@@ -3573,7 +3572,6 @@ QB.reg([
 "NMJ": 2,
 "Myelin": 1,
 "Motor end plate": 3,
-"Pharmacology": 1,
 "Applied": 4
 },
 "Muscle Structure": {
@@ -3584,6 +3582,7 @@ QB.reg([
 "Acetylcholine": 4,
 "AChE": 3,
 "Receptors": 3,
+"Pharmacology": 1,
 "ECC": 1,
 "Applied": 10,
 "Nicotinic receptor current": 1,
@@ -3979,7 +3978,7 @@ QB.reg([
 "short": "Intro to Immunity",
 "by": "Dr Alice Tirnoveanu",
 "n": 130,
-"v": "a91b8a9e",
+"v": "035d06a0",
 "file": "data/L36.js",
 "fig": "fig/39_intro_immunity",
 "ref": [
@@ -4099,23 +4098,22 @@ QB.reg([
 },
 "Phagocytosis and Signalling": {
 "Phagocytosis": 3,
-"Signalling": 2,
+"Signalling": 3,
 "Integration": 1,
 "Phagocytosis (figure)": 2,
 "Signalling (figure)": 1,
 "Clinical application": 1,
 "Pattern recognition": 1
 },
+"Inflammatory Response": {
+"Inflammation": 7,
+"Clinical application": 1
+},
 "Leucocyte Communication": {
-"Signalling": 1,
 "Communication": 8,
 "Communication (figure)": 1,
 "Signalling modes": 1,
 "Leucocyte lineages": 1
-},
-"Inflammatory Response": {
-"Inflammation": 7,
-"Clinical application": 1
 }
 }
 },
@@ -4991,7 +4989,7 @@ QB.reg([
 "short": "Screening",
 "by": "Jinelle Ramlackhansingh",
 "n": 130,
-"v": "e8ae0778",
+"v": "93b9cb06",
 "file": "data/L46.js",
 "fig": "fig/49_screening",
 "ref": [],
@@ -5079,7 +5077,7 @@ QB.reg([
 },
 "Predictive Values and Prevalence": {
 "2 x 2 table": 2,
-"Predictive values": 4,
+"Predictive values": 5,
 "Prevalence and predictive values": 7,
 "Prevalence formulas": 2,
 "Missing cells": 2,
@@ -5091,7 +5089,6 @@ QB.reg([
 "Interpreting data": 1
 },
 "Worked Examples": {
-"Predictive values": 1,
 "Missing cells": 1,
 "Worked data": 3,
 "How to work out": 1
@@ -5188,7 +5185,7 @@ QB.reg([
 "short": "Molecular Biology of Cancer",
 "by": "Dr Carol M. Trim",
 "n": 130,
-"v": "bfae433a",
+"v": "b2933979",
 "file": "data/L48.js",
 "fig": "fig/51_molecular_biology_cancer",
 "ref": [],
@@ -5216,7 +5213,6 @@ QB.reg([
 "Molecular biology": 2,
 "Multistep carcinogenesis": 5,
 "Oncogenes vs TSGs": 1,
-"Cell cycle": 1,
 "Myc pathway": 1
 },
 "Targeting the Hallmarks": {
@@ -5258,7 +5254,7 @@ QB.reg([
 },
 "Cell Cycle and Cancer": {
 "Cell cycle and cancer": 5,
-"Cell cycle": 3
+"Cell cycle": 4
 },
 "What are cancer associated genes?": {
 "Oncogenes vs TSGs": 1
@@ -5272,5 +5268,5 @@ QB.reg([
 }
 }
 ]);
-QB.vids={"v": "e172db24", "list": [{"f": "vid/nervous_system.mp4", "k": [1, 2], "d": 1396, "p": "vid/poster_lg/nervous_system.jpg"}, {"f": "vid/embryology.mp4", "k": [4], "d": 991, "p": "vid/poster_lg/embryology.jpg"}, {"f": "vid/perspectives_on_health.mp4", "k": [5], "d": 1050, "p": "vid/poster_lg/perspectives_on_health.jpg"}, {"f": "vid/language_development.mp4", "k": [7], "d": 888, "p": "vid/poster_lg/language_development.jpg"}, {"f": "vid/learning.mp4", "k": [8], "d": 911, "p": "vid/poster_lg/learning.jpg"}, {"f": "vid/circulatory_system.mp4", "k": [9], "d": 1231, "p": "vid/poster_lg/circulatory_system.jpg"}, {"f": "vid/skeletal_system.mp4", "k": [10], "d": 1235, "p": "vid/poster_lg/skeletal_system.jpg"}, {"f": "vid/muscular_system.mp4", "k": [11], "d": 1181, "p": "vid/poster_lg/muscular_system.jpg"}, {"f": "vid/intellectual_development.mp4", "k": [12], "d": 1205, "p": "vid/poster_lg/intellectual_development.jpg"}, {"f": "vid/imaging.mp4", "k": [13], "d": 1148, "p": "vid/poster_lg/imaging.jpg"}, {"f": "vid/microscopic_anatomy.mp4", "k": [14], "d": 1084, "p": "vid/poster_lg/microscopic_anatomy.jpg"}, {"f": "vid/cell_types_tissues.mp4", "k": [15], "d": 1182, "p": "vid/poster_lg/cell_types_tissues.jpg"}, {"f": "vid/principles_of_skin.mp4", "k": [16], "d": 1229, "p": "vid/poster_lg/principles_of_skin.jpg"}, {"f": "vid/body_cavities.mp4", "k": [17], "d": 908, "p": "vid/poster_lg/body_cavities.jpg"}, {"f": "vid/molecular_cell_biology.mp4", "k": [18], "d": 945, "p": "vid/poster_lg/molecular_cell_biology.jpg"}, {"f": "vid/physiology_cell_ions.mp4", "k": [19], "d": 1216, "p": "vid/poster_lg/physiology_cell_ions.jpg"}, {"f": "vid/cells_organelles.mp4", "k": [20], "d": 1099, "p": "vid/poster_lg/cells_organelles.jpg"}, {"f": "vid/health_psychology.mp4", "k": [22], "d": 1256, "p": "vid/poster_lg/health_psychology.jpg"}, {"f": "vid/human_genome.mp4", "k": [23], "d": 1109, "p": "vid/poster_lg/human_genome.jpg"}, {"f": "vid/dna_inheritance.mp4", "k": [24], "d": 1016, "p": "vid/poster_lg/dna_inheritance.jpg"}, {"f": "vid/gene_expression.mp4", "k": [25], "d": 1080, "p": "vid/poster_lg/gene_expression.jpg"}, {"f": "vid/protein_structure.mp4", "k": [26], "d": 1076, "p": "vid/poster_lg/protein_structure.jpg"}, {"f": "vid/cell_signalling.mp4", "k": [27, 28], "d": 1248, "p": "vid/poster_lg/cell_signalling.jpg"}, {"f": "vid/fundamentals_pharmacology.mp4", "k": [29], "d": 1036, "p": "vid/poster_lg/fundamentals_pharmacology.jpg"}, {"f": "vid/mechanisms_drug_action.mp4", "k": [30], "d": 1094, "p": "vid/poster_lg/mechanisms_drug_action.jpg"}, {"f": "vid/neurotransmitters.mp4", "k": [31], "d": 1246, "p": "vid/poster_lg/neurotransmitters.jpg"}, {"f": "vid/neuronal_signalling.mp4", "k": [32], "d": 1013, "p": "vid/poster_lg/neuronal_signalling.jpg"}, {"f": "vid/nmj_to_myocyte.mp4", "k": [33], "d": 1085, "p": "vid/poster_lg/nmj_to_myocyte.jpg"}, {"f": "vid/infection_bacteria.mp4", "k": [34], "d": 1369, "p": "vid/poster_lg/infection_bacteria.jpg"}, {"f": "vid/viruses.mp4", "k": [35], "d": 1216, "p": "vid/poster_lg/viruses.jpg"}, {"f": "vid/intro_immunity.mp4", "k": [36], "d": 1071, "p": "vid/poster_lg/intro_immunity.jpg"}, {"f": "vid/b_cells_antibodies.mp4", "k": [37], "d": 1138, "p": "vid/poster_lg/b_cells_antibodies.jpg"}, {"f": "vid/t_cells_acquired_immunity.mp4", "k": [38], "d": 1016, "p": "vid/poster_lg/t_cells_acquired_immunity.jpg"}, {"f": "vid/commensalism_pathogenesis.mp4", "k": [39], "d": 1237, "p": "vid/poster_lg/commensalism_pathogenesis.jpg"}, {"f": "vid/lab_microbiology.mp4", "k": [40], "d": 1267, "p": "vid/poster_lg/lab_microbiology.jpg"}, {"f": "vid/antimicrobial_therapy.mp4", "k": [41], "d": 1276, "p": "vid/poster_lg/antimicrobial_therapy.jpg"}, {"f": "vid/clinical_pathology.mp4", "k": [42], "d": 762, "p": "vid/poster_lg/clinical_pathology.jpg"}, {"f": "vid/cell_injury.mp4", "k": [43], "d": 1126, "p": "vid/poster_lg/cell_injury.jpg"}, {"f": "vid/body_response_injury.mp4", "k": [44], "d": 1365, "p": "vid/poster_lg/body_response_injury.jpg"}, {"f": "vid/body_recovery_injury.mp4", "k": [45], "d": 1380, "p": "vid/poster_lg/body_recovery_injury.jpg"}, {"f": "vid/screening.mp4", "k": [46], "d": 1215, "p": "vid/poster_lg/screening.jpg"}, {"f": "vid/neoplasia.mp4", "k": [47], "d": 1256, "p": "vid/poster_lg/neoplasia.jpg"}, {"f": "vid/molecular_biology_cancer.mp4", "k": [48], "d": 1182, "p": "vid/poster_lg/molecular_biology_cancer.jpg"}]};
+QB.vids={"v": "0c2b8565", "list": [{"f": "vid/nervous_system.mp4", "k": [1, 2], "d": 1396, "p": "vid/poster_lg/nervous_system.jpg"}, {"f": "vid/embryology.mp4", "k": [4], "d": 991, "p": "vid/poster_lg/embryology.jpg"}, {"f": "vid/perspectives_on_health.mp4", "k": [5], "d": 1050, "p": "vid/poster_lg/perspectives_on_health.jpg"}, {"f": "vid/language_development.mp4", "k": [7], "d": 888, "p": "vid/poster_lg/language_development.jpg"}, {"f": "vid/learning.mp4", "k": [8], "d": 911, "p": "vid/poster_lg/learning.jpg"}, {"f": "vid/circulatory_system.mp4", "k": [9], "d": 1231, "p": "vid/poster_lg/circulatory_system.jpg"}, {"f": "vid/skeletal_system.mp4", "k": [10], "d": 1235, "p": "vid/poster_lg/skeletal_system.jpg"}, {"f": "vid/muscular_system.mp4", "k": [11], "d": 1181, "p": "vid/poster_lg/muscular_system.jpg"}, {"f": "vid/intellectual_development.mp4", "k": [12], "d": 1205, "p": "vid/poster_lg/intellectual_development.jpg"}, {"f": "vid/imaging.mp4", "k": [13], "d": 1148, "p": "vid/poster_lg/imaging.jpg"}, {"f": "vid/microscopic_anatomy.mp4", "k": [14], "d": 1084, "p": "vid/poster_lg/microscopic_anatomy.jpg"}, {"f": "vid/cell_types_tissues.mp4", "k": [15], "d": 1182, "p": "vid/poster_lg/cell_types_tissues.jpg"}, {"f": "vid/principles_of_skin.mp4", "k": [16], "d": 1229, "p": "vid/poster_lg/principles_of_skin.jpg"}, {"f": "vid/body_cavities.mp4", "k": [17], "d": 908, "p": "vid/poster_lg/body_cavities.jpg"}, {"f": "vid/molecular_cell_biology.mp4", "k": [18], "d": 945, "p": "vid/poster_lg/molecular_cell_biology.jpg"}, {"f": "vid/physiology_cell_ions.mp4", "k": [19], "d": 1216, "p": "vid/poster_lg/physiology_cell_ions.jpg"}, {"f": "vid/cells_organelles.mp4", "k": [20], "d": 1099, "p": "vid/poster_lg/cells_organelles.jpg"}, {"f": "vid/health_psychology.mp4", "k": [22], "d": 1256, "p": "vid/poster_lg/health_psychology.jpg"}, {"f": "vid/human_genome.mp4", "k": [23], "d": 1109, "p": "vid/poster_lg/human_genome.jpg"}, {"f": "vid/dna_inheritance.mp4", "k": [24], "d": 1016, "p": "vid/poster_lg/dna_inheritance.jpg"}, {"f": "vid/gene_expression.mp4", "k": [25], "d": 1080, "p": "vid/poster_lg/gene_expression.jpg"}, {"f": "vid/protein_structure.mp4", "k": [26], "d": 1076, "p": "vid/poster_lg/protein_structure.jpg"}, {"f": "vid/cell_signalling.mp4", "k": [27, 28], "d": 1248, "p": "vid/poster_lg/cell_signalling.jpg"}, {"f": "vid/fundamentals_pharmacology.mp4", "k": [29], "d": 1036, "p": "vid/poster_lg/fundamentals_pharmacology.jpg"}, {"f": "vid/mechanisms_drug_action.mp4", "k": [30], "d": 1094, "p": "vid/poster_lg/mechanisms_drug_action.jpg"}, {"f": "vid/neurotransmitters.mp4", "k": [31], "d": 1246, "p": "vid/poster_lg/neurotransmitters.jpg"}, {"f": "vid/neuronal_signalling.mp4", "k": [32], "d": 1013, "p": "vid/poster_lg/neuronal_signalling.jpg"}, {"f": "vid/nmj_to_myocyte.mp4", "k": [33], "d": 1085, "p": "vid/poster_lg/nmj_to_myocyte.jpg"}, {"f": "vid/infection_bacteria.mp4", "k": [34], "d": 1369, "p": "vid/poster_lg/infection_bacteria.jpg"}, {"f": "vid/viruses.mp4", "k": [35], "d": 1216, "p": "vid/poster_lg/viruses.jpg"}, {"f": "vid/intro_immunity.mp4", "k": [36], "d": 1071, "p": "vid/poster_lg/intro_immunity.jpg"}, {"f": "vid/b_cells_antibodies.mp4", "k": [37], "d": 1138, "p": "vid/poster_lg/b_cells_antibodies.jpg"}, {"f": "vid/t_cells_acquired_immunity.mp4", "k": [38], "d": 1016, "p": "vid/poster_lg/t_cells_acquired_immunity.jpg"}, {"f": "vid/commensalism_pathogenesis.mp4", "k": [39], "d": 1237, "p": "vid/poster_lg/commensalism_pathogenesis.jpg"}, {"f": "vid/lab_microbiology.mp4", "k": [40], "d": 1267, "p": "vid/poster_lg/lab_microbiology.jpg"}, {"f": "vid/antimicrobial_therapy.mp4", "k": [41], "d": 1276, "p": "vid/poster_lg/antimicrobial_therapy.jpg"}, {"f": "vid/clinical_pathology.mp4", "k": [42], "d": 762, "p": "vid/poster_lg/clinical_pathology.jpg"}, {"f": "vid/cell_injury.mp4", "k": [43], "d": 1126, "p": "vid/poster_lg/cell_injury.jpg"}, {"f": "vid/body_response_injury.mp4", "k": [44], "d": 1365, "p": "vid/poster_lg/body_response_injury.jpg"}, {"f": "vid/body_recovery_injury.mp4", "k": [45], "d": 1380, "p": "vid/poster_lg/body_recovery_injury.jpg"}, {"f": "vid/screening.mp4", "k": [46], "d": 1215, "p": "vid/poster_lg/screening.jpg"}, {"f": "vid/neoplasia.mp4", "k": [47], "d": 1256, "p": "vid/poster_lg/neoplasia.jpg"}, {"f": "vid/molecular_biology_cancer.mp4", "k": [48], "d": 1182, "p": "vid/poster_lg/molecular_biology_cancer.jpg"}]};
 QB.aktV="96f8d172";
