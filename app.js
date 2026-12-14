@@ -583,6 +583,7 @@ function renderHome(){
     <div class="kpi"><b>${Object.keys(S.flags).filter(id=>S.flags[id]&&BY[id]&&modOf(BY[id].l)===MOD).length}</b><span>Marked for review</span></div>
    </div>
    ${learnCard()}
+   ${spCard()}
    ${trkCard()}
    ${searchCard()}
    ${aktCard()}
@@ -837,7 +838,9 @@ function _render(){
    <button class="ibtn" data-act="${B.done?'results':'end'}" aria-label="${B.done?'Results':'End block'}">${I.stop}<small>${B.done?'Results':'End Block'}</small></button>
   </div>`;
 }
-function go(i){if(i<0||i>=B.qs.length)return;B.idx=i;save();render();const p=document.querySelector('.qpane');if(p)p.scrollTop=0}
+function go(i){if(i<0||i>=B.qs.length)return;B.idx=i;save();render();const p=document.querySelector('.qpane');if(p)p.scrollTop=0;
+  /* an open Notes panel follows the question on screen (it used to keep the old question's id, so a note could land on the wrong question) */
+  const np=document.getElementById('notes');if(np){const l=np.style.left,t=np.style.top;np.remove();const n=openNotes(1);if(n){n.style.left=l;n.style.top=t}}}
 function choose(pos){const x=B.qs[B.idx];if(revealed(x))return;x.sel=x.sel===pos&&B.mode==='timed'?null:pos;x.strike=x.strike.filter(p=>p!==pos);save();render()}
 function record(x){(S.hist[x.id]=S.hist[x.id]||[]).push({c:isOk(x),om:x.sel==null,t:x.t,ts:Date.now(),b:B&&B.created})}
 /* remove a test and every answer it added to progress (answers are matched by test tag, or for older answers by time + time spent) */
@@ -1144,7 +1147,7 @@ function pop(id,title,html,w,pos){
   const hd=p.querySelector('header');let dx,dy,drag=false;
   hd.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;drag=true;dx=e.clientX-p.offsetLeft;dy=e.clientY-p.offsetTop;hd.setPointerCapture(e.pointerId)});
   hd.addEventListener('pointermove',e=>{if(!drag)return;p.style.left=Math.max(0,Math.min(innerWidth-60,e.clientX-dx))+'px';p.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-dy))+'px';p.style.maxHeight=`calc(100vh - ${p.offsetTop+12}px)`});
-  hd.addEventListener('pointerup',()=>drag=false);
+  hd.addEventListener('pointerup',()=>drag=false);hd.addEventListener('pointercancel',()=>drag=false);
   return p;
 }
 function refHTML(){
@@ -1153,10 +1156,11 @@ function refHTML(){
   return `<p class="hint" style="margin:0 0 10px">Abbreviations from the lecture slides for the lectures in this test. The current question's lecture is first.</p>`+
    ls.map(l=>`<b style="font-size:13px">${LECT[l].code}: ${esc(LECT[l].short)}</b>${LECT[l].ref&&LECT[l].ref.length?`<table class="reftab"><tr><th>Abbreviation</th><th>Meaning</th></tr>${LECT[l].ref.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('')}</table>`:'<p class="hint" style="margin:4px 0 14px">No abbreviations list in this lecture.</p>'}`).join('')}
 function helpHTML(){return `<ul class="helpl"><li><b>Select</b> an answer by clicking it, or press <kbd>A</kbd>–<kbd>E</kbd>.</li><li><b>Strike out</b> an option with a right-click (long-press on touch screens).</li><li><b>Very short answer</b> items: type a word or short phrase (small typos are accepted). If your answer is marked wrong but means the same thing, press <b>I was right</b>.</li><li><b>Highlight</b> text in the question by selecting it with the mouse.</li><li><kbd>Enter</kbd> submits in Tutor mode. <kbd>←</kbd> <kbd>→</kbd> move between items. <kbd>M</kbd> marks the item.</li><li><b>Suspend</b> saves the block so you can resume later from the dashboard.</li><li>Progress is saved in this browser only.</li></ul>`}
-function openNotes(){
+function openNotes(keep){
   if(!B)return;const id=B.qs[B.idx].id;
   const p=pop('notes','Notes · Question '+id,`<textarea id="notetxt" placeholder="Type a note for this question">${esc(S.notes[id]||'')}</textarea>`,340);
-  if(p){const t=p.querySelector('textarea');t.focus();t.addEventListener('input',()=>{S.notes[id]=t.value;save()})}
+  if(p){const t=p.querySelector('textarea');if(!keep)t.focus();t.addEventListener('input',()=>{S.notes[id]=t.value;save()})}
+  return p;
 }
 function openCalc(){
   const p=pop('calc','Calculator',`<div class="calc"><div class="disp" id="cdisp">0</div><div class="keys">${['C','±','√','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','⌫','='].map(k=>`<button class="${'÷×−+'.includes(k)?'op':k==='='?'eq':''}" data-k="${k}">${k}</button>`).join('')}</div></div>`,250,{x:innerWidth-280,y:80});
@@ -1647,7 +1651,8 @@ function lxLoad(code,file,v){return new Promise(r=>{const s=document.createEleme
 async function lxBoot(){
   if(!OWNER||!QB.learnMods)return;
   for(const c in QB.learnMods){QB.learnData=null;await lxLoad(c,'data/LEARN_'+c+'.js',QB.learnMods[c]);if(QB.learnData)LX.data[c]=QB.learnData;
-    QB.trkData=null;await lxLoad(c,'data/TRK_'+c+'.js',Date.now());if(QB.trkData)(LX.trk=LX.trk||{})[c]=QB.trkData}}
+    QB.trkData=null;await lxLoad(c,'data/TRK_'+c+'.js',Date.now());if(QB.trkData)(LX.trk=LX.trk||{})[c]=QB.trkData;
+    QB.pathData=null;await lxLoad(c,'data/LEARN_'+c+'_path.js',Date.now());if(QB.pathData)(LX.path=LX.path||{})[c]=QB.pathData}}
 async function lxTrkRefresh(){if(!MOD)return;QB.trkData=null;await lxLoad(MOD,'data/TRK_'+MOD+'.js',Date.now());if(QB.trkData)(LX.trk=LX.trk||{})[MOD]=QB.trkData}
 
 /* ---------- learning state ---------- */
@@ -1956,6 +1961,51 @@ app.addEventListener('click',e=>{const t=e.target.closest('[data-sd],[data-sn],[
 document.addEventListener('keydown',e=>{if(view!=='slides'||!LX.sd||e.metaKey||e.ctrlKey||e.altKey||(e.target.closest&&e.target.closest('input,textarea')))return;
   const k={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(k){e.preventDefault();sdGo(LX.sd.n+k)}
   else if(e.key==='Home'){e.preventDefault();sdGo(1)}else if(e.key==='End'){e.preventDefault();sdGo(LX.sd.L.slides.length)}},true);
+/* ---------- Study path (Ali, 13 Dec 2026): one route per lecture, Learn (guide, video, RX Bricks) -> Practise (Med QBank, then Passmed) -> Fix (wrong answers).
+   Data: docs/studypath/<CODE>.json -> data/LEARN_<CODE>_path.js (tools/studypath.py). Links only, nothing copied from RX Bricks or Passmed.
+   Own localStorage key qb-sp = {lectKey:{b:{i:1}, pm:{i:[done,correct]}}}; never touches neuro-qbank-v1. */
+const spSt=()=>lxGet('qb-sp',{}),spK=(s,k)=>(s[k]=s[k]||{b:{},pm:{}});
+function spRow(P,k,st){const p=P.lects[k],Lc=LECT[k];if(!Lc)return '';const s=st[k]||{b:{},pm:{}},L=lxL&&LX.data[MOD]?LX.data[MOD].lects.find(x=>x.k==k):null;
+  const ids=ALL.filter(q=>q.l==k).map(q=>q.id),q=qStat(ids),wr=ids.filter(id=>{const a=lastAttempt(id);return a&&!a.c}).length,un=q.n-q.u;
+  const core=p.b.filter(x=>x[2]),coreDone=p.b.every((x,i)=>!x[2]||s.b[i]);
+  const pmAim=p.pm.reduce((a,x)=>a+x[2],0),pmDone=p.pm.reduce((a,x,i)=>a+((s.pm[i]||[])[0]||0),0),pmWrong=p.pm.reduce((a,x,i)=>{const v=s.pm[i]||[];return a+Math.max(0,(v[0]||0)-(v[1]||0))},0);
+  const s1=coreDone,s2=q.n&&!un&&pmDone>=pmAim,s3=s2&&!wr;
+  const pill=(n,t,ok)=>`<span class="spst${ok?' ok':''}"><b>${ok?'✓':n}</b>${t}</span>`;
+  const brick=(x,i)=>`<label class="spb${x[2]?' core':''}"><input type="checkbox" data-spb="${k}|${i}"${s.b[i]?' checked':''}><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a><em>${x[2]?'core':'optional'}</em></label>`;
+  const pmr=(x,i)=>{const v=s.pm[i]||[];return `<div class="spp"><span><b>${esc(x[0])} › ${esc(x[1])}</b><i>aim ${x[2]} questions</i></span>
+    <span class="spin"><input type="number" min="0" inputmode="numeric" value="${v[0]??''}" placeholder="done" data-spm="${k}|${i}|0" aria-label="Passmed questions done"><input type="number" min="0" inputmode="numeric" value="${v[1]??''}" placeholder="right" data-spm="${k}|${i}|1" aria-label="Passmed questions right"></span></div>`};
+  return `<div class="sprow"><div class="sphd"><span class="lxn sm">${esc(L?lxNum(L):Lc.code.replace(/\D+/g,''))}</span><span class="lxt"><b>${esc(Lc.title)}</b><i>${esc(Lc.by||'')}</i></span>
+     <span class="spsts">${pill(1,'Learn',s1)}${pill(2,'Practise',s2)}${pill(3,'Fix',s3)}</span></div>
+   <div class="spcols">
+    <div class="spcol"><h3>1 · Learn</h3><div class="spbtns">${L?`<button class="btn" data-gd="${esc(L.slug)}">Study guide</button>`:''}${VLK[k]?`<button class="btn" data-vopen="${esc(VLK[k].f)}">Video</button>`:''}</div>
+      <div class="spsub">RX Bricks · ${p.b.filter((x,i)=>s.b[i]).length} of ${p.b.length} read (${core.length} core)</div>${p.b.map(brick).join('')}${p.why?`<p class="spwhy">${esc(p.why)}</p>`:''}</div>
+    <div class="spcol"><h3>2 · Practise</h3><div class="spsub">Med QBank first · ${q.u} of ${q.n} done${q.u?` · ${Math.round(q.c/q.u*100)}% right`:''}</div>
+      <div class="spbtns">${un?`<button class="btn pri" data-spq="${k}|u">Do ${Math.min(un,20)} new</button>`:''}${q.n?`<button class="btn" data-spq="${k}|a">Mixed 20</button>`:''}${q.u?`<button class="btn" data-spr="${k}">Reset questions</button>`:''}${spUndo()[k]?`<button class="btn" data-spu="${k}">Undo reset</button>`:''}</div>
+      <div class="spsub">Then Passmed · ${pmDone} of ${pmAim} logged</div>${p.pm.map(pmr).join('')}<div class="spbtns">${p.pm.map(x=>`<a class="btn" href="${esc(P.pm)}#qbpm=${encodeURIComponent(x[0]+'|'+x[1])}" target="_blank" rel="noopener">Open ${esc(x[1])} in Passmed</a>`).join('')}</div></div>
+    <div class="spcol"><h3>3 · Fix</h3><div class="spsub">Med QBank wrong now: <b>${wr}</b></div>${wr?`<div class="spbtns"><button class="btn pri" data-spq="${k}|w">Redo ${wr} wrong</button></div>`:''}
+      <div class="spsub">Passmed wrong: <b>${pmWrong}</b></div><p class="spwhy">${pmWrong?'Ask Claude for <b>Passmed cards</b> and your Passmed wrong answers become your own RemNote cards in HLB › Mistakes, in the weekly batch.':'Wrong answers from Passmed become your own RemNote cards in HLB › Mistakes in the weekly batch.'}</p></div>
+   </div></div>`}
+function spCard(){const P=OWNER&&MOD&&LX.path&&LX.path[MOD];if(!P)return '';const st=spSt();
+  return `<div class="card spcard"><h2>Study path</h2><p class="sub">One route per lecture: learn it (guide, video, RX Bricks), practise it (Med QBank, then Passmed), then fix what you got wrong. Tick bricks and log Passmed scores here; they stay in this copy only.</p>
+   ${Object.keys(P.lects).sort((a,b)=>a-b).map(k=>spRow(P,k,st)).join('')}</div>`}
+app.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;const st=spSt();
+  if(t.dataset.spb){const[k,i]=t.dataset.spb.split('|');const s=spK(st,k);if(t.checked)s.b[i]=1;else delete s.b[i];lxSet('qb-sp',st);return renderHome()}
+  if(t.dataset.spm){const[k,i,j]=t.dataset.spm.split('|');const s=spK(st,k);const v=s.pm[i]=s.pm[i]||[0,0];v[+j]=Math.max(0,parseInt(t.value)||0);if(v[1]>v[0])v[1]=v[0];lxSet('qb-sp',st);return renderHome()}});
+/* Reset one lecture's Med QBank answers (Ali, 13 Dec 2026): removes its answer history and the tests made only of its questions; Undo puts them back. */
+const spUndo=()=>lxGet('qb-sp-undo',{});
+function spReset(k){const ids=new Set(ALL_FULL.concat(QB.list).filter(q=>q.l==k).map(q=>String(q.id)));const u=spUndo(),keep={hist:{},blocks:[]};
+  for(const id in S.hist)if(ids.has(String(id))){keep.hist[id]=S.hist[id];delete S.hist[id]}
+  S.blocks=S.blocks.filter(b=>{const only=b.qs.length&&b.qs.every(x=>ids.has(String(x.id)));if(only)keep.blocks.push(b);return !only});
+  const L=LX.data[MOD]&&LX.data[MOD].lects.find(x=>x.k==k),lx=lxState();if(L&&lx[L.slug]){keep.lx=[L.slug,JSON.parse(JSON.stringify(lx[L.slug]))];Object.values(lx[L.slug].v||{}).forEach(v=>delete v.qs);lxSet('qb-lx',lx)}
+  u[k]=keep;lxSet('qb-sp-undo',u);save();renderHome()}
+function spRestore(k){const u=spUndo(),keep=u[k];if(!keep)return;Object.assign(S.hist,keep.hist);if(keep.lx){const lx=lxState();lx[keep.lx[0]]=keep.lx[1];lxSet('qb-lx',lx)}S.blocks=S.blocks.concat(keep.blocks).sort((a,b)=>(a.no||0)-(b.no||0));delete u[k];lxSet('qb-sp-undo',u);save();renderHome()}
+app.addEventListener('click',e=>{const r=e.target.closest('[data-spr],[data-spu]');if(!r)return;
+  if(r.dataset.spu)return spRestore(r.dataset.spu);const k=r.dataset.spr;
+  if(confirm(`Reset your Med QBank answers for ${LECT[k]?LECT[k].code:'this lecture'}? Its questions become unused again and tests made only of them are removed. Other lectures are not touched, and you can undo this.`))spReset(k)});
+app.addEventListener('click',e=>{const t=e.target.closest('[data-spq]');if(!t)return;const[k,m]=t.dataset.spq.split('|');
+  let ids=ALL.filter(q=>q.l==k&&!q.ret).map(q=>q.id);
+  ids=m==='u'?shuffle(ids.filter(id=>!lastAttempt(id))).slice(0,20):m==='w'?ids.filter(id=>{const a=lastAttempt(id);return a&&!a.c}):shuffle(ids).slice(0,20);
+  if(ids.length)practise(shuffle(ids))});
 /* LEARN-UI-END */
 await lxBoot();renderHome();
 /* standalone copy: merge a saved backup file once (made from the claude.ai copy) */
@@ -1971,4 +2021,30 @@ if(QB.imp){const stamp='qbank-imported-'+(QB.imp.blocks||[]).length+'-'+Object.k
   document.addEventListener('scroll',function(e){var t=e.target;if(!t||!t.classList)return;
     if(t.classList.contains('home'))t.classList.toggle('scrolled',t.scrollTop>40)
     else if(t.classList.contains('akt'))t.classList.toggle('scrolled',t.scrollTop>40)},true);
+})();
+
+;
+/* QBJUMP: dashboard section bar (Ali, 13 Dec 2026: "easily navigable with all the options") */
+(function(){
+  var app=document.getElementById('app');if(!app)return;
+  var rm=matchMedia('(prefers-reduced-motion: reduce)');
+  var SHORT={'Learn the lecture':'Learn','My progress':'Progress','Find a question':'Search','Lecture videos':'Videos','Study guides':'Guides','Lecture slides':'Slides','Suspended test':'Suspended','Previous tests':'Past tests','Performance by topic':'Performance'};
+  function home(){return app.querySelector('.home.lg:not(.hubp):not(.lxv):not(.gdv) .homein')}
+  function cardsOf(h){return [].filter.call(h.children,function(c){return c.classList.contains('card')&&c.querySelector('h2')})}
+  function label(c){var t=c.querySelector('h2').textContent.split('·')[0].trim();return SHORT[t]||t}
+  function build(){
+    var h=home();if(!h||h.querySelector(':scope>.qbjump'))return;
+    var cards=cardsOf(h);if(cards.length<4)return;
+    var nav=document.createElement('nav');nav.className='qbjump';nav.setAttribute('aria-label','Dashboard sections');
+    cards.forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=label(c);nav.appendChild(b)});
+    nav.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+      var c=cardsOf(h).filter(function(x){return label(x)===b.textContent})[0];if(c)c.scrollIntoView({behavior:rm.matches?'auto':'smooth',block:'start'})});
+    h.insertBefore(nav,cards[0]);mark();
+  }
+  function mark(){var h=home(),nav=h&&h.querySelector(':scope>.qbjump');if(!nav)return;
+    var y=nav.getBoundingClientRect().bottom+40,cur='';cardsOf(h).forEach(function(c){if(c.getBoundingClientRect().top<y)cur=label(c)});
+    [].forEach.call(nav.children,function(b,i){var o=cur?b.textContent===cur:i===0;if(b.classList.contains('on')===o)return;b.classList.toggle('on',o);
+      if(o){var l=b.offsetLeft,r=l+b.offsetWidth;if(l<nav.scrollLeft)nav.scrollLeft=l-8;else if(r>nav.scrollLeft+nav.clientWidth)nav.scrollLeft=r-nav.clientWidth+8}})}
+  document.addEventListener('scroll',mark,{capture:true,passive:true});
+  new MutationObserver(build).observe(app,{childList:true});build();
 })();
